@@ -634,8 +634,10 @@ list(APPEND KF4_GAME_TARGETS game_data)
 # from one run, or one moment, to another. A part that matters to a state writes it itself (the automap's
 # fog of war: Automap_State, port/platform/savestate.c).
 add_library(game_host OBJECT game/automap.c game/automap_guide.c game/automap_script.c)
+# drawing over the HUD with the GS's own primitives (the hands mod's cross, the extended stats' enemy bar)
+target_sources(game_data PRIVATE game/hud_packet.c)
 # the extended stats mod (port/include/port/stats.h, docs/port/EXTENDED_STATS.md)
-target_sources(game_data PRIVATE game/stats.c)
+target_sources(game_data PRIVATE game/stats.c game/stats_bar.c)
 target_sources(kf4_port PRIVATE port/overlay/stats_mod.c)
 if(TARGET imgui)
     target_sources(kf4_port PRIVATE port/overlay/stats_panel.cpp port/overlay/stats_menus.cpp
@@ -854,6 +856,16 @@ if(NOT WIN32)
 endif()
 if(KF4_TESTS)
     add_test(NAME antialias COMMAND antialias_test)
+endif()
+
+# The widescreen shapes: names, Fill's shape from the window, the squeeze and the scale across (port/include/port/widescreen.h)
+add_executable(widescreen_test tests/widescreen_test.c)
+target_include_directories(widescreen_test PRIVATE port/include)
+if(NOT WIN32)
+    target_compile_options(widescreen_test PRIVATE -Wall -Wextra -Wshadow)
+endif()
+if(KF4_TESTS)
+    add_test(NAME widescreen COMMAND widescreen_test)
 endif()
 
 # The scene renderer's depth modes by name, and the developers' variables over them (port/include/port/scene_depth.h)

@@ -38,8 +38,8 @@ typedef struct {
     int seamless_scroll;   /* the scrolling textures without a seam (port_options.seamless_scroll; on) */
     int flicker_filter;    /* the game's flicker filter, as on the PS2 (port_options.flicker_filter; off) */
     int interlaced_menus;  /* the menus a field at a time, for a CRT (port_options.interlaced_menus; off) */
-    int widescreen;        /* the opt-in 16:9 picture (port_options.widescreen) */
-    int widescreen_hud_centred; /* with it, the HUD in the 4:3 middle instead of the 16:9 corner */
+    int widescreen;        /* the opt-in wide picture: PORT_SHAPE_ (port_options.widescreen; "off", "16:9", ...) */
+    int widescreen_hud;    /* with it, the HUD's area: PORT_HUD_ (port_options.widescreen_hud; "corner", "16:9", ...) */
     int fov;               /* the 3D view's horizontal field, degrees at 4:3 (port_options.fov; 64, the game's) */
     int frame_rate;        /* 30 (the PS2's), or the opt-in higher rates, interpolated: pictures a second, or
                               PORT_FRAME_RATE_MONITOR or _UNLOCKED (port_options.frame_rate) */
@@ -117,6 +117,11 @@ const char *port_settings_path(void);
 void port_settings_apply_audio(void);
 /* Puts the display settings into the window: its size, full screen, vsync (port/platform/video.c) */
 void port_video_apply_settings(void);
+/* Whether the window is full screen: the setting, or this run's start in RecompLauncher's Big Picture mode
+   (RECOMPLAUNCHER_MODE=bigpicture), which settings.json never keeps (port/platform/video.c) */
+int port_video_fullscreen(void);
+/* The player's choice (F11, the menu): the setting, put into the window; Big Picture's start no longer counts */
+void port_video_set_fullscreen(int on);
 
 #ifdef __cplusplus
 }
