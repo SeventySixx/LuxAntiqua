@@ -120,3 +120,64 @@ Test scripts in `tools/` (see `tools/README.md`): `boot_test.py`, `frame_test.py
 - No memory card: the save points' three saves are files (`<data folder>/saves/saveN.kf4save`, `--saves DIR|none`).
   `game/saves.c` stands in for the game's card layer (`save/save_card.c` and `save/mc.c` are left out of the
   build) and `port/platform/save_files.c` writes the files; the save and load screens skip choosing a card.
+
+## HolyEULand
+
+Tutto ciò che precede sono le istruzioni originali di Holyland: restano valide e non vanno eliminate, riscritte
+o tradotte. Questa sezione le integra. Dove le due parti riguardano dati e salvataggi dell'utente o operazioni
+Git, vale la regola più prudente di questa sezione.
+
+HolyEULand (repository privato `origin`: `SeventySixx/HolyEULand`; `upstream`: `Voicedrew11/holyland`, push
+disabilitato) mira a supportare la versione europea (PAL) di King's Field IV, mantenendo per quanto possibile la
+compatibilità con la versione americana. Le differenze regionali non si presumono limitate alla localizzazione:
+vanno identificate, analizzate e documentate.
+
+### Continuità tra le sessioni
+
+- **A inizio sessione** leggere `docs-eu/MY_MEMORIES.md` (gestito liberamente da Claude), poi
+  `docs-eu/ROADMAP.md` e le ultime voci di `docs-eu/DEVELOPMENT_LOG.md`.
+- Dopo attività rilevanti aggiornare, senza che venga chiesto, `ROADMAP.md` e `DEVELOPMENT_LOG.md`; aggiornare
+  `MY_MEMORIES.md` quando serve a una sessione futura.
+- In `docs-eu/DECISIONS.md` entrano solo decisioni approvate esplicitamente dall'utente.
+
+### Documentazione (`docs-eu/`, in italiano)
+
+`PROJECT.md` (obiettivi, perimetro, ambiente di sviluppo), `ARCHITECTURE.md` (architettura e componenti
+legate alla regione), `REGIONAL_DIFFERENCES.md`, `PORTING_STRATEGY.md`, `ROADMAP.md`, `DEVELOPMENT_LOG.md`,
+`DECISIONS.md`, `MY_MEMORIES.md`.
+
+- Stati: [Verificato], [Implementato], [Progettato], [Pianificato], [Da verificare], [Da chiarire].
+- Distinguere sempre i fatti verificati dalle ipotesi.
+- Non duplicare la documentazione originale: rimandare a documenti e sorgenti. La documentazione originale
+  conserva lingua e contenuto.
+
+### Lingue
+
+Italiano per la comunicazione con l'utente e la nuova documentazione. Inglese per codice, commenti nel codice e
+messaggi di commit.
+
+### Regole
+
+- Rispettare l'architettura e le procedure di Holyland.
+- Non modificare `decomp/`: il codice di gioco si cambia con le patch e `tools/patches.py`. Non modificare i
+  sorgenti generati in `out/`. Non modificare arbitrariamente i submodule.
+- Le modifiche a Granite fatte da `cmake/granite_edits.cmake` sono previste: non annullarle e non committarle.
+- Facilitare l'integrazione di upstream; niente refactoring, ridenominazioni o modifiche estetiche non
+  necessarie.
+- Niente commit, push, merge, rebase o aggiornamenti dei riferimenti dei submodule senza autorizzazione
+  esplicita.
+- Nei commit non entrano immagini disco, dati proprietari del gioco o configurazioni locali.
+- I test non modificano salvataggi e impostazioni personali. Su Windows la cartella dati è `%APPDATA%\holyland`:
+  per ogni esecuzione di prova puntare `KF4_DATA_DIR` a una cartella separata (una copia, se servono le
+  impostazioni) e nelle prove automatiche usare `--saves none`.
+
+### Build locale
+
+Windows 11, LLVM-MinGW (`C:\Tools\llvm-mingw`, Clang), SDL3 in `C:\Tools\SDL3`, preset `holyeuland-dev` in
+`CMakeUserPresets.json` (non versionato). Dettagli in `docs-eu/PROJECT.md`.
+
+```sh
+cmake --preset holyeuland-dev
+cmake --build --preset holyeuland-dev
+ctest --test-dir out/holyeuland-dev
+```
