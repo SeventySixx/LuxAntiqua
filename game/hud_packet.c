@@ -5,6 +5,7 @@
 #include "gfx/texture.h"
 #include "port/platform.h"
 #include "hud_packet.h"
+#include "port/region.h"
 
 extern int packet_quadwords_used; /* gfx/packet_buffer.c */
 extern int packet_buffers_size;
@@ -205,10 +206,10 @@ void HudPacket_UseBarFill(HudPacket *p) {
 }
 
 /* ---- The font ------------------------------------------------------------------------------------------------------ */
-/* font.tmr's second page, where its half-width glyphs are: 10 x 20 texels each, 50 a row from t 460 of 512 */
+/* font.tmr's second page, where its half-width glyphs are: 10 x 20 texels each, 50 a row, from the texel row
+   the disc's font has them at (port/region.h) */
 #define FONT_TEX0 0x4007FC2665423B40ull
 #define GLYPH_COLUMNS 50
-#define GLYPH_TOP 460
 #define FONT_SIZE 512.0f
 
 void HudPacket_QueueFont(void) {
@@ -238,7 +239,7 @@ static u64 st(float s, float t) {
 static void glyph(HudPacket *p, char c, float x, float y, float size, u64 colour) {
     int index = c < 0x20 || c > 0x7E ? 0 : c - 0x20;
     float s0 = (float)(index % GLYPH_COLUMNS) * HUD_GLYPH_W / FONT_SIZE;
-    float t0 = ((float)GLYPH_TOP + (float)(index / GLYPH_COLUMNS) * HUD_GLYPH_H) / FONT_SIZE;
+    float t0 = ((float)port_half_width_top() + (float)(index / GLYPH_COLUMNS) * HUD_GLYPH_H) / FONT_SIZE;
 
     HudPacket_Register(p, GS_PRIM, PRIM_SPRITE | PRIM_TME | PRIM_ABE); /* ST, as the game's text */
     HudPacket_Register(p, GS_RGBAQ, colour);

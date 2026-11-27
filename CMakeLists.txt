@@ -194,6 +194,8 @@ add_library(kf4_port STATIC
     port/platform/mouse_lead.c
     port/platform/screen_vblank.c
     port/platform/disc.c
+    port/platform/region.c
+    port/platform/ps2_elf.c
     port/platform/disc_image.c
     port/platform/iso9660.c
     port/platform/ipu.c
@@ -811,6 +813,17 @@ if(NOT WIN32)
 endif()
 if(KF4_TESTS)
     add_test(NAME file_replace COMMAND file_replace_test ${CMAKE_CURRENT_BINARY_DIR})
+endif()
+
+# A PS2 executable's bytes by their address, as HolyEULand reads the European disc's tables
+# (port/platform/ps2_elf.c)
+add_executable(ps2_elf_test tests/ps2_elf_test.c port/platform/ps2_elf.c)
+target_include_directories(ps2_elf_test PRIVATE port/include)
+if(NOT WIN32)
+    target_compile_options(ps2_elf_test PRIVATE -Wall -Wextra -Wshadow)
+endif()
+if(KF4_TESTS)
+    add_test(NAME ps2_elf COMMAND ps2_elf_test)
 endif()
 
 # (port/platform/update_notice.c, data_dir.c; docs/port/LAUNCHER.md)

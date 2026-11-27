@@ -243,6 +243,7 @@
 #include "port/save_files.h"
 #include "port/card_import.h"
 #include "port/teleport.h"
+#include "port/region.h"
 #include "port/cheats.h"
 #include "port/crash_note.h"
 #include "port/stats.h"
@@ -1191,6 +1192,7 @@ int main(int argc, char **argv) {
     port_memory_init();
     port_address_init();
     port_disc_open(port_options.disc);
+    port_region_init(); /* before the game: it reads the disc's tables */
     open_save_folder();
     port_kernel_init();
     port_dmac_start();

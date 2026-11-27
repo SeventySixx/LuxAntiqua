@@ -1,0 +1,42 @@
+/* The disc's release (HolyEULand): what the game's code, which is the USA release's, does otherwise on the
+   European disc (docs-eu/REGIONAL_DIFFERENCES.md).
+
+   Values that are data in the European executable are read from the user's own disc, never kept here: a table
+   is known by its address in that executable, and the game asks for it over its own copy. What the European
+   executable does in its code instead is a variable here, set for the disc. */
+#ifndef PORT_REGION_H
+#define PORT_REGION_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* The first cell of the half-width glyphs in a page of the game's fonts, 50 cells of 10 x 20 texels a row.
+   The USA release has them from cell 1150 (texel row 460), the European one from cell 0: its menus' text
+   drawers leave the 1150 out (ui/menu_draw.c). The messages' sheets say the same in their table below. */
+extern int port_half_width_cell;
+
+/* the texel row that cell starts */
+int port_half_width_top(void);
+
+/* The tables the game reads from the European executable */
+typedef enum {
+    PORT_TABLE_MESSAGE_GLYPH_SHEETS, /* ui/message.c's glyph_sheets */
+    PORT_TABLE_COUNT
+} PortRegionTable;
+
+/* after port_disc_open: tells the European disc from the USA one, and reads its executable */
+void port_region_init(void);
+
+/* On a European disc whose executable is known, writes its copy of `table` over the game's (`size` bytes,
+   which must be the table's); else leaves the game's as it is. */
+void port_region_table(PortRegionTable table, void *data, size_t size);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
