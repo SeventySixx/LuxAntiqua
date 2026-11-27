@@ -32,6 +32,7 @@
 #include "port/iso9660.h"
 #include "port/platform.h"
 #include "port/profile.h"
+#include "port/region.h"
 #include "port/zones.h"
 
 typedef struct {
@@ -244,19 +245,18 @@ static void list_archive(void) {
     free(toc);
 }
 
-/* ---- The European disc (HolyEULand, a prototype) ------------------------------------------------
-   It has no KF4.DAT: an archive for each language, and the opening and ending movies for each. The game
-   here is still the USA code, which asks for the USA names, so those are listed as further names of the
-   English files. The language cannot be chosen yet. Its IOP image is a later SDK's, under another name:
-   the port runs no IOP code, it only wants the file the game names to be there. */
+/* ---- The European disc (HolyEULand) -----------------------------------------------------------
+   It has no KF4.DAT: an archive for each language, and the opening and ending movies for each. The game's
+   code asks for the USA names, so a language's files are listed as further names of theirs: one whole list
+   for each language, made when the disc opens, and the one in use swapped (port_disc_set_language). Its
+   IOP image is a later SDK's, under another name: the port runs no IOP code, it only wants the file the
+   game names to be there. */
 static const struct {
-    const char *usa, *europe;
-} european_names[] = {
-    {"\\DATA\\KF4.DAT", "\\DATA\\KF4_ENG.DAT"},
-    {"\\DATA\\KF4OP.PSS", "\\DATA\\KF4OP_E.PSS"},
-    {"\\DATA\\KF4ED.PSS", "\\DATA\\KF4ED_E.PSS"},
-    {"\\IOPRP224.IMG", "\\IOPRP242.IMG"},
-};
+    const char *archive, *movie; /* in its files' names */
+} european_languages[PORT_LANGUAGE_COUNT] = {{"ENG", "E"}, {"FRA", "F"}, {"GER", "G"}, {"ITA", "I"}, {"SPA", "S"}};
+
+static DiscFile *language_files[PORT_LANGUAGE_COUNT]; /* NULL on a disc with a KF4.DAT of its own */
+static int language_file_count[PORT_LANGUAGE_COUNT];
 
 /* the listed file (not a member) of a path, or NULL */
 static const DiscFile *listed_file(const char *path) {
@@ -274,26 +274,59 @@ static const DiscFile *listed_file(const char *path) {
     return NULL;
 }
 
-static void add_european_names(void) {
-    size_t i;
+/* lists the file at `path` (if the disc has it) as `name` too */
+static void add_further_name(const char *name, const char *path) {
+    const DiscFile *f = listed_file(path);
 
-    if (port_disc_find(european_names[0].usa, NULL, NULL) ||
-        !port_disc_find(european_names[0].europe, NULL, NULL)) {
-        return;
+    if (f != NULL) {
+        /* (add_file may move the list: its values are read before) */
+        const char *host_path = f->host_path;
+        uint32_t lsn = f->lsn, size = f->size;
+
+        add_file(name, host_path, lsn, size, 0);
     }
-    for (i = 0; i < sizeof(european_names) / sizeof(european_names[0]); i++) {
-        const DiscFile *f = listed_file(european_names[i].europe);
+}
 
-        if (f != NULL) {
-            /* (add_file may move the list: its values are read before) */
-            const char *host_path = f->host_path;
-            uint32_t lsn = f->lsn, size = f->size;
+static int compare_lsn(const void *a, const void *b);
 
-            add_file(european_names[i].usa, host_path, lsn, size, 0);
+/* KF4.DAT's members listed, and the list in sector order (port_disc_name_at searches it) */
+static void finish_list(void) {
+    list_archive();
+    qsort(files, (size_t)file_count, sizeof(DiscFile), compare_lsn);
+}
+
+/* 1 when the disc is the European one, with the English list in use */
+static int list_languages(void) {
+    DiscFile *base = files;
+    int base_count = file_count, language;
+    char path[64];
+
+    if (port_disc_find("\\DATA\\KF4.DAT", NULL, NULL) || !port_disc_find("\\DATA\\KF4_ENG.DAT", NULL, NULL)) {
+        return 0;
+    }
+    for (language = 0; language < PORT_LANGUAGE_COUNT; language++) {
+        files = malloc((size_t)base_count * sizeof(DiscFile));
+        if (files == NULL) {
+            PORT_FATAL("out of memory");
         }
+        memcpy(files, base, (size_t)base_count * sizeof(DiscFile)); /* (the paths' strings are shared, never freed) */
+        file_count = file_capacity = base_count;
+        snprintf(path, sizeof(path), "\\DATA\\KF4_%s.DAT", european_languages[language].archive);
+        add_further_name("\\DATA\\KF4.DAT", path);
+        snprintf(path, sizeof(path), "\\DATA\\KF4OP_%s.PSS", european_languages[language].movie);
+        add_further_name("\\DATA\\KF4OP.PSS", path);
+        snprintf(path, sizeof(path), "\\DATA\\KF4ED_%s.PSS", european_languages[language].movie);
+        add_further_name("\\DATA\\KF4ED.PSS", path);
+        add_further_name("\\IOPRP224.IMG", "\\IOPRP242.IMG");
+        finish_list();
+        language_files[language] = files;
+        language_file_count[language] = file_count;
     }
-    fprintf(stderr, "[disc] a European disc: its English files stand in for the USA names (prototype: "
-                    "the game's code is the USA release's)\n");
+    free(base);
+    files = language_files[0];
+    file_count = language_file_count[0];
+    fprintf(stderr, "[disc] a European disc: a language's files stand in for the USA names\n");
+    return 1;
 }
 
 static int compare_lsn(const void *a, const void *b) {
@@ -321,12 +354,12 @@ void port_disc_open(const char *path) {
     } else {
         open_image(path);
     }
-    add_european_names();
+    if (!list_languages()) {
+        finish_list();
+    }
     if (!port_disc_find("\\SYSTEM.CNF", NULL, NULL) || !port_disc_find("\\DATA\\KF4.DAT", NULL, NULL)) {
         PORT_FATAL("%s is not King's Field IV's disc (no SYSTEM.CNF or DATA\\KF4.DAT)", path);
     }
-    list_archive();
-    qsort(files, (size_t)file_count, sizeof(DiscFile), compare_lsn);
     fprintf(stderr, "[disc] %s: %s, %d files and archive members\n", path, image ? disc_image_format(image) : "folder",
             file_count);
 }
@@ -530,6 +563,18 @@ static DiscRead disc_read(uint32_t lsn, uint32_t sectors, void *buffer) {
         sectors -= run;
     }
     return result;
+}
+
+void port_disc_set_language(int language) {
+    if (language < 0 || language >= PORT_LANGUAGE_COUNT || language_files[language] == NULL) {
+        return;
+    }
+    READ_LOCK();
+    /* (each list stays as it was made: a search on another thread sees one or the other) */
+    files = language_files[language];
+    file_count = language_file_count[language];
+    open_host_entry = NULL;
+    READ_UNLOCK();
 }
 
 const char *port_disc_name_at(uint32_t lsn, uint32_t *first_lsn) {

@@ -30,6 +30,7 @@
 #include <SDL3/SDL_vulkan.h>
 #endif
 
+#include "port/field_rate.h"
 #include "port/adaptive_sync.h"
 #include "port/controls.h"
 #include "port/host.h"
@@ -63,7 +64,6 @@ static pthread_mutex_t present_lock = PTHREAD_MUTEX_INITIALIZER;
 #define PRESENT_UNLOCK() pthread_mutex_unlock(&present_lock)
 #endif
 
-#define VBLANK_SECONDS (1001.0 / 60000.0)
 
 /* The pictures handed over and not yet shown, oldest first, each with its tag (PORT_PICTURE_TAG: its
    vblank, and when in it). A vblank's own picture is due at that vblank (port_video_vblank's wall time);
@@ -211,9 +211,9 @@ double port_game_speed(void) {
     return speed > 0.0f && !port_options.fast && simulating() ? (double)speed : 1.0;
 }
 
-/* The host's seconds a vblank takes: VBLANK_SECONDS at 1x, half at 2x */
+/* The host's seconds a vblank takes: a field's at 1x (port/field_rate.h), half at 2x */
 double port_vblank_wall_seconds(void) {
-    return VBLANK_SECONDS / port_game_speed();
+    return port_field_seconds() / port_game_speed();
 }
 
 void port_video_vblank(uint64_t vblank, double wall) {

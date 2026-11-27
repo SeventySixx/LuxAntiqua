@@ -22,6 +22,31 @@ extern int port_half_width_cell;
 /* the texel row that cell starts */
 int port_half_width_top(void);
 
+/* The European disc's languages, in its executable's order: English, French, German, Italian, Spanish. The
+   game asks at each start (game/language_screen.c), as it does on the PS2, and keeps no choice. */
+#define PORT_LANGUAGE_COUNT 5
+
+/* the one in use: 0, English, until chosen (and on the USA disc) */
+extern int port_language;
+
+/* "en", "fr", "de", "it" or "es" as its number; -1 for anything else */
+int port_language_from_code(const char *code);
+
+/* whether the disc in the drive is the European one, its executable known */
+int port_region_european(void);
+
+/* whether the game is to ask for the language: a European disc, and no --language */
+int port_region_asks_language(void);
+
+/* The disc's files from here on are that language's (port_disc_set_language), and its menu words below. The
+   game then loads again what it had loaded (game/language_screen.c). */
+void port_region_set_language(int language);
+
+/* The menus' words, which the European executable has for each language: sets *starts (where each word starts,
+   as ui/menu_draw.c's menu_word_starts: 256 of them) and *glyphs to the current language's, in the
+   executable read from the disc; leaves both as they are on the USA disc. */
+void port_region_menu_words(const uint16_t **starts, const uint16_t **glyphs);
+
 /* The tables the game reads from the European executable */
 typedef enum {
     PORT_TABLE_MESSAGE_GLYPH_SHEETS, /* ui/message.c's glyph_sheets */

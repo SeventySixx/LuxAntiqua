@@ -189,6 +189,7 @@ add_library(kf4_port STATIC
     port/platform/interp_camera.c
     port/platform/adaptive_sync.c
     port/platform/field_frames.c
+    port/platform/field_rate.c
     port/platform/video.c
     port/platform/refresh_clock.c
     port/platform/mouse_lead.c
@@ -628,7 +629,7 @@ add_library(game_top OBJECT ${top_sources})
 list(APPEND KF4_GAME_TARGETS game_top)
 # the PC-only data sections (game/data/), built with the decomp's game code
 file(GLOB game_data_sources CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/game/data/*.c)
-add_library(game_data OBJECT ${game_data_sources} game/state_log.c game/widescreen.c game/fov.c game/draw_distance.c game/frame_interp.c game/native_draw/native_draw.c game/native_draw/nd_entities.c game/native_draw/nd_arm.c game/native_draw/nd_objects.c game/native_draw/nd_sky.c game/native_draw/nd_effects.c game/native_draw/nd_shadows.c game/native_draw/nd_water.c game/native_draw/nd_passes.c game/quicksave.c game/saves.c game/cheats.c game/attack_tracking.c game/cinematic.c game/screen_fx.c game/menu_pointer.c game/hint_rows.c
+add_library(game_data OBJECT ${game_data_sources} game/state_log.c game/widescreen.c game/fov.c game/draw_distance.c game/frame_interp.c game/native_draw/native_draw.c game/native_draw/nd_entities.c game/native_draw/nd_arm.c game/native_draw/nd_objects.c game/native_draw/nd_sky.c game/native_draw/nd_effects.c game/native_draw/nd_shadows.c game/native_draw/nd_water.c game/native_draw/nd_passes.c game/quicksave.c game/saves.c game/cheats.c game/attack_tracking.c game/cinematic.c game/screen_fx.c game/menu_pointer.c game/hint_rows.c game/language_screen.c
     port/debug/game_dump.c) # F10's dump reads the game's structures (port/include/port/debug.h)
 list(APPEND KF4_GAME_TARGETS game_data)
 # PC mods built as game code whose state is the host's: their objects are linked after the save state's
@@ -721,7 +722,7 @@ target_include_directories(kf4_port PRIVATE ${CMAKE_BINARY_DIR})
 # through VU1 (vif1.c and vu1.c, built in), on paraLLEl-GS
 if(TARGET kf4_gs)
     add_executable(kf4-gsreplay tools/gsreplay/gsreplay.c port/platform/vif1.c port/platform/vu1.c
-        port/platform/vu1_hle.c port/platform/vu1_hle_280.c port/platform/vu1_hle_5a0.c port/platform/vu1_hle_700.c port/platform/video.c port/platform/refresh_clock.c port/platform/adaptive_sync.c port/platform/lz4_block.c)
+        port/platform/vu1_hle.c port/platform/vu1_hle_280.c port/platform/vu1_hle_5a0.c port/platform/vu1_hle_700.c port/platform/video.c port/platform/field_rate.c port/platform/refresh_clock.c port/platform/adaptive_sync.c port/platform/lz4_block.c)
     target_include_directories(kf4-gsreplay PRIVATE port/include port/gs/shared port/gs/pc port/gs/scene)
     target_compile_options(kf4-gsreplay PRIVATE ${KF4_GAME_FLAGS})
     target_link_libraries(kf4-gsreplay PRIVATE kf4_gs kf4_scene kf4_pc Threads::Threads)
@@ -826,6 +827,17 @@ if(KF4_TESTS)
     add_test(NAME ps2_elf COMMAND ps2_elf_test)
 endif()
 
+# The video field rate's schedule, NTSC as before and PAL for the European disc's movies
+# (port/platform/field_rate.c)
+add_executable(field_rate_test tests/field_rate_test.c port/platform/field_rate.c)
+target_include_directories(field_rate_test PRIVATE port/include)
+if(NOT WIN32)
+    target_compile_options(field_rate_test PRIVATE -Wall -Wextra -Wshadow)
+endif()
+if(KF4_TESTS)
+    add_test(NAME field_rate COMMAND field_rate_test)
+endif()
+
 # (port/platform/update_notice.c, data_dir.c; docs/port/LAUNCHER.md)
 add_executable(update_notice_test tests/update_notice_test.c port/platform/update_notice.c port/platform/data_dir.c
     third_party/cjson/cJSON.c)
@@ -852,7 +864,7 @@ if(KF4_TESTS)
 endif()
 
 # The movie demultiplexer over sectors the disc could not read (port/sdk/libmpeg.c, sceMpegDemuxPssRing)
-add_executable(mpeg_demux_test tests/mpeg_demux_test.c port/sdk/libmpeg.c port/sdk/mpeg2.c)
+add_executable(mpeg_demux_test tests/mpeg_demux_test.c port/sdk/libmpeg.c port/sdk/mpeg2.c port/platform/field_rate.c)
 target_include_directories(mpeg_demux_test PRIVATE port/include)
 if(NOT WIN32)
     target_compile_options(mpeg_demux_test PRIVATE -Wall -Wextra -Wshadow)

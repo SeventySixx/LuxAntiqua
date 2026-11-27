@@ -185,3 +185,7 @@ cmake --preset holyeuland-dev
 cmake --build --preset holyeuland-dev
 ctest --test-dir out/holyeuland-dev
 ```
+
+Con il disco PAL il gioco chiede la lingua a ogni avvio: nelle prove automatiche usare
+`--language en|fr|de|it|es`. Dopo `tools/patches.py save` ripristinare `patches/game/map_object.patch` se
+non lo si è modificato (`docs-eu/ARCHITECTURE.md`).

@@ -323,6 +323,7 @@ static void usage(const char *program) {
             "          [--clock YYYY-MM-DDTHH:MM:SS] [--headless] [--no-gs] [--ps2-scanout] [--host-dir DIR]\n"
             "          [--dump-frames N,N,...] [--dump-dir DIR] [--stats]\n"
             "          [--audio-dump FILE] [--no-audio] [--saves DIR|none] [--import-card FILE]\n"
+            "          [--language en|fr|de|it|es]\n"
             "          [--record-input FILE] [--state-save-at VBLANK[:SLOT|:FILE],...]\n"
             "          [--state-load [VBLANK:]SLOT|FILE] [--quick-save-at VBLANK[:SLOT|:FILE],...]\n"
             "          [--quick-load [VBLANK:]SLOT|FILE,...] [--widescreen[=SHAPE]] [--widescreen-hud-centred] [--fov N]\n"
@@ -819,6 +820,11 @@ static void parse_options(int argc, char **argv) {
             port_options.audio_dump = value;
         } else if (strcmp(option, "--record-input") == 0) {
             port_options.record_input = value;
+        } else if (strcmp(option, "--language") == 0) {
+            if (port_language_from_code(value) < 0) {
+                usage(argv[0]);
+            }
+            port_options.language = value;
         } else if (strcmp(option, "--saves") == 0) {
             port_options.saves = value;
         } else if (strcmp(option, "--import-card") == 0) {

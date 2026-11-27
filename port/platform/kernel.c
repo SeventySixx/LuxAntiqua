@@ -34,6 +34,7 @@
 
 #include "eekernel.h"
 #include "port/controls.h"
+#include "port/field_rate.h"
 #include "port/host.h"
 #include "port/live_settings.h"
 #include "port/audio.h"
@@ -56,8 +57,8 @@
 /* the main thread's (the game's main runs on a fiber too, so that a save state can hold it) */
 #define MAIN_FIBER_STACK 0x400000
 
-/* NTSC interlaced: 59.94 fields a second, 262.5 lines a field */
-#define FIELD_CYCLES_X5 12300288u /* 5 x 147456000 / (60000 / 1001) */
+/* NTSC interlaced: 262.5 lines a field. The vblanks' times, 59.94 a second (50 during the European disc's
+   movies), are port/field_rate.h's. */
 #define LINE_CYCLES 9372u
 #define VBLANK_LINES 22u
 
@@ -564,7 +565,7 @@ static void advance_to(uint64_t until) {
         } else if (timer_due < 0) {
             if (next == next_vblank_start) {
                 next_vblank_end = next_vblank_start + VBLANK_LINES * LINE_CYCLES;
-                next_vblank_start = (uint64_t)(vblank_count + 2) * FIELD_CYCLES_X5 / 5;
+                next_vblank_start = port_field_start(&port_field_schedule, vblank_count + 2, next_vblank_start);
                 vblank_start();
             } else {
                 next_vblank_end = UINT64_MAX;
@@ -731,7 +732,7 @@ void port_kernel_init(void) {
     main_thread->priority = 1;
     main_thread->init_priority = 1;
     current = 1;
-    next_vblank_start = FIELD_CYCLES_X5 / 5;
+    next_vblank_start = port_field_start(&port_field_schedule, 1, 0);
     next_vblank_end = UINT64_MAX;
     pace_start_wall = port_wall_seconds();
     paced_speed = port_game_speed();
@@ -1195,6 +1196,7 @@ void port_kernel_state(PortStateIo *io) {
     PORT_STATE(io, vblank_count);
     PORT_STATE(io, next_vblank_start);
     PORT_STATE(io, next_vblank_end);
+    PORT_STATE(io, port_field_schedule);
     PORT_STATE(io, timer_synced);
     PORT_STATE(io, intc_pending);
     if (io->loading) {

@@ -63,6 +63,7 @@
 #include <string.h>
 #include <stdint.h>
 
+#include "port/field_rate.h"
 #include "port/adaptive_sync.h"
 #include "port/host.h"
 #include "port/interp_camera.h"
@@ -183,13 +184,15 @@ int port_frame_rate_hz(void) {
 static double shown_a_second(void) {
     int hz = port_frame_rate_hz();
 
-    return hz > 60 ? (double)hz : 60000.0 / 1001.0;
+    return hz > 60 ? (double)hz : port_field_is_pal() ? 50.0 : 60000.0 / 1001.0;
 }
 
 static double pictures_a_vblank(void) {
     /* (a vblank's host seconds, port_vblank_wall_seconds, in the order 1x always reckoned them: exactly as before at 1x,
        whose division is by 1) */
-    double p = shown_a_second() * 1001.0 / 60000.0 / port_game_speed(), n;
+    double p = (port_field_is_pal() ? shown_a_second() / 50.0 : shown_a_second() * 1001.0 / 60000.0) /
+                   port_game_speed(),
+           n;
 
     if (port_options.frame_rate == PORT_FRAME_RATE_UNLOCKED) {
         return p; /* (a fraction: the renderer picks among them) */

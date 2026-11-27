@@ -481,6 +481,8 @@ static void sync_all(PortStateIo *io) {
     port_audio_state(io);
     section(io, "AMAP");
     Automap_State(io);
+    section(io, "REGN");
+    port_region_state(io);
     section(io, "END ");
 }
 

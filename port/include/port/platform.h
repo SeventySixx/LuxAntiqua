@@ -225,6 +225,7 @@ typedef struct {
     int reflection_clip_forced; /* --reflection-clip: this run's, whatever settings.json says */
     const char *dump_frames; /* --dump-frames: the vblanks whose picture is written, "N,N,..." */
     const char *dump_dir;    /* --dump-dir: where they go (default: the current directory) */
+    const char *language;    /* --language: the European disc's, without asking ("en", "fr", "de", "it", "es") */
     const char *saves;       /* --saves: the save folder (port/include/port/save_files.h), or "none" */
     const char *record_input; /* --record-input: write the live pad as a pad script */
     int clock_fixed;         /* --clock: the disc drive's clock is fixed (clock_fields), not the host's */
@@ -674,6 +675,8 @@ void port_disc_open(const char *path);
    1 and its first sector and size, or 0. */
 int port_disc_find(const char *path, uint32_t *lsn, uint32_t *size);
 /* Finds a member of KF4.DAT by its name ("097.map", any case): 1 and its first sector and size, or 0. */
+/* on the European disc: the files of that language (port/region.h's numbers) answer to the USA names */
+void port_disc_set_language(int language);
 int port_disc_find_member(const char *name, uint32_t *lsn, uint32_t *size);
 /* Reads sectors into buffer; 0 when they are past the end of the disc. */
 int port_disc_read(uint32_t lsn, uint32_t sectors, void *buffer);

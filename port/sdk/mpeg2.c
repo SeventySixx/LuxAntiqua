@@ -343,7 +343,8 @@ static void sequence_header(Mpeg2Decoder *d) {
 
     d->width = (int)get(d, 12);
     d->height = (int)get(d, 12);
-    skip(d, 4 + 4);       /* aspect_ratio_information, frame_rate_code */
+    skip(d, 4);           /* aspect_ratio_information */
+    d->frame_rate_code = (int)get(d, 4);
     skip(d, 18 + 1 + 10); /* bit_rate_value, marker_bit, vbv_buffer_size_value */
     skip(d, 1);           /* constrained_parameters_flag */
     if (get(d, 1)) {

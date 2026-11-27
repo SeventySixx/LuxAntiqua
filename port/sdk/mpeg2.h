@@ -41,6 +41,7 @@ typedef struct {
     /* the sequence */
     int have_sequence;
     int width, height, mb_width, mb_height;
+    int frame_rate_code; /* 6.3.3, table 6-4: 3 is 25 pictures a second, 4 29.97, 5 30 */
     uint8_t intra_matrix[64], non_intra_matrix[64]; /* in raster order */
 
     /* the picture */

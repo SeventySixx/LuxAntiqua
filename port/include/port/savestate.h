@@ -55,6 +55,7 @@ static inline void port_state_bytes(PortStateIo *io, void *data, size_t size) {
 
 /* The parts, in the order a state holds them. Each runs on the DMA controller's thread, with the EE
    threads parked and the sound locked. */
+void port_region_state(PortStateIo *io);  /* the European disc's language (port/platform/region.c) */
 void port_memory_state(PortStateIo *io);  /* game RAM, the scratchpad, VU0, the register pages */
 void port_fiber_state(PortStateIo *io);   /* the EE threads' fibers and their stacks */
 void port_kernel_state(PortStateIo *io);  /* threads, semaphores, handlers, timers, EE time */
