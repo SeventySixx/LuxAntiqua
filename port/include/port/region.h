@@ -47,6 +47,19 @@ void port_region_set_language(int language);
    executable read from the disc; leaves both as they are on the USA disc. */
 void port_region_menu_words(const uint16_t **starts, const uint16_t **glyphs);
 
+/* What the screens that trade for materials (ui/trade.c) draw for one of them */
+typedef struct {
+    const uint16_t *name; /* the game's text codes, 0xFFFF at the end */
+    uint16_t x;           /* the name's pen x, in the pen's low 16 bits: the stock list's, and the first on the
+                             screen that asks the amount */
+    uint16_t second_x;    /* the second one on that screen */
+} PortTradeMaterial;
+
+/* The European executable has the materials' names and places for each language. `kind` is 1 to 3, as the
+   item's upgrade_material_kind. Fills *out with the current language's and returns 1; returns 0 on the USA disc,
+   where the game's own stay. */
+int port_region_trade_material(int kind, PortTradeMaterial *out);
+
 /* The tables the game reads from the European executable */
 typedef enum {
     PORT_TABLE_MESSAGE_GLYPH_SHEETS, /* ui/message.c's glyph_sheets */

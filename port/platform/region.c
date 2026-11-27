@@ -20,6 +20,17 @@
 #define WORD_STARTS 256     /* 255 words, and where the last ends */
 #define WORD_GLYPHS_MOST 8192
 
+/* its trade materials (functions at 0x1F8118 and 0x1F8148, and Trade_UpdateStockList): for each of the three, a
+   table of five addresses to the name in each language; and two tables of pen x, 32 bytes a language, 8 a
+   material */
+#define EUROPEAN_TRADE_NAMES {0x00425ED0u, 0x00425EE8u, 0x00425F00u}
+#define EUROPEAN_TRADE_X 0x00428350u
+#define EUROPEAN_TRADE_SECOND_X 0x004283F0u
+#define TRADE_MATERIALS 3
+#define TRADE_X_LANGUAGE_BYTES 32u
+#define TRADE_X_MATERIAL_BYTES 8u
+#define TRADE_NAME_MOST 16 /* codes, the end among them */
+
 #define USA_HALF_WIDTH_CELL 1150
 #define HALF_WIDTH_COLUMNS 50
 #define HALF_WIDTH_HEIGHT 20
@@ -37,6 +48,7 @@ int port_language;
 static uint8_t *executable; /* the European disc's, or NULL */
 static const uint16_t *word_starts[PORT_LANGUAGE_COUNT];
 static const uint16_t *word_glyphs[PORT_LANGUAGE_COUNT];
+static PortTradeMaterial trade_materials[PORT_LANGUAGE_COUNT][TRADE_MATERIALS];
 
 static const char *const language_codes[PORT_LANGUAGE_COUNT] = {"en", "fr", "de", "it", "es"};
 
@@ -138,6 +150,52 @@ static int find_menu_words(const uint8_t *data) {
     return 1;
 }
 
+/* Finds each language's trade materials, and checks that each name ends and each place is there */
+static int find_trade_materials(const uint8_t *data) {
+    static const uint32_t names[TRADE_MATERIALS] = EUROPEAN_TRADE_NAMES;
+    int language, material, i;
+
+    for (language = 0; language < PORT_LANGUAGE_COUNT; language++) {
+        for (material = 0; material < TRADE_MATERIALS; material++) {
+            PortTradeMaterial *out = &trade_materials[language][material];
+            uint32_t at = TRADE_X_LANGUAGE_BYTES * (uint32_t)language + TRADE_X_MATERIAL_BYTES * (uint32_t)material;
+            uint32_t name_at = word_at(data, names[material] + 4u * (uint32_t)language);
+            const uint8_t *name = NULL;
+
+            out->x = (uint16_t)word_at(data, EUROPEAN_TRADE_X + at);
+            out->second_x = (uint16_t)word_at(data, EUROPEAN_TRADE_SECOND_X + at);
+            if (out->x == 0 || out->second_x == 0 || (name_at & 1) != 0) {
+                return 0;
+            }
+            for (i = 1; i <= TRADE_NAME_MOST; i++) {
+                name = port_ps2_elf_at(data, EUROPEAN_SIZE, name_at, (size_t)i * 2);
+                if (name == NULL) {
+                    return 0;
+                }
+                if (name[2 * i - 2] == 0xFF && name[2 * i - 1] == 0xFF) {
+                    break;
+                }
+            }
+            if (i > TRADE_NAME_MOST) {
+                return 0;
+            }
+            out->name = (const uint16_t *)(const void *)name;
+        }
+    }
+    return 1;
+}
+
+int port_region_trade_material(int kind, PortTradeMaterial *out) {
+    if (executable == NULL) {
+        return 0;
+    }
+    if (kind < 1 || kind > TRADE_MATERIALS) {
+        PORT_FATAL("region: there is no trade material %d", kind);
+    }
+    *out = trade_materials[port_language][kind - 1];
+    return 1;
+}
+
 void port_region_init(void) {
     uint32_t lsn, size, sectors;
     uint8_t *data;
@@ -162,6 +220,9 @@ void port_region_init(void) {
     }
     if (!find_menu_words(data)) {
         PORT_FATAL("region: the menus' words are not where they should be in %s", &EUROPEAN_EXECUTABLE[1]);
+    }
+    if (!find_trade_materials(data)) {
+        PORT_FATAL("region: the trade materials are not where they should be in %s", &EUROPEAN_EXECUTABLE[1]);
     }
     executable = data;
     port_half_width_cell = 0;
