@@ -136,15 +136,15 @@ static void test_data_dir(void) {
     static const char *const nothing[] = {NULL};
     char tiny[8];
 
-    check("linux home", resolves(DATA_DIR_POSIX, linux_home, "/home/p/.local/share/holyland",
-                                 "/home/p/.local/share/holyland/builds"));
-    check("linux xdg", resolves(DATA_DIR_POSIX, linux_xdg, "/d/holyland", "/d/holyland/builds"));
-    check("empty xdg is unset", resolves(DATA_DIR_POSIX, linux_empty_xdg, "/home/p/.local/share/holyland",
-                                         "/home/p/.local/share/holyland/builds"));
+    check("linux home", resolves(DATA_DIR_POSIX, linux_home, "/home/p/.local/share/holyeuland",
+                                 "/home/p/.local/share/holyeuland/builds"));
+    check("linux xdg", resolves(DATA_DIR_POSIX, linux_xdg, "/d/holyeuland", "/d/holyeuland/builds"));
+    check("empty xdg is unset", resolves(DATA_DIR_POSIX, linux_empty_xdg, "/home/p/.local/share/holyeuland",
+                                         "/home/p/.local/share/holyeuland/builds"));
     check("KF4_DATA_DIR keeps builds with it", resolves(DATA_DIR_POSIX, given, "/tmp/run", "/tmp/run/builds"));
-    check("KF4_BUILDS_DIR", resolves(DATA_DIR_POSIX, given_builds, "/home/p/.local/share/holyland", "/b"));
-    check("windows", resolves(DATA_DIR_WINDOWS, windows, "C:\\U\\R\\holyland", "C:\\U\\L\\holyland\\builds"));
-    check("nothing set", resolves(DATA_DIR_POSIX, nothing, "holyland", "holyland/builds"));
+    check("KF4_BUILDS_DIR", resolves(DATA_DIR_POSIX, given_builds, "/home/p/.local/share/holyeuland", "/b"));
+    check("windows", resolves(DATA_DIR_WINDOWS, windows, "C:\\U\\R\\holyeuland", "C:\\U\\L\\holyeuland\\builds"));
+    check("nothing set", resolves(DATA_DIR_POSIX, nothing, "holyeuland", "holyeuland/builds"));
     test_env = linux_home;
     check("too long", !data_dir_resolve(DATA_DIR_POSIX, lookup, tiny, sizeof(tiny)));
     {
@@ -161,12 +161,6 @@ static int is_folder(const char *path) {
     struct stat info;
 
     return stat(path, &info) == 0 && S_ISDIR(info.st_mode);
-}
-
-static int is_file(const char *path) {
-    struct stat info;
-
-    return stat(path, &info) == 0 && S_ISREG(info.st_mode);
 }
 
 static void write_text(const char *path, const char *text) {
@@ -196,22 +190,13 @@ static void in_home(char *out, size_t size, const char *home, const char *path) 
     snprintf(out, size, "%s%s", home, path);
 }
 
-/* in a scratch HOME: the darker-reality folders take their new names; the old config folder's files move into
-   the data folder; a file already there is never replaced */
+/* in a scratch HOME: Holyland's folders, under any of their names, are left where they are */
 static void test_move_old_folders(void) {
     char home[] = "/tmp/data_dir_test_XXXXXX";
     char env_home[64], path[160];
     const char *env[] = {env_home, NULL};
-    static const char *const made[] = {"/.config", "/.config/holyland", "/.config/holyland/saves", "/.local",
-                                       "/.local/share", "/.local/share/darker-reality",
-                                       "/.local/share/darker-reality/builds"};
-    static const char *const files[] = {"/.config/holyland/settings.json", "/.config/holyland/saves/save0.kf4save",
-                                        "/.config/holyland/launcher.json"};
-    static const char *const left[] = {
-        "/.local/share/holyland/settings.json", "/.local/share/holyland/saves/save0.kf4save",
-        "/.local/share/holyland/launcher.json", "/.config/holyland/launcher.json", "/.local/share/holyland/saves",
-        "/.local/share/holyland/builds", "/.config/holyland", "/.local/share/holyland", "/.local/share", "/.local",
-        "/.config"};
+    static const char *const made[] = {"/.config", "/.config/holyland", "/.local", "/.local/share",
+                                       "/.local/share/darker-reality"};
     size_t i;
 
     if (mkdtemp(home) == NULL) {
@@ -223,39 +208,17 @@ static void test_move_old_folders(void) {
         in_home(path, sizeof(path), home, made[i]);
         mkdir(path, 0755);
     }
-    for (i = 0; i < sizeof(files) / sizeof(files[0]); i++) {
-        in_home(path, sizeof(path), home, files[i]);
-        write_text(path, "old");
-    }
+    in_home(path, sizeof(path), home, "/.config/holyland/settings.json");
+    write_text(path, "theirs");
     test_env = env;
-    check("the old local folder and the config folder moved", data_dir_move_old_folders(DATA_DIR_POSIX, lookup) == 2);
-    in_home(path, sizeof(path), home, "/.local/share/holyland/builds");
-    check("builds came along", is_folder(path));
-    in_home(path, sizeof(path), home, "/.local/share/holyland/saves/save0.kf4save");
-    check("saves moved", is_file(path));
-    in_home(path, sizeof(path), home, "/.local/share/holyland/settings.json");
-    check("settings moved", file_says(path, "old"));
-    in_home(path, sizeof(path), home, "/.config/holyland");
-    check("the emptied config folder is gone", !is_folder(path));
-    check("nothing more to move", data_dir_move_old_folders(DATA_DIR_POSIX, lookup) == 0);
-
-    /* a config folder again (an older build run since), with a file the data folder has too */
-    mkdir(path, 0755);
-    in_home(path, sizeof(path), home, "/.local/share/holyland/launcher.json");
-    write_text(path, "new");
-    in_home(path, sizeof(path), home, "/.config/holyland/launcher.json");
-    write_text(path, "older");
-    check("a file of the same name is not moved", data_dir_move_old_folders(DATA_DIR_POSIX, lookup) == 0);
-    in_home(path, sizeof(path), home, "/.local/share/holyland/launcher.json");
-    check("the data folder's file is kept", file_says(path, "new"));
-    in_home(path, sizeof(path), home, "/.config/holyland/launcher.json");
-    check("the old one stays where it was", file_says(path, "older"));
-
-    for (i = 0; i < sizeof(left) / sizeof(left[0]); i++) {
-        in_home(path, sizeof(path), home, left[i]);
-        if (remove(path) != 0) {
-            rmdir(path);
-        }
+    check("nothing is moved", data_dir_move_old_folders(DATA_DIR_POSIX, lookup) == 0);
+    check("Holyland's settings stay", file_says(path, "theirs"));
+    remove(path);
+    in_home(path, sizeof(path), home, "/.local/share/darker-reality");
+    check("Holyland's old folder stays", is_folder(path));
+    for (i = sizeof(made) / sizeof(made[0]); i > 0; i--) {
+        in_home(path, sizeof(path), home, made[i - 1]);
+        rmdir(path);
     }
     check("scratch folder emptied", rmdir(home) == 0);
 }
@@ -266,7 +229,7 @@ static void test_recomplauncher_folder(void) {
     char env_home[64], env_rl[96], usual[160], usual_saves[160], rl[160], rl_saves[160], builds[200], path[256];
     const char *env[] = {env_home, env_rl, NULL};
     const char *env_given[] = {env_home, env_rl, "KF4_DATA_DIR=/tmp/run", NULL};
-    static const char *const made[] = {"/.local", "/.local/share", "/.local/share/holyland"};
+    static const char *const made[] = {"/.local", "/.local/share", "/.local/share/holyeuland"};
     size_t i;
 
     if (mkdtemp(home) == NULL) {
@@ -277,8 +240,8 @@ static void test_recomplauncher_folder(void) {
     in_home(rl, sizeof(rl), home, "/recompdata");
     snprintf(env_rl, sizeof(env_rl), "RECOMPLAUNCHER_DATA=%s", rl);
     in_home(rl_saves, sizeof(rl_saves), home, "/recompdata/saves");
-    in_home(usual, sizeof(usual), home, "/.local/share/holyland");
-    in_home(usual_saves, sizeof(usual_saves), home, "/.local/share/holyland/saves");
+    in_home(usual, sizeof(usual), home, "/.local/share/holyeuland");
+    in_home(usual_saves, sizeof(usual_saves), home, "/.local/share/holyeuland/saves");
     snprintf(builds, sizeof(builds), "%s/cache/builds", rl);
 
     check("a new player: RecompLauncher's folder, builds in its cache", resolves(DATA_DIR_POSIX, env, rl, builds));

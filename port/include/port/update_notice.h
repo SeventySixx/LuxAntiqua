@@ -25,7 +25,8 @@
 extern "C" {
 #endif
 
-#define UPDATE_REPOSITORY "Voicedrew11/holyland"
+/* HolyEULand's own: the launcher's updates and the problem reports must never go to Holyland's */
+#define UPDATE_REPOSITORY "SeventySixx/HolyEULand"
 
 typedef struct {
     int64_t checked_s; /* 0: never */

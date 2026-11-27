@@ -12,6 +12,10 @@
 #include <unistd.h>
 #endif
 
+/* HolyEULand is a program apart from Holyland: its folders are named holyeuland, and it never moves a folder of
+   an earlier name into them, since those (holyland, darker-reality) are Holyland's to use. */
+#define MOVES_OLD_FOLDERS 0
+
 typedef enum { ANY_SYSTEM, WINDOWS_ONLY, POSIX_ONLY } RuleSystem;
 
 typedef struct {
@@ -29,10 +33,10 @@ typedef enum { NAME_NOW, NAME_BEFORE } FolderName;
    the local rules' to move: the same folder.) */
 static const Rule data_rules[] = {
     {ANY_SYSTEM, "KF4_DATA_DIR", "%s", NULL},
-    {WINDOWS_ONLY, "APPDATA", "%s\\holyland", "%s\\darker-reality"},
-    {POSIX_ONLY, "XDG_DATA_HOME", "%s/holyland", NULL},
-    {POSIX_ONLY, "HOME", "%s/.local/share/holyland", NULL},
-    {ANY_SYSTEM, NULL, "holyland", "darker-reality"},
+    {WINDOWS_ONLY, "APPDATA", "%s\\holyeuland", NULL},
+    {POSIX_ONLY, "XDG_DATA_HOME", "%s/holyeuland", NULL},
+    {POSIX_ONLY, "HOME", "%s/.local/share/holyeuland", NULL},
+    {ANY_SYSTEM, NULL, "holyeuland", NULL},
 };
 
 /* Linux's data folder until 2026-11-21: XDG's config folder, under either name. Its files are moved into the
@@ -44,9 +48,9 @@ static const Rule config_rules[] = {
 
 /* the local folder: it holds the builds folder, and on Linux the save states (port/platform/savestate.c) */
 static const Rule local_rules[] = {
-    {WINDOWS_ONLY, "LOCALAPPDATA", "%s\\holyland", "%s\\darker-reality"},
-    {POSIX_ONLY, "XDG_DATA_HOME", "%s/holyland", "%s/darker-reality"},
-    {POSIX_ONLY, "HOME", "%s/.local/share/holyland", "%s/.local/share/darker-reality"},
+    {WINDOWS_ONLY, "LOCALAPPDATA", "%s\\holyeuland", NULL},
+    {POSIX_ONLY, "XDG_DATA_HOME", "%s/holyeuland", NULL},
+    {POSIX_ONLY, "HOME", "%s/.local/share/holyeuland", NULL},
 };
 
 static int applies(RuleSystem rule, DataDirSystem system) {
@@ -269,7 +273,7 @@ static int move_config_folders(DataDirSystem system, DataDirEnv env) {
 int data_dir_move_old_folders(DataDirSystem system, DataDirEnv env) {
     int moved;
 
-    if (nonempty(env, "KF4_DATA_DIR") != NULL || nonempty(env, "KF4_BUILDS_DIR") != NULL) {
+    if (!MOVES_OLD_FOLDERS || nonempty(env, "KF4_DATA_DIR") != NULL || nonempty(env, "KF4_BUILDS_DIR") != NULL) {
         return 0;
     }
     moved = move_old(data_rules, COUNT(data_rules), system, env) + move_old(local_rules, COUNT(local_rules), system, env);

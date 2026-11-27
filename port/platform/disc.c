@@ -244,6 +244,58 @@ static void list_archive(void) {
     free(toc);
 }
 
+/* ---- The European disc (HolyEULand, a prototype) ------------------------------------------------
+   It has no KF4.DAT: an archive for each language, and the opening and ending movies for each. The game
+   here is still the USA code, which asks for the USA names, so those are listed as further names of the
+   English files. The language cannot be chosen yet. Its IOP image is a later SDK's, under another name:
+   the port runs no IOP code, it only wants the file the game names to be there. */
+static const struct {
+    const char *usa, *europe;
+} european_names[] = {
+    {"\\DATA\\KF4.DAT", "\\DATA\\KF4_ENG.DAT"},
+    {"\\DATA\\KF4OP.PSS", "\\DATA\\KF4OP_E.PSS"},
+    {"\\DATA\\KF4ED.PSS", "\\DATA\\KF4ED_E.PSS"},
+    {"\\IOPRP224.IMG", "\\IOPRP242.IMG"},
+};
+
+/* the listed file (not a member) of a path, or NULL */
+static const DiscFile *listed_file(const char *path) {
+    uint32_t lsn;
+    int i;
+
+    if (!port_disc_find(path, &lsn, NULL)) {
+        return NULL;
+    }
+    for (i = 0; i < file_count; i++) {
+        if (!files[i].is_member && files[i].lsn == lsn) {
+            return &files[i];
+        }
+    }
+    return NULL;
+}
+
+static void add_european_names(void) {
+    size_t i;
+
+    if (port_disc_find(european_names[0].usa, NULL, NULL) ||
+        !port_disc_find(european_names[0].europe, NULL, NULL)) {
+        return;
+    }
+    for (i = 0; i < sizeof(european_names) / sizeof(european_names[0]); i++) {
+        const DiscFile *f = listed_file(european_names[i].europe);
+
+        if (f != NULL) {
+            /* (add_file may move the list: its values are read before) */
+            const char *host_path = f->host_path;
+            uint32_t lsn = f->lsn, size = f->size;
+
+            add_file(european_names[i].usa, host_path, lsn, size, 0);
+        }
+    }
+    fprintf(stderr, "[disc] a European disc: its English files stand in for the USA names (prototype: "
+                    "the game's code is the USA release's)\n");
+}
+
 static int compare_lsn(const void *a, const void *b) {
     const DiscFile *x = a, *y = b;
 
@@ -269,6 +321,7 @@ void port_disc_open(const char *path) {
     } else {
         open_image(path);
     }
+    add_european_names();
     if (!port_disc_find("\\SYSTEM.CNF", NULL, NULL) || !port_disc_find("\\DATA\\KF4.DAT", NULL, NULL)) {
         PORT_FATAL("%s is not King's Field IV's disc (no SYSTEM.CNF or DATA\\KF4.DAT)", path);
     }
