@@ -128,9 +128,12 @@ o tradotte. Questa sezione le integra. Dove le due parti riguardano dati e salva
 Git, vale la regola più prudente di questa sezione.
 
 HolyEULand (repository privato `origin`: `SeventySixx/HolyEULand`; `upstream`: `Voicedrew11/holyland`, push
-disabilitato) mira a supportare la versione europea (PAL) di King's Field IV, mantenendo per quanto possibile la
-compatibilità con la versione americana. Le differenze regionali non si presumono limitate alla localizzazione:
-vanno identificate, analizzate e documentate.
+disabilitato) mira a realizzare la versione europea (PAL) del porting di King's Field IV, con tutte le lingue del
+disco (En, Fr, De, Es, It) e, come obiettivo desiderato, l'interfaccia del porting tradotta. Per il pubblico è
+solo PAL (la versione americana resta a Holyland), per ora solo Windows, ed è un programma completamente separato
+da Holyland, anche in dati, salvataggi, impostazioni e aggiornamenti. Le differenze regionali non si presumono
+limitate alla localizzazione: vanno identificate, analizzate e documentate. I nuovi strumenti di confronto stanno
+in `tools-eu/`.
 
 ### Continuità tra le sessioni
 
@@ -164,8 +167,8 @@ messaggi di commit.
 - Le modifiche a Granite fatte da `cmake/granite_edits.cmake` sono previste: non annullarle e non committarle.
 - Facilitare l'integrazione di upstream; niente refactoring, ridenominazioni o modifiche estetiche non
   necessarie.
-- Niente commit, push, merge, rebase o aggiornamenti dei riferimenti dei submodule senza autorizzazione
-  esplicita.
+- **Mai fare commit: li fa l'utente.** Proporre solo i messaggi (in inglese). Niente push, merge, rebase o
+  aggiornamenti dei riferimenti dei submodule senza autorizzazione esplicita.
 - Nei commit non entrano immagini disco, dati proprietari del gioco o configurazioni locali.
 - I test non modificano salvataggi e impostazioni personali. Su Windows la cartella dati è `%APPDATA%\holyland`:
   per ogni esecuzione di prova puntare `KF4_DATA_DIR` a una cartella separata (una copia, se servono le
