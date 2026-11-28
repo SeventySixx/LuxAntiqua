@@ -582,7 +582,7 @@ void set_part(const char *id, std::string &last, std::string now) {
     last = std::move(now);
 }
 
-// The logo's colour: its own, lit toward white by a click and fading back (port/ui/res/kf4.rcss: #logo)
+// The logo's colour: its own, white (port/ui/res/kf4.rcss: #logo), tinted ice by a click and fading back
 void light_logo() {
     LogoClicks &clicks = menu.logo_clicks;
     if (clicks.flash_ms == 0) {
@@ -599,9 +599,9 @@ void light_logo() {
     }
     float light = 1.0f - float(since) / float(clicks.flash_ms);
     light *= light; // (quick to fade, slow to settle)
-    auto channel = [light](int own) { return int(float(own) + float(255 - own) * light + 0.5f); };
+    auto channel = [light](int lit) { return int(255.0f - float(255 - lit) * light + 0.5f); };
     char colour[32];
-    std::snprintf(colour, sizeof(colour), "rgb(%d,%d,%d)", channel(0xa8), channel(0xc4), channel(0xe8));
+    std::snprintf(colour, sizeof(colour), "rgb(%d,%d,%d)", channel(0x5a), channel(0x96), channel(0xe8));
     logo->SetProperty("image-color", colour);
 }
 

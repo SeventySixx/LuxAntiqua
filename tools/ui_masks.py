@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The player menu's pictures (port/ui/art/*.png, white on clear) as the alpha masks the game carries
+"""The player menu's pictures (port/ui/art/*.png, white on clear; or, with no transparency, light on black, its
+brightness then the mask: HolyPAL's logo) as the alpha masks the game carries
 (port/ui/res/*.alpha), so the game needs no PNG decoder: "KF4A", then the width and the height as
 little-endian 32-bit numbers, then a byte of alpha for each pixel, rows top to bottom. The menu's sheet
 colours them (image-color). Run after changing a picture (tools/ui_ornaments.py draws the ornaments); the masks are
@@ -13,7 +14,7 @@ from PIL import Image
 # (picture in port/ui/art/, mask in port/ui/res/, width in pixels). A width crops the picture to what is drawn and
 # scales it to that width; None keeps the picture as drawn. About 3 pixels a dp, so sharp up to 4K.
 MASKS = [
-    ("holypal.png", "logo.alpha", 720),  # the sidebar's logo, about 230 dp wide (HolyPAL's, made from Holyland's letters)
+    ("holypal.png", "logo.alpha", 900),  # the sidebar's and the launcher's logo (HolyPAL's: light stone on black)
     ("corner_tl.png", "corner_tl.alpha", None),
     ("corner_tr.png", "corner_tr.alpha", None),
     ("corner_bl.png", "corner_bl.alpha", None),
@@ -22,8 +23,15 @@ MASKS = [
 ]
 
 
+# (a picture on black: this brightness and below is the black, which JPEG-like noise leaves not quite 0)
+BLACK = 12
+
+
 def make_mask(source: Path, target: Path, width: int | None) -> bool:
-    alpha = Image.open(source).convert("RGBA").getchannel("A")
+    picture = Image.open(source).convert("RGBA")
+    alpha = picture.getchannel("A")
+    if alpha.getextrema() == (255, 255):  # (no transparency: drawn white over a dark ground, it looks as it is)
+        alpha = picture.convert("L").point(lambda v: 0 if v <= BLACK else round((v - BLACK) * 255 / (255 - BLACK)))
     if width is not None:
         box = alpha.getbbox()
         if box is None:
