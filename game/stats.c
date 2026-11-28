@@ -18,6 +18,7 @@
 #include "effect/effect.h"
 #include "gfx/packet.h"
 #include "ui/menu.h"
+#include "port/game_text.h"
 #include "port/platform.h"
 #include "port/stats.h"
 
@@ -56,8 +57,8 @@ extern SpritePacket *main_parts, *status_parts, *equip_parts, *item_parts, *reco
 
 /* ---- Names, from the game's own tables ---------------------------------------------------------- */
 
-/* The game's text code (docs GAME_DATA.md, "The text code"): 0x08xx a Latin character, 0x8000 a line
-   break, 0xFFFF the end; anything else (a Japanese glyph) shows as '?' */
+/* The game's text code (docs GAME_DATA.md, "The text code"): 0x08xx a Latin character (port/game_text.h),
+   0x8000 a line break, 0xFFFF the end; anything else (a Japanese glyph) shows as '?'. `out` is UTF-8. */
 static void decode_text(const u16 *text, int most_codes, char *out, size_t size) {
     size_t at = 0;
     int i;
@@ -71,8 +72,15 @@ static void decode_text(const u16 *text, int most_codes, char *out, size_t size)
         if (code == 0) {
             continue;
         }
-        if ((code & 0xFF00) == 0x0800) {
-            out[at++] = (char)((code & 0xFF) + 0x20);
+        char utf8[PORT_GAME_CHAR_BYTES];
+        int bytes = port_game_text_char(code, utf8);
+
+        if (bytes > 0) {
+            if (at + (size_t)bytes >= size) {
+                break;
+            }
+            memcpy(out + at, utf8, (size_t)bytes);
+            at += (size_t)bytes;
         } else if (code == 0x8000) {
             out[at++] = ' ';
         } else {

@@ -40,6 +40,7 @@
 #include "model/model.h"
 #include "player/player.h"
 #include "port/automap.h"
+#include "port/game_text.h"
 #include "script/script.h"
 #include "port/platform.h"
 #include "port/savestate.h"
@@ -138,23 +139,29 @@ static int polls;
 static int polls_since_build;
 
 /* ---- Text ---------------------------------------------------------------------------------------- */
-/* The game's text codes (font.txc, item_nam.prm): 0x08xx is the character xx + 0x20, 0x8000 a line break,
-   0xFFFF the end; anything else (the Japanese glyphs, padding) is left out. */
+/* The game's text codes (font.txc, item_nam.prm): 0x08xx a Latin character (port/game_text.h), 0x8000 a line
+   break, 0xFFFF the end; anything else (the Japanese glyphs, padding) is left out. `out` is UTF-8. */
 static void decode(const u16 *codes, int count, char *out, size_t size) {
     size_t n = 0;
     int i, space = 0;
 
     for (i = 0; i < count && codes[i] != 0xFFFF && n + 1 < size; i++) {
         u16 c = codes[i];
+        char utf8[PORT_GAME_CHAR_BYTES];
+        int bytes = port_game_text_char(c, utf8);
 
-        if ((c & 0xFF00) == 0x0800) {
-            char ch = (char)((c & 0xFF) + 0x20);
+        if (bytes > 0) {
+            int blank = bytes == 1 && utf8[0] == ' ';
 
-            if (ch == ' ' && (n == 0 || space)) {
+            if (blank && (n == 0 || space)) {
                 continue;
             }
-            out[n++] = ch;
-            space = ch == ' ';
+            if (n + (size_t)bytes >= size) {
+                break;
+            }
+            memcpy(out + n, utf8, (size_t)bytes);
+            n += (size_t)bytes;
+            space = blank;
         } else if (c == 0x8000 && n > 0 && !space) {
             out[n++] = ' ';
             space = 1;
@@ -273,6 +280,7 @@ static void add_line(char *text, size_t size, const char *line) {
         return;
     }
     snprintf(text + n, size - n, "%s%s", n ? "\n" : "", line);
+    port_game_text_trim(text);
 }
 
 /* ---- The meshes ---------------------------------------------------------------------------------- */

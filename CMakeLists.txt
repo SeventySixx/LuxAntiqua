@@ -196,6 +196,7 @@ add_library(kf4_port STATIC
     port/platform/screen_vblank.c
     port/platform/disc.c
     port/platform/region.c
+    port/platform/game_text.c
     port/platform/ps2_elf.c
     port/platform/disc_image.c
     port/platform/iso9660.c
@@ -972,6 +973,16 @@ if(NOT WIN32)
 endif()
 if(KF4_TESTS)
     add_test(NAME cinematic COMMAND cinematic_test)
+endif()
+
+# The game's text codes as host text (port/platform/game_text.c)
+add_executable(game_text_test tests/game_text_test.c port/platform/game_text.c)
+target_include_directories(game_text_test PRIVATE port/include)
+if(NOT WIN32)
+    target_compile_options(game_text_test PRIVATE -Wall -Wextra -Wshadow)
+endif()
+if(KF4_TESTS)
+    add_test(NAME game_text COMMAND game_text_test)
 endif()
 
 # The saves as files: written whole or not at all, read back, mended after a crash (port/platform/save_files.c);
