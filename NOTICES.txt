@@ -1,0 +1,130 @@
+HolyPAL: credits and notices
+============================
+
+HolyPAL is a PC port of the European release of King's Field IV for the PlayStation 2. It is built on
+Holyland, the PC port of the USA release.
+
+HolyPAL is an unofficial project made by enthusiasts. It is not made, endorsed, sponsored or supported by,
+nor affiliated with, FromSoftware, Agetec, Metro3D or Sony Interactive Entertainment. The names of the
+game, of those companies and of the PlayStation, like the other product names used here, belong to their
+owners and are used only to say what this software works with.
+
+
+The game
+--------
+
+HolyPAL does not include the game's disc or its files, and does not help obtain them. To play you need
+your own copy of the European release (SLES-50920).
+
+It does include material that comes from the game:
+  - C source code reconstructed from the game's programs, among it code of the PlayStation 2 SDK libraries
+    the game was built with, from the kfiv-decomp decompilation (content/src/decomp);
+  - tables of data from the game's executable, written as C (content/src/game/data);
+  - short interface labels typed from the pictures on the disc, and letters drawn to replace the game's
+    (content/src/port/gs/shared).
+
+The game, and every right in it and in what comes from it, including any picture of the game or of its
+world used by this program, belong to the game's rights holders. The licences below cover only what their
+authors had the right to license; none of them gives any right over the game.
+
+
+HolyPAL's licence
+-----------------
+
+MIT licence: LICENSE.txt (in the source: LICENSE). Its copyright notice names the kfiv-decomp
+contributors, and has to stay in every copy or substantial portion of the software.
+
+
+Credits
+-------
+
+  - Holyland, the PC port HolyPAL is built on: Voicedrew11
+    https://github.com/Voicedrew11/holyland
+    HolyPAL's logo is made from the letters of Holyland's logo.
+  - kfiv-decomp, the decompilation of King's Field IV: the kfiv-decomp contributors
+    https://github.com/Voicedrew11/kfiv-decomp
+    Its binutils patches, its obstack shim and its toolchain recipe come from the ico decompilation
+    (MIT, the ico decompilation contributors).
+  - The audio processor (content/src/third_party/ico-audio) comes from ico-pc, the PC port of the ICO
+    decompilation: https://github.com/nathanialf/ico-pc
+
+
+Third-party software
+--------------------
+
+Paths are inside the package. In the source repository they are the same without "content/src/".
+Each component's own licence text, at the path given, is the one that applies.
+
+paraLLEl-GS: Copyright Arntzen Software AS. GNU Lesser General Public License, version 3 or later.
+  content/src/third_party/parallel-gs/COPYING.LGPLv3
+  https://github.com/Arntzen-Software/parallel-gs
+  The game program is linked with it. Its source is in this package, with the rest of the source the
+  program is built from, so it can be changed and the program built again.
+
+Granite: Copyright (c) 2017-2026 Hans-Kristian Arntzen. MIT.
+  content/src/third_party/parallel-gs/Granite/LICENSE
+  Changed when the game is built (content/src/cmake/granite_edits.cmake).
+volk: Copyright (c) 2018-2026 Arseny Kapoulkine. MIT.
+  content/src/third_party/parallel-gs/Granite/third_party/volk/LICENSE.md
+Vulkan headers: Copyright 2015-2026 The Khronos Group Inc. Apache 2.0 or MIT.
+  content/src/third_party/parallel-gs/Granite/third_party/khronos/vulkan-headers/LICENSE.md
+Khronos synchronization2 layer: Apache 2.0.
+  content/src/third_party/vk-sync2-layer/LICENSE
+
+SDL3: zlib licence. content/toolchain/SDL3/LICENSE.txt
+
+RmlUi: Copyright (c) 2008-2014 CodePoint Ltd, Shift Technology Ltd and contributors,
+  (c) 2019-2026 The RmlUi Team and contributors. MIT.
+  content/src/third_party/rmlui/LICENSE.txt
+  (its containers' licences: content/src/third_party/rmlui/Include/RmlUi/Core/Containers/LICENSE.txt)
+
+FreeType, used under the FreeType Project licence (FTL).
+  Portions of this software are copyright (c) 2026 The FreeType Project (https://freetype.org).
+  All rights reserved. This software is based in part on the work of the FreeType Team.
+  content/src/third_party/freetype/LICENSE.TXT and FTL.TXT
+
+Dear ImGui: Copyright (c) 2014-2026 Omar Cornut. MIT. content/src/third_party/imgui/LICENSE.txt
+cJSON: Copyright (c) 2009-2017 Dave Gamble and cJSON contributors. MIT. content/src/third_party/cjson/LICENSE
+SMAA: Copyright (C) 2013 Jorge Jimenez, Jose I. Echevarria, Belen Masia, Fernando Navarro and
+  Diego Gutierrez. MIT. content/src/third_party/smaa/LICENSE.txt
+Monocypher: Copyright (c) 2017-2023 Loup Vaillant, Michael Savage and Fabio Scotoni. 2-clause BSD or CC0.
+  content/src/third_party/monocypher/LICENCE.md (it is part of the launcher)
+libchdr: Copyright Romain Tisserand. 3-clause BSD. content/src/third_party/libchdr/LICENSE.txt
+  with LZMA SDK (public domain), miniz (MIT; Copyright 2013-2014 RAD Game Tools and Valve Software,
+  2010-2014 Rich Geldreich and Tenacious Software LLC) and Zstandard (BSD; Copyright (c) Meta Platforms,
+  Inc. and affiliates): content/src/third_party/libchdr/deps/*/LICENSE
+ico-audio: Copyright (c) 2026 the ico decompilation contributors. MIT.
+  content/src/third_party/ico-audio/LICENSE
+
+
+Fonts and pictures
+------------------
+
+IPA fonts: (c) Information-technology Promotion Agency, Japan (IPA). IPA Font License Agreement v1.0.
+  content/src/third_party/ipa-fonts/: the licence, and what comes from which font (README.md)
+  - The sharper letters of the game's fonts, and the sharper words of its menu pictures, are pictures of
+    text drawn from IPA Mincho and IPA P Mincho.
+  - HolylandMincho.ttf, the font of the menu and of the launcher (carried inside holypal.exe and the game),
+    is a Derived Program of IPA P Mincho 003.03, under the same licence, made by Holyland with
+    content/src/tools/make_menu_font.py: its Latin letters and punctuation only, embedded bitmaps dropped,
+    renamed. A copy of the font and of the licence are in content/src/port/ui/res/fonts/. To put the
+    original back, copy IPA P Mincho's ipamp.ttf (https://moji.or.jp/ipafont/) over HolylandMincho.ttf in
+    the source and build again (the launcher is built from the source repository).
+
+Barlow: Copyright 2017 The Barlow Project Authors. SIL Open Font License 1.1.
+  content/src/third_party/barlow/OFL.txt
+Chakra Petch: Copyright 2018 The Chakra Petch Project Authors. SIL Open Font License 1.1.
+  content/src/third_party/chakra-petch/OFL.txt
+Input Prompts (controller button fonts): Kenney (www.kenney.nl). CC0 1.0.
+  content/src/port/ui/res/fonts/CC0-Kenney-Input-Prompts.txt
+
+
+Tools that build the game on your computer
+------------------------------------------
+
+The package carries them unchanged but for parts left out. Their licence texts are beside them.
+
+llvm-mingw (LLVM, mingw-w64): content/toolchain/llvm-mingw/LICENSE.TXT, and the COPYING files in it.
+  Parts of its C and C++ runtime libraries are in the programs it builds.
+CMake: Copyright Kitware, Inc. and contributors. 3-clause BSD. content/toolchain/cmake/licenses/
+Ninja: Apache 2.0. content/toolchain/ninja/LICENSE.txt

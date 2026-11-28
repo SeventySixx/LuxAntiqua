@@ -42,11 +42,18 @@ echo "==> CMake, Ninja and SDL3"
 unzip -q "$(fetch cmake-windows)" -d "$WORK"
 mkdir -p "$OUT/cmake"
 cp -r "$WORK/cmake-3.31.6-windows-x86_64/bin" "$WORK/cmake-3.31.6-windows-x86_64/share" "$OUT/cmake/"
+# its licences, which are in doc/ beside bin/ and share/
+(cd "$WORK/cmake-3.31.6-windows-x86_64/doc/cmake" &&
+    find . -type f \( -iname 'Copyright*' -o -iname 'LICENSE*' -o -iname 'COPYING*' \) |
+    while IFS= read -r f; do mkdir -p "$OUT/cmake/licenses/$(dirname "$f")" && cp "$f" "$OUT/cmake/licenses/$f"; done)
+[ -f "$OUT/cmake/licenses/Copyright.txt" ] || { echo "toolchain.sh: CMake's licence was not found" >&2; exit 1; }
 rm -f "$OUT/cmake/bin/cmake-gui.exe"
 rm -rf "$OUT/cmake/share/doc" "$OUT/cmake/share/cmake-3.31/Help" "$OUT/cmake/share/vim" "$OUT/cmake/share/emacs" \
     "$OUT/cmake/share/aclocal" "$OUT/cmake/share/bash-completion"
 mkdir -p "$OUT/ninja"
 unzip -q -o "$(fetch ninja-windows)" -d "$OUT/ninja"
+# Ninja's zip holds the program alone: it is under the Apache licence 2.0, whose text the port has
+cp "$ROOT/third_party/vk-sync2-layer/LICENSE" "$OUT/ninja/LICENSE.txt"
 unzip -q "$(fetch sdl3-mingw)" -d "$WORK"
 mkdir -p "$OUT/SDL3"
 cp -r "$WORK/SDL3-3.4.20/x86_64-w64-mingw32" "$WORK/SDL3-3.4.20/LICENSE.txt" "$OUT/SDL3/"

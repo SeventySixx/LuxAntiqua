@@ -37,6 +37,10 @@ copy_tracked "$ROOT" "$SRC" . ':!docs' ':!docs-eu' ':!tools-eu' ':!patches' ':!l
     ':!third_party/parallel-gs' ':!*.md' ':!recomplauncher.json'
 copy_tracked "$ROOT" "$SRC" packaging/shared
 cp "$ROOT/LICENSE" "$SRC/" 2>/dev/null || true
+# the notices, and the two .md files they need, which the filter above leaves out: Monocypher's licence and
+# what comes from which IPA font
+copy_tracked "$ROOT" "$SRC" third_party/monocypher/LICENCE.md third_party/ipa-fonts/README.md
+cp "$ROOT/NOTICES.txt" "$SRC/"
 
 echo "==> the decomp, patched"
 DECOMP="$ROOT/decomp"

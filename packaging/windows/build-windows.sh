@@ -3,6 +3,7 @@
 # Setup's iscc is on PATH, dist/<NAME>-<version>-win-x64-setup.exe (names from packaging/package.env). Both hold:
 #
 #   <APP_ID>.exe, SDL3.dll     the launcher (built here with the release's own llvm-mingw)
+#   LICENSE.txt, NOTICES.txt   the licence; the credits and notices
 #   content\                   the game's source, the tools, manifest.txt
 #
 # Runs in Git Bash on Windows (the release workflow), or on Linux with LLVM_MINGW pointing at llvm-mingw's
@@ -48,6 +49,7 @@ esac
 cp "$B/$APP_ID.exe" "$STAGE/"
 cp "$T/SDL3/x86_64-w64-mingw32/bin/SDL3.dll" "$STAGE/"
 cp "$ROOT/LICENSE" "$STAGE/LICENSE.txt"
+cp "$ROOT/NOTICES.txt" "$STAGE/"
 "$ROOT/packaging/manifest.sh" "$CONTENT"
 
 # One past date on every file. A zip keeps local times with no time zone and Windows' own "Extract all" reads them
