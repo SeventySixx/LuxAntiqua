@@ -1,4 +1,4 @@
-; Inno Setup script for Holyland (docs/port/LAUNCHER.md, "Releases"). Run packaging/windows/build-windows.sh,
+﻿; Inno Setup script for Holyland (docs/port/LAUNCHER.md, "Releases"). Run packaging/windows/build-windows.sh,
 ; which sets every name below from packaging/package.env and stages the files; never iscc on its own.
 ;
 ; The installer does not ask for the disc: the launcher asks at the first start, builds the game into
@@ -41,9 +41,23 @@ ArchitecturesInstallIn64BitMode=x64compatible
 WizardStyle=modern
 LicenseFile={#Stage}\LICENSE.txt
 DisableProgramGroupPage=yes
+ShowLanguageDialog=no
 
+; HolyPAL: as the launcher, Windows' language if it is one of these, with no question; English otherwise (the first)
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
+Name: "french"; MessagesFile: "compiler:Languages\French.isl"
+Name: "german"; MessagesFile: "compiler:Languages\German.isl"
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+
+; (the file starts with a byte order mark, so that Inno reads these as UTF-8)
+[CustomMessages]
+english.LauncherShortcut=disc, rebuild, updates
+italian.LauncherShortcut=disco, ricompilazione, aggiornamenti
+french.LauncherShortcut=disque, recompilation, mises à jour
+german.LauncherShortcut=Disc, Neukompilierung, Updates
+spanish.LauncherShortcut=disco, recompilación, actualizaciones
 
 [Tasks]
 Name: desktopicon; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -58,7 +72,7 @@ Source: "{#Stage}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs crea
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#Exe}"
-Name: "{group}\{#AppName} (disc, rebuild, updates)"; Filename: "{app}\{#Exe}"; Parameters: "--launcher"
+Name: "{group}\{#AppName} ({cm:LauncherShortcut})"; Filename: "{app}\{#Exe}"; Parameters: "--launcher"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#Exe}"; Tasks: desktopicon
 
 [Run]
