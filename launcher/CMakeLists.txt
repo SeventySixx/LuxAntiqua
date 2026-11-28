@@ -41,6 +41,8 @@ add_library(launcher_core STATIC
     crash_report.cpp
     build_local.cpp
     disc_check.cpp
+    launcher_text.cpp                      # HolyPAL: the launcher in other languages
+    ${ROOT}/port/ui/translate.cpp
     launcher_files.cpp
     rml_text.cpp
     self_update.cpp
@@ -48,7 +50,7 @@ add_library(launcher_core STATIC
     update_check.cpp
     update_delta.cpp)
 target_include_directories(launcher_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${ROOT}/port/include ${ROOT}/third_party/cjson
-                           ${ROOT}/third_party/monocypher ${ROOT}/port/report)
+                           ${ROOT}/third_party/monocypher ${ROOT}/port/report ${ROOT}/port/ui)
 # miniz's deflate for the crash report's zip (port/report/zip_archive.cpp): libchdr's copy, built into kf4_chdr
 target_include_directories(launcher_core PRIVATE ${ROOT}/third_party/libchdr)
 # zstd's decoder for file patches (update_delta.h): libchdr's copy, built into kf4_chdr
@@ -85,7 +87,8 @@ if(LAUNCHER_WINDOW)
     # (port/ui/res/) and the launcher's pages (launcher/res/)
     set(LAUNCHER_UI_FILES logo.alpha fonts/HolylandMincho.ttf)
     file(GLOB LAUNCHER_PAGES CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}/res
-         ${CMAKE_CURRENT_SOURCE_DIR}/res/*.rml ${CMAKE_CURRENT_SOURCE_DIR}/res/*.rcss)
+         ${CMAKE_CURRENT_SOURCE_DIR}/res/*.rml ${CMAKE_CURRENT_SOURCE_DIR}/res/*.rcss
+         ${CMAKE_CURRENT_SOURCE_DIR}/res/lang/*.json)
     list(SORT LAUNCHER_PAGES)
     list(TRANSFORM LAUNCHER_UI_FILES PREPEND ${ROOT}/port/ui/res/ OUTPUT_VARIABLE LAUNCHER_UI_FILE_PATHS)
     list(TRANSFORM LAUNCHER_PAGES PREPEND ${CMAKE_CURRENT_SOURCE_DIR}/res/ OUTPUT_VARIABLE LAUNCHER_PAGE_PATHS)
@@ -140,6 +143,12 @@ if(LAUNCHER_TESTS)
     target_compile_definitions(launcher_test PRIVATE TEST_DATA_DIR="${ROOT}/tests/data")
     target_compile_options(launcher_test PRIVATE ${LAUNCHER_WARNINGS})
     add_test(NAME launcher COMMAND launcher_test)
+    # the translations against every text of the sources and the pages (HolyPAL)
+    add_executable(launcher_lang_test tests/launcher_lang_test.cpp)
+    target_link_libraries(launcher_lang_test PRIVATE launcher_core)
+    target_compile_definitions(launcher_lang_test PRIVATE LAUNCHER_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+    target_compile_options(launcher_lang_test PRIVATE ${LAUNCHER_WARNINGS})
+    add_test(NAME launcher_lang COMMAND launcher_lang_test)
     # a release's deltas checked with the same code (packaging/check_deltas.sh)
     add_executable(launcher_delta_check tests/delta_check.cpp)
     target_link_libraries(launcher_delta_check PRIVATE launcher_core)

@@ -1,5 +1,6 @@
 // The launcher's window (window.h)
 #include "window.h"
+#include "launcher_text.h" // (HolyPAL)
 
 #include <SDL3/SDL.h>
 
@@ -15,6 +16,7 @@
 #include <vector>
 
 #include "rml_text.h"
+#include "ui_assets.hpp"
 #include "ui_frame.hpp"
 #include "ui_render.hpp"
 #include "ui_ties.hpp"
@@ -424,7 +426,12 @@ void Window::show_page(const char *document) {
         return;
     Rml::ElementDocument *&page = s.pages[document];
     if (page == nullptr) {
-        page = s.context->LoadDocument(document);
+        // (HolyPAL: the page's texts in the language in use, put in before RmlUi reads it)
+        if (const UiAsset *asset = ui_asset(document)) {
+            const std::string rml = translate_rml(
+                std::string_view(reinterpret_cast<const char *>(asset->data), asset->size));
+            page = s.context->LoadDocumentFromMemory(rml, document);
+        }
         if (page == nullptr) {
             std::fprintf(stderr, "[launcher] the page %s did not load\n", document);
             return;
@@ -484,7 +491,7 @@ void Window::choose_file(const char *what, const char *extensions) {
         chooser->what = what;
         chooser->extensions = extensions;
         chooser->filters[0] = SDL_DialogFileFilter{chooser->what.c_str(), chooser->extensions.c_str()};
-        chooser->filters[1] = SDL_DialogFileFilter{"All files", "*"};
+        chooser->filters[1] = SDL_DialogFileFilter{tr("All files"), "*"};
     }
     // (unlocked: where SDL answers at once, on this thread, its callback takes the lock.) SDL holds a copy of the
     // shared answer; if it never calls back (the program ends with the chooser open) that copy lasts to the end.

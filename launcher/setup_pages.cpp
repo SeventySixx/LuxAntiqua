@@ -1,6 +1,7 @@
 // The setup's pages (setup_pages.h)
 #include "setup_pages.h"
 
+#include "launcher_text.h" // (HolyPAL)
 #include "window.h"
 
 namespace launcher {
@@ -30,7 +31,7 @@ public:
     explicit DiscPage(DiscKeeper &keeper) : keeper_(keeper) {}
 
     PageAnswer draw(Window &window) override {
-        window.set_rml("page", kDiscPageRml);
+        window.set_rml("page", translate_rml(kDiscPageRml));
         if (window.take_chooser_failure()) {
             // no chooser through SDL (no desktop portal, no zenity): the launcher's old way, else a typed path
             if (auto chosen = keeper_.pick_disc_the_old_way()) {
@@ -46,7 +47,7 @@ public:
         }
         bool choosing = window.choosing_file();
         if (window.take_action("choose-disc") && !choosing)
-            window.choose_file("King's Field IV disc (.iso, .chd, or a copied disc's SYSTEM.CNF)",
+            window.choose_file(tr("King's Field IV disc (.iso, .chd, or a copied disc's SYSTEM.CNF)"),
                                "iso;ISO;chd;CHD;cnf;CNF");
         if (window.take_action("type-path"))
             typing_ = true;
@@ -66,9 +67,11 @@ private:
     void show(Window &window, bool choosing) {
         bool over = window.file_over();
         window.set_classes("drop", over ? "over" : choosing ? "choosing" : "");
-        window.set_text("drop-heading", over ? "Let go to use it" : choosing ? "Choosing..." : "Drop your disc here");
-        window.set_text("drop-sub", choosing ? "in the window that opened"
-                                             : "or click to find it: an .iso, a .chd, or a copied disc's folder");
+        window.set_text("drop-heading", over       ? tr("Let go to use it")
+                                        : choosing ? tr("Choosing...")
+                                                   : tr("Drop your disc here"));
+        window.set_text("drop-sub", choosing ? tr("in the window that opened")
+                                             : tr("or click to find it: an .iso, a .chd, or a copied disc's folder"));
         // the error by where the disc came from: under the typed path while it is open, else under the drop area
         const std::string &why = keeper_.why_not();
         window.set_text("disc-error", typing_ ? "" : why);

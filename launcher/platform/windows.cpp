@@ -177,16 +177,16 @@ struct ExitMeaning {
     const char *meaning;
 };
 constexpr ExitMeaning kExitMeanings[] = {
-    {0xC0000005, "an access violation (a read or write of memory it does not have)"},
-    {0xC00000FD, "a stack overflow"},
-    {0xC0000409, "a fast fail (a failed security check or a corrupted heap: no crash report is possible)"},
-    {0xC0000374, "a corrupted heap"},
-    {0xC000001D, "an illegal instruction (one this CPU does not have)"},
-    {0xC0000094, "an integer divided by zero"},
-    {0xC0000096, "a privileged instruction"},
-    {0xC0000017, "no memory left"},
-    {0x80000003, "a breakpoint"},
-    {0x00000003, "abort() (a failed assertion, or a C++ error nothing caught)"},
+    {0xC0000005, tr_mark("an access violation (a read or write of memory it does not have)")},
+    {0xC00000FD, tr_mark("a stack overflow")},
+    {0xC0000409, tr_mark("a fast fail (a failed security check or a corrupted heap: no crash report is possible)")},
+    {0xC0000374, tr_mark("a corrupted heap")},
+    {0xC000001D, tr_mark("an illegal instruction (one this CPU does not have)")},
+    {0xC0000094, tr_mark("an integer divided by zero")},
+    {0xC0000096, tr_mark("a privileged instruction")},
+    {0xC0000017, tr_mark("no memory left")},
+    {0x80000003, tr_mark("a breakpoint")},
+    {0x00000003, tr_mark("abort() (a failed assertion, or a C++ error nothing caught)")},
     {PORT_EXIT_GPU_LOST, kGpuLostMeaning},
 };
 

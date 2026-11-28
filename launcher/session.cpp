@@ -19,6 +19,7 @@
 #include "build_strategy.h"
 #include "crash_report.h"
 #include "disc_check.h"
+#include "launcher_text.h" // (HolyPAL)
 #include "launcher_files.h"
 #include "platform.h"
 #include "product.h"
@@ -30,6 +31,7 @@
 #include "window.h"
 
 #include "report_bundle.hpp" // keep_link_instead (port/report/)
+#include "ui_assets.hpp"     // (HolyPAL: the tables)
 
 #ifndef HOLYLAND_VERSION
 #define HOLYLAND_VERSION ""
@@ -45,6 +47,37 @@ namespace {
 
 constexpr std::size_t kLogLinesShown = 14;
 constexpr int kUpdateWaitMs = 3000;
+
+// "HolyPAL 0.2.0", or "HolyPAL (developer's build)"
+std::string version_line() {
+    return std::string(kProductName) + " " + (launcher_version()[0] ? launcher_version() : tr("(developer's build)"));
+}
+
+// HolyPAL: the launcher in the system's first preferred language when it has a table for it, else English.
+// KF4_LAUNCHER_LANGUAGE=en|it|fr|de|es (tests, pictures of the pages) takes its place.
+void use_system_language() {
+    std::string code;
+    if (const char *asked = SDL_getenv("KF4_LAUNCHER_LANGUAGE")) {
+        code = asked;
+    } else {
+        int count = 0;
+        if (SDL_Locale **locales = SDL_GetPreferredLocales(&count)) {
+            if (count > 0 && locales[0]->language != nullptr)
+                code = locales[0]->language;
+            SDL_free(locales);
+        }
+    }
+    std::fprintf(stderr, "[%s] language: %s\n", kProductId, ui::has_translation(code) ? code.c_str() : "en");
+    if (!ui::has_translation(code))
+        return;
+    const UiAsset *table = ui_asset("lang/" + code + ".json");
+    if (table != nullptr &&
+        ui::load_translation(code, std::string_view(reinterpret_cast<const char *>(table->data), table->size)))
+        ui::use_translation(code);
+    else
+        std::fprintf(stderr, "[%s] lang/%s.json did not load: in English\n", kProductId, code.c_str());
+}
+
 
 
 // The build's progress, written by the build's thread and read by the window
@@ -104,7 +137,7 @@ public:
 private:
     mutable std::mutex mutex_;
     std::ofstream log_;
-    std::string stage_ = "Starting";
+    std::string stage_ = tr_mark("Starting");
     int done_steps_ = 0, total_steps_ = 0;
     std::deque<std::string> tail_;
     std::atomic<bool> cancelled_{false};
@@ -244,6 +277,7 @@ std::string manifest_of(const fs::path &content) {
 }
 
 int Session::run() {
+    use_system_language(); // (HolyPAL: before anything is said in the window; not in --build-only)
     choices_ = read_choices(paths_.choices());
     std::error_code error;
     fs::create_directories(paths_.data, error);
@@ -259,7 +293,7 @@ int Session::run() {
         keep_disc(fs::u8path(options_.disc));
     } else if (!choices_.disc.empty()) {
         if (!keep_disc(fs::u8path(choices_.disc)))
-            disc_error_ = "The disc you chose last time is gone or changed. " + disc_error_;
+            disc_error_ = std::string(tr("The disc you chose last time is gone or changed.")) + " " + disc_error_;
     }
 
     Screen screen = first_screen();
@@ -288,7 +322,7 @@ int Session::run() {
 
 Screen Session::show_window(Screen screen) {
     std::string why;
-    std::string title = std::string(kProductName) + " " + (launcher_version()[0] ? launcher_version() : "(developer's build)");
+    std::string title = version_line();
     auto window = Window::open(title, why);
     if (!window) {
         std::fprintf(stderr, "[%s] cannot open the launcher's window: %s\n", kProductId, why.c_str());
@@ -342,11 +376,6 @@ int Session::build_only() {
     if (options_.progress_lines)
         ProgressLines::print_done("Built");
     return 0;
-}
-
-// "HolyPAL 0.2.0", or "HolyPAL (developer's build)"
-std::string version_line() {
-    return std::string(kProductName) + (launcher_version()[0] ? std::string(" ") + launcher_version() : " (developer's build)");
 }
 
 // a log's lines as paragraphs
@@ -504,14 +533,14 @@ std::string command_line_of(const std::vector<std::string> &argv) {
 std::string report_crash(const DataPaths &paths, const CrashFacts &facts) {
     const std::optional<CrashReport> made = make_crash_report(paths, facts);
     if (!made)
-        return "The report could not be saved in " + (paths.data / "reports").u8string() + ".";
+        return trf("The report could not be saved in %s.", (paths.data / "reports").u8string().c_str());
     std::fprintf(stderr, "[%s] crash report saved: %s\n", kProductId, made->zip.u8string().c_str());
     if (!report::keep_link_instead(made->zip, made->url)) {
         if (!SDL_OpenURL(made->url.c_str()))
             std::fprintf(stderr, "[%s] the browser did not open: %s\n", kProductId, SDL_GetError());
         open_folder(made->zip.parent_path());
     }
-    return "Saved " + made->zip.u8string() + ". Drag it into the issue form your browser opened.";
+    return trf("Saved %s. Drag it into the issue form your browser opened.", made->zip.u8string().c_str());
 }
 
 void Session::show_game_stopped(int code, const std::vector<std::string> &argv) {
@@ -534,7 +563,11 @@ void Session::show_game_stopped(int code, const std::vector<std::string> &argv) 
     }
     while (window->begin_frame()) {
         window->show_page("stopped.rml");
-        window->set_text("why", "(" + platform_.describe_exit(code) + ")");
+        // (HolyPAL: shown translated; the log and the report keep the English)
+        std::string how = platform_.describe_exit(code);
+        if (std::size_t comma = how.find(", "); comma != std::string::npos)
+            how = how.substr(0, comma + 2) + tr(how.substr(comma + 2).c_str());
+        window->set_text("why", "(" + how + ")");
         window->set_rml("log", log_rml(tail));
         window->scroll_to_end("log");
         if (window->take_action("open-folder"))
@@ -612,10 +645,10 @@ Screen Session::draw_building(Window &window) {
     }
     window.show_page("building.rml");
     if (view.total > 0) {
-        window.set_text("stage", view.stage + ": " + std::to_string(view.done) + " of " + std::to_string(view.total));
+        window.set_text("stage", trf("%s: %d of %d", tr(view.stage.c_str()), view.done, view.total));
         window.set_rml("bar", "<div style=\"width: " + std::to_string(view.done * 100 / view.total) + "%\"></div>");
     } else {
-        window.set_text("stage", view.stage);
+        window.set_text("stage", tr(view.stage.c_str()));
         window.set_rml("bar", "");
     }
     window.set_rml("log", log_rml(view.tail));
@@ -670,8 +703,8 @@ Screen Session::draw_home(Window &window) {
         write_choices(paths_.choices(), choices_);
     }
     window.show_page("home.rml");
-    window.set_text("disc", "Disc: " + choices_.disc);
-    window.set_text("updates-check", choices_.update_check ? "Check for updates: on" : "Check for updates: off");
+    window.set_text("disc", trf("Disc: %s", choices_.disc.c_str()));
+    window.set_text("updates-check", choices_.update_check ? tr("Check for updates: on") : tr("Check for updates: off"));
     window.set_text("version", version_line());
     return Screen::home;
 }
@@ -686,7 +719,7 @@ void Session::start_update(std::string tag) {
     update_tag_ = std::move(tag);
     update_why_.clear();
     if (!installation_) {
-        update_why_ = "This copy of HolyPAL cannot update itself: " + no_update_why_ + ".";
+        update_why_ = trf("This copy of HolyPAL cannot update itself: %s.", no_update_why_.c_str());
         return;
     }
     std::fprintf(stderr, "[%s] updating to %s\n", kProductId, update_tag_.c_str());
@@ -725,12 +758,14 @@ Screen Session::draw_updating(Window &window) {
         return Screen::home;
     }
     window.show_page("updating.rml");
-    window.set_text("heading", std::string("Updating to ") + kProductName + " " + update_tag_);
+    window.set_text("heading", trf("Updating to HolyPAL %s", update_tag_.c_str()));
     if (view.total_bytes > 0) {
-        window.set_text("stage", view.stage + ": " + megabytes(view.done_bytes) + " of " + megabytes(view.total_bytes));
+        window.set_text("stage", trf("%s: %s of %s", tr(view.stage.c_str()), megabytes(view.done_bytes).c_str(),
+                                     megabytes(view.total_bytes).c_str()));
         window.set_rml("bar", "<div style=\"width: " + std::to_string(view.done_bytes * 100 / view.total_bytes) + "%\"></div>");
     } else {
-        window.set_text("stage", view.done_bytes > 0 ? view.stage + ": " + megabytes(view.done_bytes) : view.stage);
+        const std::string stage = tr(view.stage.c_str());
+        window.set_text("stage", view.done_bytes > 0 ? stage + ": " + megabytes(view.done_bytes) : stage);
         window.set_rml("bar", "");
     }
     return Screen::updating;

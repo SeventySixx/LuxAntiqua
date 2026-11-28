@@ -1,5 +1,6 @@
 // The disc check (disc_check.h)
 #include "disc_check.h"
+#include "launcher_text.h" // (HolyPAL)
 
 #include <cctype>
 #include <cstdio>
@@ -86,7 +87,7 @@ void note_file(void *context, const char *path, std::uint32_t lsn, std::uint32_t
 DiscCheck check_image(const fs::path &path) {
     FILE *file = open_file(path, "rb");
     if (file == nullptr)
-        return {DiscVerdict::unreadable, "The disc image cannot be opened.", {}};
+        return {DiscVerdict::unreadable, tr("The disc image cannot be opened."), {}};
     DiscImage *opened = nullptr;
     DiscImageResult result = disc_image_open(file, &opened); // (owns the file from here)
     if (result != DISC_IMAGE_OK) {
@@ -98,7 +99,7 @@ DiscCheck check_image(const fs::path &path) {
     IsoListing listing;
     if (iso9660_list(image.get(), nullptr, note_file, &listing) != ISO9660_OK)
         return {DiscVerdict::unreadable,
-                "This file is not a disc image the game can read. Use an ISO (.iso) or CHD (.chd) image of the disc.",
+                tr("This file is not a disc image the game can read. Use an ISO (.iso) or CHD (.chd) image of the disc."),
                 {}};
     std::string system_cnf;
     if (listing.has_system_cnf && listing.system_cnf_size <= kMaxSystemCnf) {
@@ -153,17 +154,17 @@ fs::path disc_meant(const fs::path &path) {
 
 namespace {
 
-constexpr const char *kNeeded = "HolyPAL needs the European release, King's Field IV (SLES-50920).";
+constexpr const char *kNeeded = tr_mark("HolyPAL needs the European release, King's Field IV (SLES-50920).");
 
 // the region a PS2 product code's prefix names ("SLPS_250.57": "Japanese"), or "" when it is not one known
 std::string region_of(std::string_view boot) {
     struct Prefix {
         std::string_view code, region;
     };
-    static const Prefix kPrefixes[] = {{"SLUS", "North American"}, {"SCUS", "North American"},
-                                       {"SLES", "European"},       {"SCES", "European"},
-                                       {"SLPS", "Japanese"},       {"SLPM", "Japanese"},
-                                       {"SCPS", "Japanese"},       {"SLKA", "Korean"}};
+    static const Prefix kPrefixes[] = {{"SLUS", tr_mark("North American")}, {"SCUS", "North American"},
+                                       {"SLES", tr_mark("European")},       {"SCES", "European"},
+                                       {"SLPS", tr_mark("Japanese")},       {"SLPM", "Japanese"},
+                                       {"SCPS", "Japanese"},                {"SLKA", tr_mark("Korean")}};
     std::string code = upper(std::string(boot.substr(0, 4)));
     for (const Prefix &prefix : kPrefixes)
         if (code == prefix.code)
@@ -177,23 +178,25 @@ DiscCheck judge_disc(std::string_view system_cnf, bool has_archives, bool has_si
     std::string boot = boot_of(system_cnf);
     if (boot == kBoot && !has_archives)
         return {DiscVerdict::not_kf4,
-                "This is King's Field IV's disc, but some of its DATA\\KF4_*.DAT files are missing from it: the "
-                "copy is incomplete. "
-                "Copy the whole disc again.",
+                tr("This is King's Field IV's disc, but some of its DATA\\KF4_*.DAT files are missing from it: the "
+                   "copy is incomplete. "
+                   "Copy the whole disc again."),
                 boot};
     if (system_cnf.empty())
-        return {DiscVerdict::not_kf4, "This is not a PlayStation 2 disc: it has no SYSTEM.CNF.", boot};
+        return {DiscVerdict::not_kf4, tr("This is not a PlayStation 2 disc: it has no SYSTEM.CNF."), boot};
     if (!has_archives && !has_single_archive)
         return {DiscVerdict::not_kf4,
-                "This is a PlayStation 2 disc, but not King's Field IV" +
-                    (boot.empty() ? std::string(".") : " (it starts " + boot + ").") + " " + kNeeded,
+                (boot.empty() ? std::string(tr("This is a PlayStation 2 disc, but not King's Field IV."))
+                              : trf("This is a PlayStation 2 disc, but not King's Field IV (it starts %s).", boot.c_str())) +
+                    " " + tr(kNeeded),
                 boot};
     if (boot != kBoot) {
         std::string region = region_of(boot);
-        std::string which = region.empty() ? "a release of King's Field IV HolyPAL does not know" +
-                                                 (boot.empty() ? std::string() : " (" + boot + ")")
-                                           : "the " + region + " release of King's Field IV (" + boot + ")";
-        return {DiscVerdict::other_release, "This is " + which + ". " + kNeeded, boot};
+        std::string which =
+            !region.empty() ? trf("This is the %s release of King's Field IV (%s).", tr(region.c_str()), boot.c_str())
+            : boot.empty()  ? std::string(tr("This is a release of King's Field IV HolyPAL does not know."))
+                            : trf("This is a release of King's Field IV HolyPAL does not know (%s).", boot.c_str());
+        return {DiscVerdict::other_release, which + " " + tr(kNeeded), boot};
     }
     return {DiscVerdict::ok, {}, boot};
 }
@@ -202,7 +205,7 @@ DiscCheck check_disc(const fs::path &given) {
     fs::path path = disc_meant(given);
     std::error_code error;
     if (path.empty() || !fs::exists(path, error))
-        return {DiscVerdict::missing, "There is no disc at " + path.u8string() + ".", {}};
+        return {DiscVerdict::missing, trf("There is no disc at %s.", path.u8string().c_str()), {}};
     if (fs::is_directory(path, error))
         return check_folder(path);
     return check_image(path);

@@ -9,6 +9,7 @@
 
 #include "build_log.h"
 #include "build_strategy.h"
+#include "launcher_text.h" // (HolyPAL)
 #include "launcher_files.h"
 #include "platform.h"
 
@@ -30,7 +31,7 @@ std::string run_step(const Platform &platform, const ProcessSpec &spec, BuildPro
     progress.log_line("> " + command);
     auto process = platform.start(spec, why);
     if (!process)
-        return "Could not start " + spec.argv[0] + ": " + why;
+        return trf("Could not start %s: %s", spec.argv[0].c_str(), why.c_str());
     progress.running(process.get());
     while (auto line = process->read_line()) {
         progress.log_line(*line);
@@ -40,9 +41,9 @@ std::string run_step(const Platform &platform, const ProcessSpec &spec, BuildPro
     int code = process->wait();
     progress.running(nullptr);
     if (progress.cancelled())
-        return "Cancelled.";
+        return tr("Cancelled.");
     if (code != 0)
-        return "The build stopped with an error (code " + std::to_string(code) + ").";
+        return trf("The build stopped with an error (code %d).", code);
     return {};
 }
 
@@ -56,16 +57,16 @@ std::string keep_vulkan_layers(const fs::path &obj, const fs::path &build_dir) {
     const fs::path kept = build_dir / "vk_layers";
     fs::create_directories(kept, error);
     if (error)
-        return "Cannot make " + kept.u8string() + ": " + error.message();
+        return trf("Cannot make %s: %s", kept.u8string().c_str(), error.message().c_str());
     for (fs::directory_iterator it(layers, error), end; !error && it != end; it.increment(error)) {
         if (!it->is_regular_file(error))
             continue;
         fs::copy_file(it->path(), kept / it->path().filename(), fs::copy_options::overwrite_existing, error);
         if (error)
-            return "Cannot copy " + it->path().u8string() + ": " + error.message();
+            return trf("Cannot copy %s: %s", it->path().u8string().c_str(), error.message().c_str());
     }
     if (error)
-        return "Cannot list " + layers.u8string() + ": " + error.message();
+        return trf("Cannot list %s: %s", layers.u8string().c_str(), error.message().c_str());
     return {};
 }
 
@@ -79,16 +80,16 @@ BuildResult LocalCMakeBuild::build(const Platform &platform, const BuildRequest 
     auto tools = platform.toolchain(request.content, why);
     if (!tools)
         // (the release has them: the install lost some, an update cut short or an antivirus, as a player's 0.1.4 did)
-        return {false, "This install of HolyPAL is incomplete (" + why +
-                           "). Install the release again from its download page."};
+        return {false, trf("This install of HolyPAL is incomplete (%s). Install the release again from its download page.",
+                           why.c_str())};
     fs::path source = request.content / "src";
     fs::path obj = request.build_dir / "obj";
     std::error_code error;
     fs::create_directories(obj, error);
     if (error)
-        return {false, "Cannot make the build folder " + obj.u8string() + ": " + error.message()};
+        return {false, trf("Cannot make the build folder %s: %s", obj.u8string().c_str(), error.message().c_str())};
 
-    progress.stage("Preparing the build");
+    progress.stage(tr_mark("Preparing the build"));
     ProcessSpec configure;
     configure.argv = {tools->cmake.u8string(), "-G", "Ninja", "-S", source.u8string(), "-B", obj.u8string(),
                       path_option("CMAKE_MAKE_PROGRAM", tools->ninja), path_option("CMAKE_C_COMPILER", tools->c_compiler),
@@ -102,7 +103,7 @@ BuildResult LocalCMakeBuild::build(const Platform &platform, const BuildRequest 
     if (std::string failed = run_step(platform, configure, progress); !failed.empty())
         return {false, failed};
 
-    progress.stage("Building the game");
+    progress.stage(tr_mark("Building the game"));
     ProcessSpec compile;
     compile.argv = {tools->cmake.u8string(), "--build", obj.u8string(), "--target", "kf4"};
     compile.working_dir = request.build_dir;
@@ -111,16 +112,16 @@ BuildResult LocalCMakeBuild::build(const Platform &platform, const BuildRequest 
     if (std::string failed = run_step(platform, compile, progress); !failed.empty())
         return {false, failed};
 
-    progress.stage("Finishing");
+    progress.stage(tr_mark("Finishing"));
     std::vector<fs::path> keep = platform.game_files(obj);
     if (keep.empty())
-        return {false, "The build finished but made no game program."};
+        return {false, tr("The build finished but made no game program.")};
     keep.insert(keep.end(), tools->runtime_files.begin(), tools->runtime_files.end());
     for (const fs::path &file : keep) {
         fs::path copy = request.build_dir / file.filename();
         fs::copy_file(file, copy, fs::copy_options::overwrite_existing, error);
         if (error)
-            return {false, "Cannot copy " + file.u8string() + ": " + error.message()};
+            return {false, trf("Cannot copy %s: %s", file.u8string().c_str(), error.message().c_str())};
         // a copy of the release's read-only file stays removable (Windows will not delete a read-only one)
         fs::permissions(copy, fs::perms::owner_write, fs::perm_options::add, error);
     }
