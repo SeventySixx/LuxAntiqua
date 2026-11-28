@@ -2,8 +2,8 @@
 # The release's source: what the launcher builds the game from on the player's computer
 # (docs/port/LAUNCHER.md, "What a release holds"). Writes CONTENT/src:
 #
-#   - this checkout's tracked files that the game's build reads (not docs/, patches/, launcher/,
-#     .github/, nor packaging/ but for packaging/shared/: the icons built into the game);
+#   - this checkout's tracked files that the game's build reads (not docs/, docs-eu/, tools-eu/, patches/,
+#     launcher/, .github/, nor packaging/ but for packaging/shared/: the icons built into the game);
 #   - decomp/src/game and src/nonmatching with patches/ applied (the build then needs no git:
 #     KF4_DECOMP_PREPATCHED), and the decomp's libm and libc sources the build compiles;
 #   - paraLLEl-GS with only the parts of Granite the build uses (volk, the Vulkan headers), with the
@@ -33,7 +33,7 @@ copy_tracked() {
 }
 
 echo "==> the port"
-copy_tracked "$ROOT" "$SRC" . ':!docs' ':!patches' ':!launcher' ':!packaging' ':!.github' ':!decomp' \
+copy_tracked "$ROOT" "$SRC" . ':!docs' ':!docs-eu' ':!tools-eu' ':!patches' ':!launcher' ':!packaging' ':!.github' ':!decomp' \
     ':!third_party/parallel-gs' ':!*.md' ':!recomplauncher.json'
 copy_tracked "$ROOT" "$SRC" packaging/shared
 cp "$ROOT/LICENSE" "$SRC/" 2>/dev/null || true

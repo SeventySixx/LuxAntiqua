@@ -13,7 +13,7 @@ from PIL import Image
 # (picture in port/ui/art/, mask in port/ui/res/, width in pixels). A width crops the picture to what is drawn and
 # scales it to that width; None keeps the picture as drawn. About 3 pixels a dp, so sharp up to 4K.
 MASKS = [
-    ("holyland.png", "logo.alpha", 720),  # the sidebar's logo, about 230 dp wide
+    ("holypal.png", "logo.alpha", 720),  # the sidebar's logo, about 230 dp wide (HolyPAL's, made from Holyland's letters)
     ("corner_tl.png", "corner_tl.alpha", None),
     ("corner_tr.png", "corner_tr.alpha", None),
     ("corner_bl.png", "corner_bl.alpha", None),

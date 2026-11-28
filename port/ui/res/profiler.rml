@@ -1,6 +1,6 @@
 <rml>
 <head>
-	<title>Holyland profiler</title>
+	<title>HolyPAL profiler</title>
 	<link type="text/rcss" href="profiler.rcss"/>
 </head>
 <!-- The profiler (Shift+P; port/ui/profiler_overlay.cpp fills every element with an id, the charts' through

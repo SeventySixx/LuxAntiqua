@@ -157,7 +157,7 @@ Installation::Made fetch_checked_update(const Platform &platform, const Installa
     if (!sums || !signature)
         return failed("The release's list of checksums could not be downloaded.");
     if (!signed_by(source.key, *sums, *signature))
-        return failed("The release's signature is not good: it was not made by Holyland's release key. Nothing was changed.");
+        return failed("The release's signature is not good: it was not made by HolyPAL's release key. Nothing was changed.");
     char expected[65];
     if (!update_sums_lookup(sums->c_str(), asset->name.c_str(), expected))
         return failed("The release's checksums do not list " + asset->name + ".");

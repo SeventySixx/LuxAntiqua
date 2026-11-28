@@ -24,7 +24,7 @@
 AppId={{{#AppGuid}}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppPublisher=Voicedrew11
+AppPublisher=SeventySixx
 PrivilegesRequired={#Privileges}
 DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}

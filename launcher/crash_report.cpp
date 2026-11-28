@@ -18,7 +18,7 @@ constexpr std::size_t kBuildLogTailBytes = 256u << 10;
 constexpr std::size_t kLogLinesInLink = 25; // the log's end in the form: the crash's own lines
 
 constexpr const char *kReadme =
-    "A Holyland crash report (made by the launcher's Report the problem, when the game stopped).\n\n"
+    "A HolyPAL crash report (made by the launcher's Report the problem, when the game stopped).\n\n"
     "crash.txt         how the game ended, the launcher's version, the game's command line\n"
     "system.txt        the system, the CPU, memory; the GPU is in the log's first lines\n"
     "environment.txt   the game's command line and the variables that change the game, SDL or the GPU's driver\n"
@@ -68,7 +68,7 @@ std::optional<CrashReport> make_crash_report(const DataPaths &paths, const Crash
     bundle.add_save_folder("saves/quicksaves/", paths.data / "quicksaves");
 
     const std::string stamp = report::report_timestamp();
-    const std::optional<std::filesystem::path> zip = bundle.write(paths.data / "reports", "holyland-crash-" + stamp);
+    const std::optional<std::filesystem::path> zip = bundle.write(paths.data / "reports", "holypal-crash-" + stamp);
     if (!zip)
         return std::nullopt;
     std::string details = "Report file: " + zip->filename().u8string() + "\n\nThe game stopped: " + facts.ended +

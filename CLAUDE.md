@@ -149,7 +149,7 @@ in `tools-eu/`.
 
 `PROJECT.md` (obiettivi, perimetro, ambiente di sviluppo), `ARCHITECTURE.md` (architettura e componenti
 legate alla regione), `REGIONAL_DIFFERENCES.md`, `PORTING_STRATEGY.md`, `ROADMAP.md`, `DEVELOPMENT_LOG.md`,
-`DECISIONS.md`, `MY_MEMORIES.md`.
+`DECISIONS.md`, `MY_MEMORIES.md`, `LAUNCHER_HOLYPAL.md` (launcher e pacchetti).
 
 - Stati: [Verificato], [Implementato], [Progettato], [Pianificato], [Da verificare], [Da chiarire].
 - Distinguere sempre i fatti verificati dalle ipotesi.

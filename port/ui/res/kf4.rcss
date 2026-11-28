@@ -1,4 +1,4 @@
-/* The player menu's look: King's Field IV's own, cold iron and ice. A sidebar with the Holyland logo and the sections,
+/* The player menu's look: King's Field IV's own, cold iron and ice. A sidebar with the HolyPAL logo and the sections,
    the section's rows, the focused row's help; the keys along the bottom. The window is the game's own (its black panel
    and wisps of ice, read from the disc: "The game's own window" at the end); every word in the game's own Mincho
    (fonts/HolylandMincho.ttf), titles in ice blue; the chosen line lit by a soft glow fading in from the left, no bars or
@@ -191,7 +191,7 @@ img.corner {
 }
 
 #logo {
-	width: 228dp;
+	width: 188dp;
 	image-color: #a8c4e8;
 }
 

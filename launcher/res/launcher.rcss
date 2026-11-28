@@ -52,13 +52,13 @@ p {
 }
 
 #logo {
-	width: 360dp;
+	width: 297dp;
 	image-color: #a8c4e8;
 	margin-bottom: 30dp;
 }
 
 #logo.small {
-	width: 228dp;
+	width: 188dp;
 	margin-bottom: 18dp;
 }
 

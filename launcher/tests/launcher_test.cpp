@@ -88,22 +88,28 @@ void test_ninja() {
 }
 
 void test_disc_verdict() {
-    std::string us = "BOOT2 = cdrom0:\\SLUS_203.18;1\r\nVER = 1.00\r\nVMODE = NTSC\r\n";
-    check("the USA release", judge_disc(us, true).verdict == DiscVerdict::ok && judge_disc(us, true).boot == "SLUS_203.18");
-    check("lower case", judge_disc("boot2=cdrom0:\\slus_203.18;1", true).verdict == DiscVerdict::ok);
-    check("no KF4.DAT", judge_disc(us, false).verdict == DiscVerdict::not_kf4);
-    check("no SYSTEM.CNF", judge_disc("", true).verdict == DiscVerdict::not_kf4);
-    DiscCheck other = judge_disc("BOOT2 = cdrom0:\\SLPS_250.00;1", true);
+    std::string eu = "BOOT2 = cdrom0:\\SLES_509.20;1\r\nVER = 1.00\r\nVMODE = PAL\r\n";
+    DiscCheck ok = judge_disc(eu, true, false);
+    check("the European release", ok.verdict == DiscVerdict::ok && ok.boot == "SLES_509.20");
+    check("lower case", judge_disc("boot2=cdrom0:\\sles_509.20;1", true, false).verdict == DiscVerdict::ok);
+    check("no archives", judge_disc(eu, false, false).verdict == DiscVerdict::not_kf4);
+    check("no SYSTEM.CNF", judge_disc("", true, false).verdict == DiscVerdict::not_kf4);
+    DiscCheck usa = judge_disc("BOOT2 = cdrom0:\\SLUS_203.18;1", false, true);
+    check("the USA release, refused and named", usa.verdict == DiscVerdict::other_release &&
+                                                    usa.message.find("North American") != std::string::npos &&
+                                                    usa.message.find("SLES-50920") != std::string::npos);
+    DiscCheck other = judge_disc("BOOT2 = cdrom0:\\SLPS_250.00;1", false, true);
     check("another release, named", other.verdict == DiscVerdict::other_release &&
                                         other.message.find("SLPS_250.00") != std::string::npos);
-    check("no BOOT2", judge_disc("VER = 1.00", true).verdict == DiscVerdict::other_release);
     check("its region said", other.message.find("Japanese") != std::string::npos &&
-                                 other.message.find("SLUS-20318") != std::string::npos);
-    check("European", judge_disc("BOOT2 = cdrom0:\\SLES_512.34;1", true).message.find("European") != std::string::npos);
-    DiscCheck incomplete = judge_disc(us, false);
-    check("the USA disc without KF4.DAT: an incomplete copy", incomplete.verdict == DiscVerdict::not_kf4 &&
-                                                                 incomplete.message.find("incomplete") != std::string::npos);
-    DiscCheck another_game = judge_disc("BOOT2 = cdrom0:\\SLUS_209.46;1", false);
+                                 other.message.find("SLES-50920") != std::string::npos);
+    check("no BOOT2", judge_disc("VER = 1.00", false, true).verdict == DiscVerdict::other_release);
+    check("European, another disc", judge_disc("BOOT2 = cdrom0:\\SLES_512.34;1", false, true).message.find("European") !=
+                                        std::string::npos);
+    DiscCheck incomplete = judge_disc(eu, false, false);
+    check("the European disc without an archive: an incomplete copy",
+          incomplete.verdict == DiscVerdict::not_kf4 && incomplete.message.find("incomplete") != std::string::npos);
+    DiscCheck another_game = judge_disc("BOOT2 = cdrom0:\\SLUS_209.46;1", false, false);
     check("another game, named", another_game.verdict == DiscVerdict::not_kf4 &&
                                      another_game.message.find("not King's Field IV") != std::string::npos &&
                                      another_game.message.find("SLUS_209.46") != std::string::npos);
@@ -125,8 +131,11 @@ void write(const fs::path &file, const std::string &text) {
 void test_disc_folder() {
     fs::path dir = temp_dir("holyland_launcher_test_disc");
     check("empty folder", check_disc(dir).verdict == DiscVerdict::not_kf4);
-    write(dir / "system.cnf", "BOOT2 = cdrom0:\\SLUS_203.18;1\n");
-    write(dir / "Data/kf4.dat", "x");
+    write(dir / "system.cnf", "BOOT2 = cdrom0:\\SLES_509.20;1\n");
+    for (const char *archive : {"Data/kf4_eng.dat", "Data/kf4_fra.dat", "Data/kf4_ger.dat", "Data/kf4_ita.dat"})
+        write(dir / archive, "x");
+    check("a language's archive missing", check_disc(dir).verdict == DiscVerdict::not_kf4);
+    write(dir / "Data/kf4_spa.dat", "x");
     check("an extracted disc, any case", check_disc(dir).verdict == DiscVerdict::ok);
     check("its SYSTEM.CNF means the folder", check_disc(dir / "system.cnf").verdict == DiscVerdict::ok &&
                                                  disc_meant(dir / "system.cnf") == dir);

@@ -9,7 +9,7 @@
      - supportedOS Windows 10/11: Windows does not run the program under its compatibility shims for old programs.
      Display scaling (DPI) is left to SDL. -->
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity type="win32" name="Holyland" version="1.0.0.0"/>
+  <assemblyIdentity type="win32" name="HolyPAL" version="1.0.0.0"/>
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
     <security>
       <requestedPrivileges>

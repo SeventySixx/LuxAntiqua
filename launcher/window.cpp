@@ -211,7 +211,7 @@ bool Window::State::changed(const char *id, const char *kind, const std::string 
 std::unique_ptr<Window> Window::open(const std::string &title, std::string &why) {
     // the desktop entry's name (packaging/shared/holyland.desktop), as the game's window has it: Wayland
     // desktops take the icon from it
-    SDL_SetHint(SDL_HINT_APP_ID, "holyland");
+    SDL_SetHint(SDL_HINT_APP_ID, "holypal");
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         why = SDL_GetError();
         return nullptr;

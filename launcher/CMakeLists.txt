@@ -108,7 +108,7 @@ if(LAUNCHER_WINDOW)
                    ${ROOT}/port/ui/ui_ties.cpp ${CMAKE_CURRENT_BINARY_DIR}/ui_assets.cpp
                    ${ROOT}/port/platform/window_icon.c ${CMAKE_CURRENT_BINARY_DIR}/window_icon_bmp.c)
     target_include_directories(launcher PRIVATE ${ROOT}/port/ui) # ui_render.hpp, ui_ties.hpp, ui_assets.hpp
-    set_target_properties(launcher PROPERTIES OUTPUT_NAME holyland) # launcher/product.h: kProductId
+    set_target_properties(launcher PROPERTIES OUTPUT_NAME holypal) # launcher/product.h: kProductId
     target_compile_definitions(launcher PRIVATE HOLYLAND_VERSION="${HOLYLAND_VERSION}")
     target_compile_options(launcher PRIVATE ${LAUNCHER_WARNINGS})
     target_link_libraries(launcher PRIVATE launcher_platform kf4_rmlui SDL3::SDL3)

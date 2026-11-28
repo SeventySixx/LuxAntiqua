@@ -20,7 +20,10 @@ namespace fs = std::filesystem;
 
 namespace {
 
-constexpr std::string_view kBoot = "SLUS_203.18"; // the USA release, the decomp's (decomp/config/sha1sums.txt)
+constexpr std::string_view kBoot = "SLES_509.20"; // the European release (HolyPAL)
+// its data: an archive for each of its languages, in place of the USA's KF4.DAT (port/platform/disc.c)
+constexpr const char *kArchives[] = {"KF4_ENG.DAT", "KF4_FRA.DAT", "KF4_GER.DAT", "KF4_ITA.DAT", "KF4_SPA.DAT"};
+constexpr unsigned kAllArchives = (1u << (sizeof(kArchives) / sizeof(kArchives[0]))) - 1;
 constexpr std::uint32_t kMaxSystemCnf = 4096;
 
 std::string upper(std::string_view text) {
@@ -30,7 +33,7 @@ std::string upper(std::string_view text) {
     return out;
 }
 
-// what "BOOT2 = cdrom0:\SLUS_203.18;1" boots: "SLUS_203.18"
+// what "BOOT2 = cdrom0:\SLES_509.20;1" boots: "SLES_509.20"
 std::string boot_of(std::string_view system_cnf) {
     std::string text = upper(system_cnf);
     std::size_t at = text.find("BOOT2");
@@ -60,7 +63,8 @@ struct IsoListing {
     std::uint32_t system_cnf_lsn = 0;
     std::uint32_t system_cnf_size = 0;
     bool has_system_cnf = false;
-    bool has_kf4_dat = false;
+    bool has_single_archive = false; // DATA\KF4.DAT: another release's
+    unsigned archives = 0;           // the European archives found, a bit each
 };
 
 void note_file(void *context, const char *path, std::uint32_t lsn, std::uint32_t size) {
@@ -71,7 +75,11 @@ void note_file(void *context, const char *path, std::uint32_t lsn, std::uint32_t
         listing->system_cnf_lsn = lsn;
         listing->system_cnf_size = size;
     } else if (name == "\\DATA\\KF4.DAT") {
-        listing->has_kf4_dat = true;
+        listing->has_single_archive = true;
+    } else {
+        for (unsigned i = 0; i < sizeof(kArchives) / sizeof(kArchives[0]); i++)
+            if (name == std::string("\\DATA\\") + kArchives[i])
+                listing->archives |= 1u << i;
     }
 }
 
@@ -99,7 +107,7 @@ DiscCheck check_image(const fs::path &path) {
         if (disc_image_read(image.get(), listing.system_cnf_lsn, sectors, buffer.data()))
             system_cnf = buffer.substr(0, listing.system_cnf_size);
     }
-    return judge_disc(system_cnf, listing.has_kf4_dat);
+    return judge_disc(system_cnf, listing.archives == kAllArchives, listing.has_single_archive);
 }
 
 // a file in `dir` by name in any case
@@ -123,10 +131,15 @@ DiscCheck check_folder(const fs::path &dir) {
                 system_cnf.assign(buffer, std::fread(buffer, 1, sizeof(buffer), f.get()));
         }
     }
-    bool has_kf4_dat = false;
-    if (auto data = find_any_case(dir, "DATA"))
-        has_kf4_dat = find_any_case(*data, "KF4.DAT").has_value();
-    return judge_disc(system_cnf, has_kf4_dat);
+    bool has_single_archive = false;
+    unsigned archives = 0;
+    if (auto data = find_any_case(dir, "DATA")) {
+        has_single_archive = find_any_case(*data, "KF4.DAT").has_value();
+        for (unsigned i = 0; i < sizeof(kArchives) / sizeof(kArchives[0]); i++)
+            if (find_any_case(*data, kArchives[i]))
+                archives |= 1u << i;
+    }
+    return judge_disc(system_cnf, archives == kAllArchives, has_single_archive);
 }
 
 } // namespace
@@ -140,7 +153,7 @@ fs::path disc_meant(const fs::path &path) {
 
 namespace {
 
-constexpr const char *kNeeded = "Holyland needs the USA release, King's Field: The Ancient City (SLUS-20318).";
+constexpr const char *kNeeded = "HolyPAL needs the European release, King's Field IV (SLES-50920).";
 
 // the region a PS2 product code's prefix names ("SLPS_250.57": "Japanese"), or "" when it is not one known
 std::string region_of(std::string_view boot) {
@@ -160,23 +173,24 @@ std::string region_of(std::string_view boot) {
 
 } // namespace
 
-DiscCheck judge_disc(std::string_view system_cnf, bool has_kf4_dat) {
+DiscCheck judge_disc(std::string_view system_cnf, bool has_archives, bool has_single_archive) {
     std::string boot = boot_of(system_cnf);
-    if (boot == kBoot && !has_kf4_dat)
+    if (boot == kBoot && !has_archives)
         return {DiscVerdict::not_kf4,
-                "This is King's Field IV's disc, but DATA\\KF4.DAT is missing from it: the copy is incomplete. "
+                "This is King's Field IV's disc, but some of its DATA\\KF4_*.DAT files are missing from it: the "
+                "copy is incomplete. "
                 "Copy the whole disc again.",
                 boot};
     if (system_cnf.empty())
         return {DiscVerdict::not_kf4, "This is not a PlayStation 2 disc: it has no SYSTEM.CNF.", boot};
-    if (!has_kf4_dat)
+    if (!has_archives && !has_single_archive)
         return {DiscVerdict::not_kf4,
                 "This is a PlayStation 2 disc, but not King's Field IV" +
                     (boot.empty() ? std::string(".") : " (it starts " + boot + ").") + " " + kNeeded,
                 boot};
     if (boot != kBoot) {
         std::string region = region_of(boot);
-        std::string which = region.empty() ? "a release of King's Field IV Holyland does not know" +
+        std::string which = region.empty() ? "a release of King's Field IV HolyPAL does not know" +
                                                  (boot.empty() ? std::string() : " (" + boot + ")")
                                            : "the " + region + " release of King's Field IV (" + boot + ")";
         return {DiscVerdict::other_release, "This is " + which + ". " + kNeeded, boot};

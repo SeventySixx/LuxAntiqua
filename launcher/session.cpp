@@ -344,7 +344,7 @@ int Session::build_only() {
     return 0;
 }
 
-// "Holyland 0.2.0", or "Holyland (developer's build)"
+// "HolyPAL 0.2.0", or "HolyPAL (developer's build)"
 std::string version_line() {
     return std::string(kProductName) + (launcher_version()[0] ? std::string(" ") + launcher_version() : " (developer's build)");
 }
@@ -686,7 +686,7 @@ void Session::start_update(std::string tag) {
     update_tag_ = std::move(tag);
     update_why_.clear();
     if (!installation_) {
-        update_why_ = "This copy of Holyland cannot update itself: " + no_update_why_ + ".";
+        update_why_ = "This copy of HolyPAL cannot update itself: " + no_update_why_ + ".";
         return;
     }
     std::fprintf(stderr, "[%s] updating to %s\n", kProductId, update_tag_.c_str());

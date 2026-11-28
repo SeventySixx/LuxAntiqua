@@ -1,6 +1,6 @@
 <rml>
 <head>
-	<title>Holyland</title>
+	<title>HolyPAL</title>
 	<link type="text/rcss" href="kf4.rcss"/>
 </head>
 <!-- The player menu (port/ui/player_ui.cpp fills #tabs, #version, #heading, #rows, #help and #prompts) -->
