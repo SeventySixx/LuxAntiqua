@@ -83,7 +83,8 @@ size_t hint_parts(const HintSprite &sprite, std::span<const float, face_button_c
 // Whether a decoded texture has the shape of a picture with buttons (one level of indices, a size one of them has)
 bool may_have_buttons(const DecodedTexture &texture);
 
-// Whether a texture is one of the disc's pictures with buttons (its indices' hash: the dearer check)
+// Whether a texture is one of the disc's pictures with buttons (its indices' hash, or the hints' sheet by the
+// cells of its buttons in the part read: the dearer check)
 bool has_buttons(const DecodedTexture &texture);
 
 // Draws the texture's buttons again, as looks asks, into fine: the texture's picture made button_picture_scale times as fine already

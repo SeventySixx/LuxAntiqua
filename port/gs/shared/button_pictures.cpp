@@ -351,6 +351,20 @@ std::optional<FaceButton> face_button_of(const data::Button &button) {
     return std::nullopt;
 }
 
+// The part of a texture's picture that was decoded from the disc's data, from its corner (DecodedTexture's
+// read_cols and read_rows; 0: all of it)
+struct ReadPart {
+    uint32_t cols, rows;
+    bool holds(const data::Button &button) const {
+        return button.cell_x + data::cell <= cols && button.cell_y + data::cell <= rows;
+    }
+};
+
+ReadPart read_part(const DecodedTexture &texture) {
+    return {texture.read_cols ? texture.read_cols : texture.width_px,
+            texture.read_rows ? texture.read_rows : texture.height_px};
+}
+
 // The Xbox controller's letter in each face button's place, and its colour (a little softer than the controller's, as
 // the disc's symbols are)
 struct XboxLetter {
@@ -501,7 +515,50 @@ bool may_have_buttons(const DecodedTexture &texture) {
 
 namespace {
 
-// The table's picture a texture is, by its size and its indices' hash
+// The hints' sheet known by its buttons' cells (HolyEULand). The European disc has it with each language's words,
+// and its renderer decodes only the pages the menu's draws read, the rest left zero: neither leaves the whole
+// picture's hash. Its cells hold the USA sheet's buttons on every disc, with each language's CLUT in an order of
+// its own, so a cell's hash is of its indices numbered as they first appear in it. One for each face button
+// (FaceButton's order).
+constexpr std::array<uint64_t, face_button_count> hint_cell_shapes = {
+    0xfdfffaabd8dc86eaull, 0x4224a0f31a302a55ull, 0x8ca97dde90f95f7bull, 0xc4fa208bb2046c9eull,
+};
+
+uint64_t cell_shape(const DecodedTexture &texture, const data::Button &button) {
+    std::array<int, 256> number;
+    number.fill(-1);
+    int next = 0;
+    uint64_t h = 0xcbf29ce484222325ull;
+    for (uint32_t y = 0; y < data::cell; y++) {
+        for (uint32_t x = 0; x < data::cell; x++) {
+            int &n = number[texture.indices[size_t(button.cell_y + y) * texture.width_px + button.cell_x + x]];
+            if (n < 0) {
+                n = next++;
+            }
+            h = (h ^ uint64_t(n)) * 0x100000001b3ull;
+        }
+    }
+    return h;
+}
+
+// Whether every button's cell in the part of the texture read (at least one) holds its button
+bool has_hint_cells(const DecodedTexture &texture, const data::Picture &hints, ReadPart read) {
+    uint32_t checked = 0;
+    for (uint32_t b = 0; b < hints.button_count; b++) {
+        const data::Button &button = data::buttons[hints.first_button + b];
+        if (!read.holds(button)) {
+            continue;
+        }
+        std::optional<FaceButton> face = face_button_of(button);
+        if (!face || cell_shape(texture, button) != hint_cell_shapes[size_t(*face)]) {
+            return false;
+        }
+        checked++;
+    }
+    return checked > 0;
+}
+
+// The table's picture a texture is, by its size and its indices' hash, or the hints' sheet by its cells
 std::optional<size_t> listed_picture(const DecodedTexture &texture) {
     if (!may_have_buttons(texture)) {
         return std::nullopt;
@@ -510,6 +567,13 @@ std::optional<size_t> listed_picture(const DecodedTexture &texture) {
     for (size_t i = 0; i < std::size(data::pictures); i++) {
         const data::Picture &p = data::pictures[i];
         if (p.width == texture.width_px && p.height == texture.height_px && p.hash == h) {
+            return i;
+        }
+    }
+    for (size_t i = 0; i < std::size(data::pictures); i++) {
+        const data::Picture &p = data::pictures[i];
+        if (std::string_view(p.name) == hints_picture && p.width == texture.width_px &&
+            p.height == texture.height_px && has_hint_cells(texture, p, read_part(texture))) {
             return i;
         }
     }
@@ -522,14 +586,11 @@ bool has_buttons(const DecodedTexture &texture) {
     return listed_picture(texture).has_value();
 }
 
-bool draw_buttons(const DecodedTexture &texture, std::span<const uint32_t> colours, std::span<uint32_t> fine,
-                  const ButtonLooks &looks) {
-    std::optional<size_t> picture = listed_picture(texture);
-    return picture && draw_listed_buttons(*picture, colours, texture.width_px, texture.height_px, fine, looks);
-}
+namespace {
 
-bool draw_listed_buttons(size_t picture, std::span<const uint32_t> colours, uint32_t width, uint32_t height,
-                         std::span<uint32_t> fine, const ButtonLooks &looks) {
+// draw_listed_buttons, for the buttons in the part read
+bool draw_picture_buttons(size_t picture, std::span<const uint32_t> colours, uint32_t width, uint32_t height,
+                          std::span<uint32_t> fine, const ButtonLooks &looks, ReadPart read) {
     const Style *style = style_of(looks.style);
     if (picture >= std::size(data::pictures) || !style) {
         return false;
@@ -544,7 +605,7 @@ bool draw_listed_buttons(size_t picture, std::span<const uint32_t> colours, uint
     for (uint32_t b = 0; b < p.button_count; b++) {
         const data::Button &button = data::buttons[p.first_button + b];
         std::optional<FaceButton> face = face_button_of(button);
-        if (!face) {
+        if (!face || !read.holds(button)) {
             continue;
         }
         const Cell cell = cell_at(colours, width, button.cell_x, button.cell_y);
@@ -560,6 +621,20 @@ bool draw_listed_buttons(size_t picture, std::span<const uint32_t> colours, uint
         }
     }
     return true;
+}
+
+} // namespace
+
+bool draw_buttons(const DecodedTexture &texture, std::span<const uint32_t> colours, std::span<uint32_t> fine,
+                  const ButtonLooks &looks) {
+    std::optional<size_t> picture = listed_picture(texture);
+    return picture && draw_picture_buttons(*picture, colours, texture.width_px, texture.height_px, fine, looks,
+                                           read_part(texture));
+}
+
+bool draw_listed_buttons(size_t picture, std::span<const uint32_t> colours, uint32_t width, uint32_t height,
+                         std::span<uint32_t> fine, const ButtonLooks &looks) {
+    return draw_picture_buttons(picture, colours, width, height, fine, looks, {width, height});
 }
 
 } // namespace pcr

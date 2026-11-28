@@ -193,6 +193,16 @@ void test_others_left_alone() {
     // (nothing asked: no picture may be finer)
     CHECK(!may_be_finer(texture, FinerAsked{}));
     CHECK(may_be_finer(texture, asked));
+    // (a 512 x 512 picture without the buttons in its cells, whole or in part, is not the hints' sheet)
+    texture.width_px = texture.height_px = 512;
+    texture.indices.assign(size_t(512) * 512, 0);
+    CHECK(may_have_buttons(texture));
+    CHECK(!has_buttons(texture));
+    texture.read_cols = 512;
+    texture.read_rows = 256;
+    CHECK(!has_buttons(texture));
+    texture.read_rows = 64; // (no button's cell in the part read)
+    CHECK(!has_buttons(texture));
 }
 
 // Xbox: the body kept, the letter in its colour where the PlayStation's symbol was, the symbol gone
