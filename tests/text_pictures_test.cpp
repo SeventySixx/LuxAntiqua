@@ -11,6 +11,7 @@
 
 #include "finer_pictures.h"
 #include "text_pictures_data.h"
+#include "text_pictures_eu_data.h"
 
 using namespace pcr;
 namespace data = pcr::text_pictures_data;
@@ -189,9 +190,41 @@ void only_the_disc_pictures_known() {
     CHECK(redrawn_text_picture(picture_of("Load"), colours, 128, 64).empty()); // (not the picture's size)
 }
 
+// The European table (HolyPAL): each word's letters are in one of the two glyph tables, its pictures' words are in
+// the words' table, and a sheet of hints without them is not known, whole or in part
+void european_table_holds_together() {
+    size_t words = 0;
+    for (const data::Picture &p : data::european_pictures) {
+        CHECK(p.first_word == words);
+        words += p.word_count;
+    }
+    CHECK(words == std::size(data::european_words));
+    CHECK(words == std::size(data::european_word_hashes));
+    for (const data::Word &w : data::european_words) {
+        for (char ch : std::string_view(w.text)) {
+            auto is = [&](const data::Glyph &g) { return g.character == ch; };
+            CHECK(std::any_of(std::begin(data::glyphs), std::end(data::glyphs), is) ||
+                  std::any_of(std::begin(data::european_glyphs), std::end(data::european_glyphs), is));
+        }
+    }
+    DecodedTexture t;
+    t.kind = TexelKind::Index8;
+    t.width_px = t.height_px = 512;
+    t.levels = 1;
+    t.indices.assign(size_t(512) * 512, 0);
+    std::vector<uint32_t> colours(size_t(512) * 512, black);
+    CHECK(sharper_text_picture(t, colours).empty());
+    t.read_cols = 512;
+    t.read_rows = 256;
+    CHECK(sharper_text_picture(t, colours).empty());
+    t.read_rows = 64; // (no word's region in the part read)
+    CHECK(sharper_text_picture(t, colours).empty());
+}
+
 } // namespace
 
 int main() {
+    european_table_holds_together();
     enlarged_as_bilinear();
     glow_painted_under_the_word();
     plain_painted_under_the_word();

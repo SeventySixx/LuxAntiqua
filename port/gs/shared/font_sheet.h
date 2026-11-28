@@ -11,6 +11,8 @@
 //   a to z then A to Z;
 // - the full-width punctuation the English menus use (font.tmr, the low bits): the kana's last row, texel row 180,
 //   its ! ? and / (cell 243, the slash of "50 / 50"), known with the menus' set.
+// The European disc's font.tmr (HolyPAL) has the half-width letters at its top, with Western European ones, the same
+// menus' set (three cells drawn anew) and more European letters among the 20 x 20 cells (font_sheet.cpp).
 // A set is known by its cells' bits as the disc has them, and drawn where the CLUT shows its picture: each letter on the
 // baseline the game's are on, across where the game's ink is in its cell.
 //

@@ -9,6 +9,7 @@ non modificano quella del gioco.
 | `eudisc.py` | accesso a un disco da Python, compresi gli archivi `KF4*.DAT` |
 | `disc_compare.py` | SHA-1 di ogni file e di ogni membro degli archivi; riepilogo per classe |
 | `elf_compare.py` | i due eseguibili, funzione per funzione, e i dati che le funzioni referenziano |
+| `make_text_pictures_eu.py` | non è un confronto: genera `port/gs/shared/text_pictures_eu_data.h`, le scritte del disco PAL rese più nitide (richiede Pillow) |
 
 ## Uso (Windows)
 

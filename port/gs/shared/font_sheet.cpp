@@ -29,15 +29,85 @@ struct LetterSet {
 constexpr std::string_view half_width_characters =
     " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz";
 
+// The European font's letters (HolyPAL), as Latin-1; \x01 a cell kept as the game has it. Its half-width page starts
+// at the sheet's top, with ASCII as the USA's cells have it, then at cell 0x86 and from 0x91 the letters
+// port/platform/game_text.c lists. (Cell 0x95, where that order has C cedilla, is drawn as an E: kept.)
+constexpr size_t european_half_width_cells = 0xBE;
+constexpr std::array<uint8_t, 22> european_capitals = {0xC1, 0xC0, 0xC4, 0xC2, 0x01, 0xC9, 0xC8, 0xCB,
+                                                       0xCA, 0xCD, 0xCC, 0xCF, 0xCE, 0xD1, 0xD3, 0xD2,
+                                                       0xD6, 0xD4, 0xDA, 0xD9, 0xDC, 0xDB};
+constexpr std::array<uint8_t, 22> european_small = {0xE1, 0xE0, 0xE4, 0xE2, 0xE7, 0xE9, 0xE8, 0xEB,
+                                                    0xEA, 0xED, 0xEC, 0xEF, 0xEE, 0xF1, 0xF3, 0xF2,
+                                                    0xF6, 0xF4, 0xFA, 0xF9, 0xFC, 0xFB};
+
+constexpr std::array<char, european_half_width_cells> european_half_width() {
+    std::array<char, european_half_width_cells> out{};
+    for (size_t i = 0; i < out.size(); i++) {
+        out[i] = i < half_width_characters.size() ? half_width_characters[i] : '\x01';
+    }
+    out[0x86] = char(0xDF); // (sharp s)
+    out[0x87] = char(0xA1); // (inverted exclamation mark)
+    for (size_t i = 0; i < european_capitals.size(); i++) {
+        out[0x91 + i] = char(european_capitals[i]);
+        out[0xA7 + i] = char(european_small[i]);
+    }
+    out[0xBD] = char(0xBF); // (inverted question mark)
+    return out;
+}
+
+// Among the menus' 20 x 20 cells, where the USA font has kana, the European one has letters its menus' words use:
+// three capitals in place of katakana, the small letters in the same order from cell 177, and a few marks. (Its other
+// new cells, the two OE ligatures, a ring, an ellipsis and two signs, are kept.)
+constexpr std::array<char, 253> european_wide() {
+    std::array<char, 253> out{};
+    for (char &c : out) {
+        c = '\x01';
+    }
+    out[157] = char(0xC4);
+    out[160] = char(0xC9);
+    out[175] = char(0xDC);
+    for (size_t i = 0; i < european_small.size(); i++) {
+        out[177 + i] = char(european_small[i]);
+    }
+    out[199] = char(0xDF);
+    out[200] = char(0xBF);
+    out[227] = char(0xA1);
+    out[250] = '&';
+    out[252] = '\'';
+    return out;
+}
+
+constexpr auto european_half_width_table = european_half_width();
+constexpr auto european_wide_table = european_wide();
+
 // SLUS-20318's sheets: the messages' set on font.tmr and menu/font.tmr, the menus' on font.tmr, and on the same sheet
 // the full-width punctuation the English menus use from the kana's last row (cell 243, the slash of "50 / 50", and
-// the ! and ? beside it; its other cells, \x01, past font_letters' characters, are kept as the game has them)
-constexpr std::array<LetterSet, 3> letter_sets = {{
+// the ! and ? beside it; its other cells, \x01, past font_letters' characters, are kept as the game has them).
+// Then the European disc's font.tmr, the same for its five languages: its menus' set differs from the USA's in three
+// cells' pictures (the same characters), and it has the two sets above. The punctuation is at the same cells.
+constexpr std::array<LetterSet, 5> letter_sets = {{
     {0, 460, 10, 20, 50, true, half_width_characters, {0xcee01d3f1f8b8365ull, 0x5ce7fe8a58334073ull}},
     {0, 0, 20, 20, 25, false, "0123456789(),.:<>*-+abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
-     {0x1a8f6d3e6aa4fb59ull, 0}},
+     {0x1a8f6d3e6aa4fb59ull, 0x9dd3add813f3ff37ull}},
     {0, 180, 20, 20, 25, false, "\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01!?\x01\x01\x01\x01\x01/", {0, 0}, 1},
+    {0, 0, 10, 20, 50, true, {european_half_width_table.data(), european_half_width_table.size()},
+     {0x46f5432c7b793d86ull, 0}},
+    {0, 0, 20, 20, 25, false, {european_wide_table.data(), european_wide_table.size()}, {0xfa1262bb49cb97baull, 0}},
 }};
+
+// font_letters' picture of a character, or null
+const uint8_t *letter_coverage(uint8_t character) {
+    uint32_t ascii = uint32_t(character) - font_letters::first;
+    if (ascii < font_letters::count) {
+        return font_letters::coverage[ascii];
+    }
+    for (uint32_t i = 0; i < font_letters::european_count; i++) {
+        if (font_letters::european_codes[i] == character) {
+            return font_letters::european_coverage[i];
+        }
+    }
+    return nullptr;
+}
 
 uint32_t rows_of(const LetterSet &set) {
     return uint32_t((set.characters.size() + set.across - 1) / set.across);
@@ -150,8 +220,8 @@ void draw_set(const LetterSet &set, const DecodedTexture &texture, std::span<con
     }
     uint32_t fine_w = set.cell_width * k, fine_h = set.cell_height * k;
     for (size_t n = 0; n < set.characters.size(); n++) {
-        uint32_t letter = uint8_t(set.characters[n]) - font_letters::first;
-        if (letter >= font_letters::count) {
+        const uint8_t *coverage = letter_coverage(uint8_t(set.characters[n]));
+        if (!coverage) {
             continue;
         }
         uint32_t cx = set.x0 + uint32_t(n % set.across) * set.cell_width;
@@ -160,7 +230,6 @@ void draw_set(const LetterSet &set, const DecodedTexture &texture, std::span<con
         if (!ink_middle_x2(set, texture, cx, cy, middle)) {
             continue; // (the game's cell is empty: the space)
         }
-        const uint8_t *coverage = font_letters::coverage[letter];
         // (where the letter's column 0 lands in the cell: its middle on the game's ink's)
         int32_t shift = (int32_t(middle) - int32_t(letter_middle_x2(coverage))) / 2;
         uint32_t top = std::min(font_letters::cell_height, fine_h);

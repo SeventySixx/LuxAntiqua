@@ -12,6 +12,10 @@ n % 50, row n / 50, from texel row 460 of the 512 x 512 sheet. In both fonts (fo
 from cell row 3 to row 17 (the baseline under row 17) and a descender reaches row 19. Each letter here is drawn into a
 cell SCALE times as large: its capitals as tall as the game's, on the same baseline, its advance centred in the cell
 and narrowed to fit where it is wider.
+
+The European font (HolyPAL) has Western European letters too, in its half-width cells and among its 20 x 20 ones:
+they are written as a second table, known by their Latin-1 codes. Where a letter's accent would rise past the cell's
+top, the letter is pressed down from there to its baseline, which stays.
 """
 import argparse
 import os
@@ -32,6 +36,9 @@ SUPERSAMPLE = 4  # (each letter drawn this much finer, then averaged: smooth edg
 WEIGHT = 0.3
 # Cells whose letter in the game is not the ASCII character's: the character drawn there instead
 DRAWN_AS = {"'": "\u2019", "@": "\u2019", "`": "\u2018", "\\": "\uff3c"}
+# The European font's letters past ASCII (port/platform/game_text.c)
+EUROPEAN = "ßÁÀÄÂÇÉÈËÊÍÌÏÎÑÓÒÖÔÚÙÜÛáàäâçéèëêíìïîñóòöôúùüû¿¡"
+HEADROOM = CELL_H  # (rows drawn above a European letter's cell, to see how far its accent rises)
 
 
 def cap_height(font: ImageFont.FreeTypeFont) -> float:
@@ -39,18 +46,42 @@ def cap_height(font: ImageFont.FreeTypeFont) -> float:
     return float(-top)
 
 
-def letter(font: ImageFont.FreeTypeFont, ch: str) -> Image.Image:
-    """One cell, coverage 0-255"""
-    w, h = CELL_W * SUPERSAMPLE, CELL_H * SUPERSAMPLE
+def letter(font: ImageFont.FreeTypeFont, ch: str, headroom: int = 0) -> Image.Image:
+    """One cell, coverage 0-255; with headroom (finer rows), what rises past the cell's top is pressed into it"""
+    w, h = CELL_W * SUPERSAMPLE, (headroom + CELL_H) * SUPERSAMPLE
     advance = font.getlength(ch) + 2 * round(WEIGHT * SCALE * SUPERSAMPLE)
     squeeze = min(1.0, w / advance) if advance > 0 else 1.0
     wide = Image.new("L", (int(w / squeeze) + 2, h), 0)
     stroke = round(WEIGHT * SCALE * SUPERSAMPLE)
-    ImageDraw.Draw(wide).text((wide.width / 2, BASELINE * SUPERSAMPLE), ch, font=font, fill=255, anchor="ms",
-                              stroke_width=stroke, stroke_fill=255)
+    ImageDraw.Draw(wide).text((wide.width / 2, (headroom + BASELINE) * SUPERSAMPLE), ch, font=font, fill=255,
+                              anchor="ms", stroke_width=stroke, stroke_fill=255)
     cell = wide.resize((w, h), Image.LANCZOS) if squeeze < 1.0 else wide.crop(((wide.width - w) // 2, 0,
                                                                               (wide.width - w) // 2 + w, h))
+    if headroom:
+        cell = pressed(cell, headroom * SUPERSAMPLE, (headroom + BASELINE) * SUPERSAMPLE)
     return cell.resize((CELL_W, CELL_H), Image.BOX)
+
+
+def pressed(drawn: Image.Image, top: int, baseline: int) -> Image.Image:
+    """A drawing's rows from top down, what rises above top pressed into the rows from top to the baseline"""
+    out = drawn.crop((0, top, drawn.width, drawn.height))
+    box = drawn.getbbox()
+    if box is not None and box[1] < top:
+        upper = drawn.crop((0, box[1], drawn.width, baseline)).resize((drawn.width, baseline - top), Image.LANCZOS)
+        out.paste(upper, (0, 0))
+    return out
+
+
+def table(rows: list, labels: list) -> list:
+    """The letters' coverage as C initialisers, each under its label"""
+    lines = []
+    for label, cell in zip(labels, rows):
+        data = cell.tobytes()
+        lines.append(f"    {{ // {label}")
+        for row in range(CELL_H):
+            lines.append("        " + ",".join(str(b) for b in data[row * CELL_W:(row + 1) * CELL_W]) + ",")
+        lines.append("    },")
+    return lines
 
 
 def main() -> int:
@@ -79,21 +110,26 @@ def main() -> int:
         "// each letter's coverage, 0 (none) to 255, its rows top down",
         f"static const uint8_t coverage[count][cell_width * cell_height] = {{",
     ]
-    for c, cell in zip(range(FIRST, LAST + 1), cells):
-        data = cell.tobytes()
-        lines.append(f"    {{ // {chr(c)!r}")
-        for row in range(CELL_H):
-            lines.append("        " + ",".join(str(b) for b in data[row * CELL_W:(row + 1) * CELL_W]) + ",")
-        lines.append("    },")
+    lines += table(cells, [repr(chr(c)) for c in range(FIRST, LAST + 1)])
+    european = [letter(font, c, HEADROOM) for c in EUROPEAN]
+    codes = ", ".join(f"{ord(c):#04x}" for c in EUROPEAN)
+    lines += ["};", "",
+              "// the European font's letters past ASCII, in the order of their Latin-1 codes here",
+              f"constexpr uint32_t european_count = {len(EUROPEAN)};",
+              f"static const uint8_t european_codes[european_count] = {{{codes}}};",
+              "static const uint8_t european_coverage[european_count][cell_width * cell_height] = {"]
+    lines += table(european, [f"U+{ord(c):04X}" for c in EUROPEAN])
     lines += ["};", "", "} // namespace pcr::font_letters", ""]
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines))
     print(f"wrote {OUT} ({len(cells)} letters, {CELL_W} x {CELL_H})")
 
     if args.preview:
-        sheet = Image.new("L", (50 * CELL_W, 2 * CELL_H), 0)
+        sheet = Image.new("L", (50 * CELL_W, 3 * CELL_H), 0)
         for n, cell in enumerate(cells):
             sheet.paste(cell, ((n % 50) * CELL_W, (n // 50) * CELL_H))
+        for n, cell in enumerate(european):
+            sheet.paste(cell, (n * CELL_W, 2 * CELL_H))
         sheet.save(args.preview)
     return 0
 

@@ -10,6 +10,7 @@
 
 #include "finer_pictures.h"
 #include "text_pictures_data.h"
+#include "text_pictures_eu_data.h"
 
 namespace pcr {
 namespace {
@@ -229,13 +230,105 @@ bool paint_glow(const Canvas &c, const Box &b) {
     return true;
 }
 
-const data::Glyph *glyph_of(char ch) {
-    for (const data::Glyph &g : data::glyphs) {
-        if (g.character == ch) {
-            return &g;
+// The European buttons' glow (HolyPAL). Their words are often so long that few columns, or none, are left beside
+// them for paint_glow. The glow is near a product of a profile down the rows and one across the columns, so both are
+// fitted, in turn, to every texel of the word's rows that is clear of its ink (between its letters and over and under
+// them too): each row's strength by least squares, then the columns' together, each pulled toward its neighbours (the
+// more the fewer clear texels it has). The box is painted with their product.
+constexpr uint32_t ink_clear = 2;        // (texels from the ink that a clear texel is at least)
+constexpr uint32_t glow_passes = 12;
+constexpr double glow_smoothness = 2.0;  // (the pull between neighbouring columns, times the rows' squares)
+
+void paint_product_glow(const Canvas &c, const data::Word &w, const Box &b) {
+    const uint32_t y0 = w.y0, y1 = std::min<uint32_t>(w.y1, c.height);
+    const uint32_t width = c.width, rows = y1 - y0;
+    std::vector<uint8_t> clear(size_t(rows) * width, 1);
+    for (uint32_t y = 0; y < rows; y++) {
+        for (uint32_t x = 0; x < width; x++) {
+            if (!is_ink(c.at(x, y0 + y))) {
+                continue;
+            }
+            for (uint32_t ny = y > ink_clear ? y - ink_clear : 0; ny < std::min(rows, y + ink_clear + 1); ny++) {
+                for (uint32_t nx = x > ink_clear ? x - ink_clear : 0; nx < std::min(width, x + ink_clear + 1); nx++) {
+                    clear[size_t(ny) * width + nx] = 0;
+                }
+            }
         }
     }
-    return nullptr;
+    std::vector<double> across(width), down(rows), diagonal(width), right(width), upper(width);
+    std::vector<uint32_t> painted(size_t(b.x1 - b.x0) * (b.y1 - b.y0), 0);
+    for (uint32_t ch = 0; ch < 4; ch++) {
+        std::fill(across.begin(), across.end(), 1.0);
+        for (uint32_t pass = 0; pass < glow_passes; pass++) {
+            double squares = 0;
+            for (uint32_t y = 0; y < rows; y++) {
+                double num = 0, den = 0;
+                for (uint32_t x = 0; x < width; x++) {
+                    if (clear[size_t(y) * width + x]) {
+                        num += channel(c.at(x, y0 + y), ch) * across[x];
+                        den += across[x] * across[x];
+                    }
+                }
+                down[y] = den > 0 ? num / den : 0;
+                squares += down[y] * down[y];
+            }
+            for (uint32_t x = 0; x < width; x++) {
+                diagonal[x] = 1e-9;
+                right[x] = 0;
+                for (uint32_t y = 0; y < rows; y++) {
+                    if (clear[size_t(y) * width + x]) {
+                        right[x] += channel(c.at(x, y0 + y), ch) * down[y];
+                        diagonal[x] += down[y] * down[y];
+                    }
+                }
+            }
+            // (the columns together: a tridiagonal system, each pair of neighbours pulled by `pull`)
+            const double pull = glow_smoothness * squares;
+            for (uint32_t x = 0; x < width; x++) {
+                diagonal[x] += pull * ((x > 0) + (x + 1 < width));
+            }
+            for (uint32_t x = 0; x < width; x++) {
+                double pivot = diagonal[x] - (x > 0 ? -pull * upper[x - 1] : 0);
+                upper[x] = -pull / pivot;
+                right[x] = (right[x] + (x > 0 ? pull * right[x - 1] : 0)) / pivot;
+            }
+            across[width - 1] = right[width - 1];
+            for (uint32_t x = width - 1; x-- > 0;) {
+                across[x] = right[x] - upper[x] * across[x + 1];
+            }
+        }
+        for (uint32_t y = b.y0; y < b.y1; y++) {
+            for (uint32_t x = b.x0; x < b.x1; x++) {
+                double v = std::clamp(down[y - y0] * across[x], 0.0, 255.0);
+                painted[size_t(y - b.y0) * (b.x1 - b.x0) + (x - b.x0)] |= uint32_t(std::lround(v)) << (8 * ch);
+            }
+        }
+    }
+    for (uint32_t y = b.y0; y < b.y1; y++) {
+        for (uint32_t x = b.x0; x < b.x1; x++) {
+            c.at(x, y) = painted[size_t(y - b.y0) * (b.x1 - b.x0) + (x - b.x0)];
+        }
+    }
+}
+
+// A letter and its picture's coverage: the USA table's, else the European one's (HolyPAL; its words are Latin-1)
+struct Letter {
+    const data::Glyph *glyph = nullptr;
+    const uint8_t *coverage = nullptr;
+};
+
+Letter letter_of(char ch) {
+    for (const data::Glyph &g : data::glyphs) {
+        if (g.character == ch) {
+            return {&g, data::coverage + g.start};
+        }
+    }
+    for (const data::Glyph &g : data::european_glyphs) {
+        if (g.character == ch) {
+            return {&g, data::european_letter_coverage + g.start};
+        }
+    }
+    return {};
 }
 
 // A word drawn at the letters' own size (data::cap_height capitals): coverage 0-255, its rows top down, x 0 its ink's
@@ -248,7 +341,7 @@ struct WordImage {
 WordImage word_image(std::string_view text) {
     int32_t pen = 0, left = INT32_MAX, right = INT32_MIN, ascent = 0, descent = 0;
     for (char ch : text) {
-        const data::Glyph *g = glyph_of(ch);
+        const data::Glyph *g = letter_of(ch).glyph;
         if (!g) {
             continue;
         }
@@ -270,7 +363,8 @@ WordImage word_image(std::string_view text) {
     w.coverage.assign(size_t(w.width) * w.height, 0);
     pen = 0;
     for (char ch : text) {
-        const data::Glyph *g = glyph_of(ch);
+        const Letter letter = letter_of(ch);
+        const data::Glyph *g = letter.glyph;
         if (!g) {
             continue;
         }
@@ -278,7 +372,7 @@ WordImage word_image(std::string_view text) {
         for (uint32_t y = 0; y < g->height; y++) {
             for (uint32_t x = 0; x < g->width; x++) {
                 uint8_t &out = w.coverage[size_t(y0 + y) * w.width + x0 + x];
-                out = std::max(out, data::coverage[g->start + y * g->width + x]);
+                out = std::max(out, letter.coverage[y * g->width + x]);
             }
         }
         pen += g->advance;
@@ -356,18 +450,31 @@ void draw_new_word(const Canvas &fine, const data::Word &w, const OldWord &old) 
     draw_word(fine, image, std::round(left), double(w.baseline) * k, sx, s, old.colour);
 }
 
-std::vector<uint32_t> redrawn(const data::Picture &p, std::span<const uint32_t> colours) {
+// A table's picture: its words' table, and which of its words to draw again (all when drawn is empty)
+struct Listed {
+    const data::Picture *picture = nullptr;
+    const data::Word *words = nullptr;
+    std::vector<bool> drawn;
+};
+
+std::vector<uint32_t> redrawn(const Listed &listed, std::span<const uint32_t> colours) {
+    const data::Picture &p = *listed.picture;
     std::vector<uint32_t> base(colours.begin(), colours.end());
     Canvas coarse = {base, p.width, p.height};
     std::vector<std::optional<OldWord>> old(p.word_count);
     for (uint32_t n = 0; n < p.word_count; n++) {
-        const data::Word &w = data::words[p.first_word + n];
+        if (!listed.drawn.empty() && !listed.drawn[n]) {
+            continue;
+        }
+        const data::Word &w = listed.words[p.first_word + n];
         std::optional<OldWord> found = find_old_word(coarse, w);
         if (!found) {
             continue;
         }
         Box b = painted_box(coarse, w, found->ink);
-        if (p.background == data::Background::Plain || !paint_glow(coarse, b)) {
+        if (p.background == data::Background::Glow && listed.words == data::european_words) {
+            paint_product_glow(coarse, w, b);
+        } else if (p.background == data::Background::Plain || !paint_glow(coarse, b)) {
             paint_plain(coarse, b);
         }
         old[n] = found;
@@ -377,19 +484,74 @@ std::vector<uint32_t> redrawn(const data::Picture &p, std::span<const uint32_t> 
     for (uint32_t n = 0; n < p.word_count; n++) {
         const std::optional<OldWord> &found = old[n];
         if (found) {
-            draw_new_word(fine, data::words[p.first_word + n], *found);
+            draw_new_word(fine, listed.words[p.first_word + n], *found);
         }
     }
     return fine_colours;
 }
 
-uint64_t indices_hash(const DecodedTexture &texture) {
+// FNV-1a of the texture's indices in a box, rows top down
+uint64_t indices_hash(const DecodedTexture &texture, const Box &b) {
     uint64_t h = 0xcbf29ce484222325ull;
-    size_t n = size_t(texture.width_px) * texture.height_px;
-    for (size_t i = 0; i < n; i++) {
-        h = (h ^ texture.indices[i]) * 0x100000001b3ull;
+    for (uint32_t y = b.y0; y < b.y1; y++) {
+        for (uint32_t x = b.x0; x < b.x1; x++) {
+            h = (h ^ texture.indices[size_t(y) * texture.width_px + x]) * 0x100000001b3ull;
+        }
     }
     return h;
+}
+
+// A European sheet of hints known by its words (HolyPAL): the renderer decodes only the pages the menus' draws read,
+// the rest left zero, so the sheet's own hash is often not there. Every word whose region lies in the part read (at
+// least one) has the sheet's indices; those are the ones to draw. (Two languages' sheets with the same words in the
+// part read: the same pictures, so either one's words draw them.)
+std::optional<Listed> sheet_by_words(const DecodedTexture &texture, const data::Picture &p) {
+    const uint32_t cols = texture.read_cols ? texture.read_cols : texture.width_px;
+    const uint32_t rows = texture.read_rows ? texture.read_rows : texture.height_px;
+    Listed listed = {&p, data::european_words, std::vector<bool>(p.word_count, false)};
+    bool any = false;
+    for (uint32_t n = 0; n < p.word_count; n++) {
+        const data::Word &w = data::european_words[p.first_word + n];
+        if (w.x1 > cols || w.y1 > rows) {
+            continue;
+        }
+        if (indices_hash(texture, {w.x0, w.y0, w.x1, w.y1}) != data::european_word_hashes[p.first_word + n]) {
+            return std::nullopt;
+        }
+        listed.drawn[n] = true;
+        any = true;
+    }
+    if (!any) {
+        return std::nullopt;
+    }
+    return listed;
+}
+
+// The picture of the tables a texture is: by its size and its indices' hash, or a European sheet of hints by its words
+std::optional<Listed> listed_picture(const DecodedTexture &texture) {
+    const uint64_t h = indices_hash(texture, {0, 0, texture.width_px, texture.height_px});
+    auto same = [&](const data::Picture &p) {
+        return p.width == texture.width_px && p.height == texture.height_px && p.hash == h;
+    };
+    for (const data::Picture &p : data::pictures) {
+        if (same(p)) {
+            return Listed{&p, data::words, {}};
+        }
+    }
+    for (const data::Picture &p : data::european_pictures) {
+        if (same(p)) {
+            return Listed{&p, data::european_words, {}};
+        }
+    }
+    for (size_t i = data::european_first_sheet; i < std::size(data::european_pictures); i++) {
+        const data::Picture &p = data::european_pictures[i];
+        if (p.width == texture.width_px && p.height == texture.height_px) {
+            if (std::optional<Listed> listed = sheet_by_words(texture, p)) {
+                return listed;
+            }
+        }
+    }
+    return std::nullopt;
 }
 
 } // namespace
@@ -399,6 +561,7 @@ bool may_be_text_picture(const DecodedTexture &texture) {
         texture.indices.size() < size_t(texture.width_px) * texture.height_px) {
         return false;
     }
+    // (the European pictures have the same sizes)
     return std::any_of(std::begin(data::pictures), std::end(data::pictures), [&](const data::Picture &p) {
         return p.width == texture.width_px && p.height == texture.height_px;
     });
@@ -408,13 +571,8 @@ std::vector<uint32_t> sharper_text_picture(const DecodedTexture &texture, std::s
     if (!may_be_text_picture(texture) || colours.size() != size_t(texture.width_px) * texture.height_px) {
         return {};
     }
-    uint64_t h = indices_hash(texture);
-    for (const data::Picture &p : data::pictures) {
-        if (p.width == texture.width_px && p.height == texture.height_px && p.hash == h) {
-            return redrawn(p, colours);
-        }
-    }
-    return {};
+    std::optional<Listed> listed = listed_picture(texture);
+    return listed ? redrawn(*listed, colours) : std::vector<uint32_t>{};
 }
 
 std::vector<uint32_t> redrawn_text_picture(size_t picture, std::span<const uint32_t> colours, uint32_t width,
@@ -426,7 +584,7 @@ std::vector<uint32_t> redrawn_text_picture(size_t picture, std::span<const uint3
     if (p.width != width || p.height != height || colours.size() != size_t(width) * height) {
         return {};
     }
-    return redrawn(p, colours);
+    return redrawn({&p, data::words, {}}, colours);
 }
 
 } // namespace pcr

@@ -178,6 +178,65 @@ void full_width_slash_drawn() {
     CHECK(at(out, 270 * font_sheet_scale, 190 * font_sheet_scale) == ink); // (、 kept: the block as it is)
 }
 
+// The European font's letters (HolyPAL): a block of ink in a cell of its half-width page, and in one of its 20 x 20
+// accented cells, drawn again as a letter (some of the block's texels left bare); one in a cell that is no letter of
+// theirs (0x95 of the half-width page) kept
+void european_letters_drawn() {
+    // (the cell's corner, its width, and whether it is the high bits' picture)
+    struct Cell {
+        uint32_t x, y, width;
+        bool high;
+        bool drawn;
+    };
+    const Cell cells[] = {
+        {0xA8 % 50 * 10, 0xA8 / 50 * 20, 10, true, true},   // (a grave)
+        {0x95 % 50 * 10, 0x95 / 50 * 20, 10, true, false},
+        {179 % 25 * 20, 179 / 25 * 20, 20, false, true},    // (a diaeresis, 20 x 20)
+    };
+    for (const Cell &cell : cells) {
+        DecodedTexture t;
+        t.kind = TexelKind::Index8;
+        t.width_px = t.height_px = sheet;
+        t.levels = 1;
+        const uint8_t bare = cell.high ? 12 : 3, core = 0;
+        t.indices.assign(size_t(sheet) * sheet, bare);
+        for (uint32_t y = cell.y + 3; y < cell.y + 18; y++) {
+            for (uint32_t x = cell.x + 2; x < cell.x + cell.width - 2; x++) {
+                t.indices[size_t(y) * sheet + x] = core;
+            }
+        }
+        std::array<uint32_t, 256> clut = letters_clut();
+        if (!cell.high) {
+            const uint32_t by_low[4] = {ink, faint, darker, none};
+            for (uint32_t i = 0; i < 16; i++) {
+                clut[i] = by_low[i & 3];
+            }
+        }
+        std::vector<uint32_t> colours(size_t(sheet) * sheet);
+        for (size_t i = 0; i < colours.size(); i++) {
+            colours[i] = clut[t.indices[i]];
+        }
+        std::vector<uint32_t> out = sharpened_sheet(t, colours, clut);
+        CHECK(!out.empty());
+        if (out.empty()) {
+            return;
+        }
+        uint32_t bare_in_block = 0;
+        for (uint32_t y = (cell.y + 5) * font_sheet_scale; y < (cell.y + 16) * font_sheet_scale; y++) {
+            for (uint32_t x = (cell.x + 4) * font_sheet_scale; x < (cell.x + cell.width - 4) * font_sheet_scale; x++) {
+                bare_in_block += at(out, x, y) == none;
+            }
+        }
+        CHECK((bare_in_block > 0) == cell.drawn);
+    }
+    // (each of the European letters has a picture)
+    for (uint32_t i = 0; i < font_letters::european_count; i++) {
+        const uint8_t *coverage = font_letters::european_coverage[i];
+        CHECK(std::any_of(coverage, coverage + font_letters::cell_width * font_letters::cell_height,
+                          [](uint8_t v) { return v == 255; }));
+    }
+}
+
 void only_the_disc_sheets_known() {
     DecodedTexture t = test_sheet();
     CHECK(!is_font_sheet(t));
@@ -196,6 +255,7 @@ int main() {
     enlarged_as_bilinear();
     letters_drawn_where_the_game_has_ink();
     full_width_slash_drawn();
+    european_letters_drawn();
     only_the_disc_sheets_known();
     if (failures) {
         std::printf("%d failed\n", failures);

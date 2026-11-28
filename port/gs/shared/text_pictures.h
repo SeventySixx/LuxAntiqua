@@ -5,6 +5,10 @@
 // as fine: everything enlarged as the GS's bilinear filter enlarges it (finer_pictures.h), each word drawn again over
 // it from IPA P Mincho, its capitals on the game's rows, in the colour of the game's word.
 //
+// (The European buttons' glow is fitted another way: text_pictures.cpp, paint_product_glow.)
+// The European disc's pictures (HolyPAL) have their own table (text_pictures_eu_data.h, made by
+// tools-eu/make_text_pictures_eu.py), each language's words; its sheets of hints are also known by their words.
+//
 // Where the game's word was is found in the picture each time (its whitish ink inside the word's region) and painted
 // over first: on a glow, with the glow as the texels beside the word have it (each row's share of a curve fitted
 // across the gap); on anything else, with the colour most of the word's box has where it is not ink.
