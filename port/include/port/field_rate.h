@@ -13,6 +13,10 @@
 extern "C" {
 #endif
 
+/* the pictures a second of the movie that asked for the rate: the game's player shows each two fields at PAL's, and
+   Holyland takes an NTSC movie for 30 (port/audio/sdrdrv.c, which keeps the pictures with their sound by it) */
+int port_field_movie_pictures_a_second(void);
+
 /* When each vblank starts, in EE cycles: from a vblank on at one rate. A save state holds it. */
 typedef struct {
     uint64_t base_cycle;  /* when vblank base_vblank started */

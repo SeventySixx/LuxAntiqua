@@ -12,6 +12,10 @@ void port_field_rate_want_pal(int pal) {
     port_field_schedule.wanted_pal = pal != 0;
 }
 
+int port_field_movie_pictures_a_second(void) {
+    return port_field_schedule.wanted_pal ? 25 : 30; /* (wanted: the movie's own, before a vblank takes it) */
+}
+
 uint64_t port_field_start(PortFieldSchedule *schedule, uint64_t vblank, uint64_t previous_start) {
     if (schedule->wanted_pal != schedule->pal) {
         schedule->base_cycle = previous_start;

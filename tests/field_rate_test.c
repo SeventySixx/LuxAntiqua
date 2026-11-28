@@ -56,10 +56,13 @@ int main(void) {
     /* the seconds the renderer and the pacing use */
     port_field_rate_want_pal(1);
     check("a rate asked for is not in use yet", !port_field_is_pal() && port_field_seconds() == 1001.0 / 60000.0);
+    check("a 25 pictures-a-second movie is counted as one", port_field_movie_pictures_a_second() == 25);
     port_field_start(&port_field_schedule, 1, 0);
     check("in use once scheduled", port_field_is_pal() && port_field_seconds() == 1.0 / 50.0);
     check("a PAL field's cycles are its seconds",
           port_field_start(&port_field_schedule, 2, 0) -
                   port_field_start(&port_field_schedule, 1, 0) == (uint64_t)(port_field_seconds() * EE_HZ + 0.5));
+    port_field_rate_want_pal(0);
+    check("and any other as 30", port_field_movie_pictures_a_second() == 30);
     return failures != 0;
 }

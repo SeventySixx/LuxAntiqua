@@ -10,6 +10,7 @@
 
 #include "libmpeg.h"
 #include "port/audio.h"
+#include "port/field_rate.h"
 #include "port/host.h"
 #include "port/platform.h"
 #include "sd.h"
@@ -32,7 +33,7 @@
 
 /* SPU2 input halves have 256 little-endian samples of each channel. All playing state is under
    the audio lock, including the half-done callback from the SPU2 renderer. */
-enum { MOVIE_PCM_BLOCK = 1024, MOVIE_PICTURES_PER_SECOND = 30 };
+enum { MOVIE_PCM_BLOCK = 1024 };
 static uint8_t *movie_pcm;
 static uint32_t movie_pcm_size;
 static uint32_t movie_pcm_next;
@@ -95,7 +96,10 @@ uint64_t port_movie_audio_picture(void) {
     if (port_audio_device_clock()) {
         port_audio_lock();
         if (movie_audio_playing) {
-            picture = (spu2_time() - movie_audio_start_frame) / (SPU2_RATE / MOVIE_PICTURES_PER_SECOND);
+            /* HolyPAL: the movie's own pictures a second, 25 for the European disc's: counted as 30, its pictures were
+               taken as late and left out, and it ended a sixth before its sound */
+            picture = (spu2_time() - movie_audio_start_frame) /
+                      (SPU2_RATE / (uint32_t)port_field_movie_pictures_a_second());
         }
         port_audio_unlock();
     }
