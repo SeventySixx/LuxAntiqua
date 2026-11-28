@@ -38,6 +38,7 @@
 #include "profiler_overlay.hpp"
 #include "rows_rml.hpp"
 #include "settings_rows.hpp"
+#include "subtitles.hpp"
 #include "setup_model.hpp"
 #include "setup_view.hpp"
 #include "translate.hpp"
@@ -49,6 +50,7 @@
 #include "../overlay/update_badge.h"
 
 extern "C" {
+#include "port/audio.h"
 #include "port/controls.h"
 #include "port/menu_sounds.h"
 #include "port/platform.h"
@@ -161,6 +163,10 @@ struct Menu {
     Rml::ElementDocument *document = nullptr;
     // what each part of the page was last given, so RmlUi lays out again only what changed
     std::string tabs_rml, heading_rml, version_rml, rows_rml, help_rml, prompts_rml, hint_rml, notice_rml, building_rml;
+    std::string movietext_rml;
+    // HolyPAL: the opening movie's subtitles, read when it starts (so a file edited meanwhile is read again)
+    std::vector<ui::Subtitle> subtitles;
+    bool subtitles_read = false;
     bool body_setup = false; // the document's body.setup, as last set
     int scrolled_row = -2; // the row last scrolled into view
     bool scroll_wanted = false;
@@ -902,6 +908,38 @@ void hint_follows(const SDL_Event &event) {
     }
 }
 
+// HolyPAL: the opening movie's subtitle at this moment of its sound, else empty. In the game's language, or English
+// when the data folder has no file for it: subtitles/opening.<language>.srt
+void read_subtitles() {
+    static const char *const codes[PORT_LANGUAGE_COUNT] = {"en", "fr", "de", "it", "es"};
+    menu.subtitles.clear();
+    for (const char *code : {codes[port_language], "en"}) {
+        const std::string path = std::string(port_data_dir()) + "/subtitles/opening." + code + ".srt";
+        size_t size = 0;
+        if (void *data = SDL_LoadFile(path.c_str(), &size)) {
+            menu.subtitles = ui::parse_srt(std::string_view(static_cast<const char *>(data), size));
+            SDL_free(data);
+            std::fprintf(stderr, "[ui] subtitles: %zu from %s\n", menu.subtitles.size(), path.c_str());
+            return;
+        }
+    }
+    std::fprintf(stderr, "[ui] subtitles: no opening.<language>.srt in %s/subtitles\n", port_data_dir());
+}
+
+std::string subtitle_now() {
+    const double seconds = port_settings.movie_subtitles ? port_movie_opening_seconds() : -1.0;
+    if (seconds < 0.0) {
+        menu.subtitles_read = false;
+        return {};
+    }
+    if (!menu.subtitles_read) {
+        menu.subtitles_read = true;
+        read_subtitles();
+    }
+    const ui::Subtitle *one = ui::subtitle_at(menu.subtitles, seconds);
+    return one != nullptr ? one->text : std::string();
+}
+
 // The document as the menu is now: closed, only the hint (or nothing); open, the window
 void show_state(float hint) {
     Rml::ElementDocument &document = *menu.document;
@@ -920,6 +958,18 @@ void show_state(float hint) {
         std::string rml;
         escaped(rml, text);
         set_part("notice", menu.notice_rml, rml);
+        element->SetClass("shown", !text.empty());
+    }
+    if (Rml::Element *element = document.GetElementById("movietext")) {
+        const std::string text = menu.open ? std::string() : subtitle_now();
+        std::string rml;
+        for (size_t at = 0; at <= text.size() && !text.empty();) { // (its lines, one under the other)
+            const size_t end = std::min(text.find('\n', at), text.size());
+            rml += at > 0 ? "<br/>" : "";
+            escaped(rml, std::string_view(text).substr(at, end - at));
+            at = end + 1;
+        }
+        set_part("movietext", menu.movietext_rml, rml);
         element->SetClass("shown", !text.empty());
     }
     if (Rml::Element *element = document.GetElementById("building")) {
@@ -1173,7 +1223,8 @@ extern "C" int port_player_ui_open(void) {
 extern "C" int port_player_ui_visible(void) {
     // (a hint waiting for the start of play: port_player_ui_draw watches for it)
     return menu.ready && (menu.open || menu.hint.waiting || hint_opacity() > 0.0f || !notice_now().empty() ||
-                          !building_now().empty() || menu.profiler.shown());
+                          !building_now().empty() || menu.profiler.shown() ||
+                          (port_settings.movie_subtitles && port_movie_opening_seconds() >= 0.0));
 }
 
 extern "C" int port_player_ui_show(const char *tab_id) {

@@ -39,9 +39,21 @@ static uint32_t movie_pcm_size;
 static uint32_t movie_pcm_next;
 static uint64_t movie_audio_start_frame;
 static int movie_audio_playing;
+static int movie_is_opening; /* HolyPAL */
 static uint8_t movie_memin[2 * MOVIE_PCM_BLOCK];
 
 int port_movie_audio_load(uint32_t lsn, uint32_t file_size) {
+    uint32_t opening = 0;
+    int is_opening;
+
+    /* HolyPAL: the opening movie, in the voices in use (port_disc_set_english_voices), by where it starts */
+    is_opening = port_disc_find("\\DATA\\KF4OP.PSS", &opening, NULL) && opening == lsn;
+    port_audio_lock();
+    movie_is_opening = is_opening;
+    port_audio_unlock();
+    if (is_opening) {
+        port_event("movie: the opening movie, which subtitles follow");
+    }
     movie_pcm = port_mpeg_load_pcm(lsn, file_size, &movie_pcm_size);
     if (movie_pcm == NULL) {
         port_event("movie: PCM preload unavailable, using the IOP stream");
@@ -88,6 +100,17 @@ void port_movie_audio_unload(void) {
     free(movie_pcm);
     movie_pcm = NULL;
     movie_pcm_size = 0;
+}
+
+double port_movie_opening_seconds(void) {
+    double seconds = -1.0;
+
+    port_audio_lock();
+    if (movie_audio_playing && movie_is_opening) {
+        seconds = (double)(spu2_time() - movie_audio_start_frame) / SPU2_RATE;
+    }
+    port_audio_unlock();
+    return seconds;
 }
 
 uint64_t port_movie_audio_picture(void) {

@@ -382,9 +382,19 @@ static int same_path(const char *wanted, const char *listed) {
     }
 }
 
+static int english_voices; /* HolyPAL: port_disc_set_english_voices (read by the game's thread, set by the menu's) */
+
+void port_disc_set_english_voices(int on) {
+    __atomic_store_n(&english_voices, on != 0, __ATOMIC_RELAXED);
+}
+
 int port_disc_find(const char *path, uint32_t *lsn, uint32_t *size) {
     int i;
 
+    if (__atomic_load_n(&english_voices, __ATOMIC_RELAXED) && language_files[0] != NULL &&
+        same_path(path, "\\DATA\\KF4OP.PSS")) {
+        path = "\\DATA\\KF4OP_E.PSS"; /* (listed in every language's list, as itself) */
+    }
     for (i = 0; i < file_count; i++) {
         if (!files[i].is_member && same_path(path, files[i].path)) {
             if (lsn) {

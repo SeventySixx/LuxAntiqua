@@ -268,6 +268,7 @@ void port_region_init(void) {
     executable = data;
     port_half_width_cell = 0;
     fprintf(stderr, "[region] the European release (%s)\n", &EUROPEAN_EXECUTABLE[1]);
+    port_disc_set_english_voices(port_settings.movie_english); /* (0 in a run that does not read settings.json) */
     if (port_options.language != NULL) {
         port_region_set_language(port_language_from_code(port_options.language)); /* (main_host.c checked it) */
     } else if (port_settings_active() && port_region_language_for(port_settings.language) >= 0) {

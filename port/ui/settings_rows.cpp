@@ -250,6 +250,27 @@ const char *language_note() {
     return note;
 }
 
+// The opening movie's voices and subtitles (HolyPAL; the European disc's)
+const Choice movie_voices[] = {{"Game's Language", 0}, {"English", 1}};
+int get_movie_english() {
+    return port_settings.movie_english;
+}
+void set_movie_english(int english) {
+    port_settings.movie_english = english;
+    port_disc_set_english_voices(english);
+    changed();
+}
+int get_movie_subtitles() {
+    return port_settings.movie_subtitles;
+}
+void set_movie_subtitles(int on) {
+    port_settings.movie_subtitles = on;
+    changed();
+}
+bool european_disc() {
+    return port_region_european() != 0;
+}
+
 void run_setup() {
     port_player_ui_run_setup(); // (when the menu closes: port/ui/player_ui.cpp)
 }
@@ -1412,6 +1433,14 @@ const SettingRow general_rows[] = {
      "Auto: your system's, or English when the disc does not have it.\nAsk at Start: the game asks each time, as on "
      "the PS2.\nWithout a translation yet, this menu shows in English.",
      RowKind::choice, languages, {}, get_language, set_language},
+    {"Movie Voices",
+     "The voices of the opening movie, from the next time it plays. The ending has no voices to change: its sound is "
+     "the same in every language, and its words are part of the picture.",
+     RowKind::choice, movie_voices, {}, get_movie_english, set_movie_english, nullptr, nullptr, european_disc},
+    {"Movie Subtitles",
+     "Subtitles over the opening movie, in the game's language. They are read from the subtitles folder in HolyPAL's "
+     "data folder; without a file there, none show.",
+     RowKind::toggle, on_off, {}, get_movie_subtitles, set_movie_subtitles, nullptr, nullptr, european_disc},
     {"Update Available", "", RowKind::heading, {}, {}, nullptr, nullptr, nullptr, nullptr, update_due},
     {"Update Now", "Closes the game; the launcher downloads and installs the new release and starts again.",
      RowKind::action, {}, {}, nullptr, nullptr, update_badge_update_now, nullptr, update_due, nullptr, nullptr,

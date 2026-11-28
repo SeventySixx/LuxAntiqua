@@ -571,6 +571,14 @@ void port_settings_load(void) {
     s->save_slot = (int)read_number(overlay, "save_slot", s->save_slot, 0, 9);
     s->quick_slot = (int)read_number(overlay, "quick_slot", s->quick_slot, 0, 9);
     {
+        const char *voices = read_string(overlay, "movie_voices");
+
+        if (voices != NULL) {
+            s->movie_english = strcmp(voices, "en") == 0;
+        }
+    }
+    s->movie_subtitles = read_bool(overlay, "movie_subtitles", s->movie_subtitles);
+    {
         const char *language = read_string(overlay, "language");
         int i;
 
@@ -863,6 +871,8 @@ void port_settings_save(void) {
     put(overlay, "save_slot", cJSON_CreateNumber(s->save_slot));
     put(overlay, "quick_slot", cJSON_CreateNumber(s->quick_slot));
     put(overlay, "language", cJSON_CreateString(language_names[s->language]));
+    put(overlay, "movie_voices", cJSON_CreateString(s->movie_english ? "en" : "game"));
+    put(overlay, "movie_subtitles", cJSON_CreateBool(s->movie_subtitles));
     put(overlay, "cheats_shown", cJSON_CreateBool(s->cheats_shown));
     put(overlay, "setup_version", cJSON_CreateNumber(s->setup_version));
 

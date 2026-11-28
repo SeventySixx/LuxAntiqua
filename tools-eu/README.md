@@ -43,3 +43,10 @@ funzioni, indirizzi, dimensioni, hash, conteggi e singoli valori immediati; **no
   modificate; un blocco "diverso" può esserlo per un oggetto adiacente senza nome.
 - Confrontando l'eseguibile USA con se stesso, tutte le 3.780 funzioni risultano "exact" al proprio posto
   (prova del 2026-11-27, fatta chiamando direttamente le funzioni del modulo).
+
+## movie_audio.py
+
+I filmati di apertura e finale del disco europeo: sonoro in WAV e confronto dei flussi video tra le lingue (serve
+ffmpeg). Scrive materiale del gioco in `out/eu-movies/`, da non committare.
+
+`python tools-eu/movie_audio.py --pal EUROPA.chd --pictures`

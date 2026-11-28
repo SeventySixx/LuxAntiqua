@@ -490,6 +490,7 @@ if(KF4_USE_PARALLEL_GS AND EXISTS ${CMAKE_SOURCE_DIR}/third_party/parallel-gs/Gr
                     port/ui/setup_view.cpp port/ui/ui_render.cpp port/ui/ui_ties.cpp port/ui/game_menu_art.cpp
                     port/ui/pad_glyphs.cpp port/ui/key_glyphs.cpp port/ui/emulator_saves.cpp
                     port/ui/translate.cpp # the menu in other languages (HolyPAL)
+                    port/ui/subtitles.cpp # the opening movie's subtitles (HolyPAL)
                     # the profiler (Shift+P, port/ui/profiler_overlay.hpp)
                     port/ui/profiler_overlay.cpp port/ui/profiler_charts.cpp port/ui/frame_snapshot.cpp
                     port/ui/run_snapshot.cpp
@@ -1124,6 +1125,17 @@ if(NOT MSVC)
 endif()
 if(KF4_TESTS)
     add_test(NAME ui_translate COMMAND ui_translate_test)
+endif()
+
+# A movie's subtitles (port/ui/subtitles.hpp, HolyPAL)
+add_executable(ui_subtitles_test tests/ui_subtitles_test.cpp port/ui/subtitles.cpp)
+target_include_directories(ui_subtitles_test PRIVATE port/ui)
+set_target_properties(ui_subtitles_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+if(NOT MSVC)
+    target_compile_options(ui_subtitles_test PRIVATE -Wall -Wextra -Wshadow)
+endif()
+if(KF4_TESTS)
+    add_test(NAME ui_subtitles COMMAND ui_subtitles_test)
 endif()
 
 # The first-start setup (port/ui/setup_model.hpp, setup_pages.hpp): its pages, cards, presets, Cancel and Skip, on

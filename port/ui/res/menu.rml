@@ -12,6 +12,8 @@
 	<div id="notice"></div>
 	<!-- "Preparing shaders... N%" while the game waits for the pipelines made before play (player_ui.cpp: building_now) -->
 	<div id="building"></div>
+	<!-- HolyPAL: the opening movie's subtitle (player_ui.cpp: subtitle_now) -->
+	<div id="movietext"></div>
 	<div id="shade"></div>
 	<div id="window">
 		<!-- the game's own panel and frame, from the disc's menu/menu.tmx (body.game-art; port/ui/game_menu_art.hpp) -->

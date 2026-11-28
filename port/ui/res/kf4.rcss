@@ -97,6 +97,24 @@ body.closed #building.shown {
 	display: block;
 }
 
+/* HolyPAL: the opening movie's subtitle, low in the picture, white with a dark edge */
+#movietext {
+	display: none;
+	position: absolute;
+	bottom: 52dp;
+	left: 8%;
+	width: 84%;
+	text-align: center;
+	font-size: 30dp;
+	line-height: 1.35;
+	color: #f2f2f2;
+	font-effect: outline(2dp #000000e6);
+}
+
+body.closed #movietext.shown {
+	display: block;
+}
+
 #hint key {
 	margin-right: 0;
 }

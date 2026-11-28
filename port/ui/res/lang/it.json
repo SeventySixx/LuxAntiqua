@@ -341,5 +341,10 @@
  "Quit to Desktop": "Esci al desktop",
  "Quit Game": "Chiudi il gioco",
  "Closes the game and goes back to the desktop, as closing the window does. What you have not saved is lost.": "Chiude il gioco e torna al desktop, come la chiusura della finestra. Ciò che non hai salvato va perso.",
- "Preparing shaders... %d%%": "Preparazione degli shader... %d%%"
+ "Preparing shaders... %d%%": "Preparazione degli shader... %d%%",
+ "Movie Voices": "Voci dei filmati",
+ "The voices of the opening movie, from the next time it plays. The ending has no voices to change: its sound is the same in every language, and its words are part of the picture.": "Le voci del filmato di apertura, dalla prossima volta che viene riprodotto. Nel finale non ci sono voci da cambiare: il sonoro è lo stesso in tutte le lingue e le scritte fanno parte delle immagini.",
+ "Game's Language": "Lingua del gioco",
+ "Movie Subtitles": "Sottotitoli dei filmati",
+ "Subtitles over the opening movie, in the game's language. They are read from the subtitles folder in HolyPAL's data folder; without a file there, none show.": "Sottotitoli sul filmato di apertura, nella lingua del gioco. Vengono letti dalla cartella subtitles nella cartella dati di HolyPAL; senza un file lì, non compaiono."
 }

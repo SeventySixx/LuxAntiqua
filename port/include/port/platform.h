@@ -677,6 +677,10 @@ int port_disc_find(const char *path, uint32_t *lsn, uint32_t *size);
 /* Finds a member of KF4.DAT by its name ("097.map", any case): 1 and its first sector and size, or 0. */
 /* on the European disc: the files of that language (port/region.h's numbers) answer to the USA names */
 void port_disc_set_language(int language);
+/* HolyPAL: from the next search on, the European disc's opening movie is the English one, whatever the language
+   (its pictures are every language's, only its sound differs; the ending's sound is every language's, and its words
+   are in its pictures) */
+void port_disc_set_english_voices(int on);
 int port_disc_find_member(const char *name, uint32_t *lsn, uint32_t *size);
 /* Reads sectors into buffer; 0 when they are past the end of the disc. */
 int port_disc_read(uint32_t lsn, uint32_t sectors, void *buffer);

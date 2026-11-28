@@ -94,6 +94,10 @@ typedef struct {
     int language;          /* HolyPAL: the game's and the player menu's language ("language"), a
                               PORT_LANGUAGE_SETTING_; AUTO, the system's, by default. The game takes it at its start
                               (port/platform/region.c), the menu at once (port/ui/translate.hpp) */
+    int movie_english;     /* HolyPAL: the opening movie speaks English whatever the language ("movie_voices" "en";
+                              the language's, "game", by default; port_disc_set_english_voices) */
+    int movie_subtitles;   /* HolyPAL: subtitles over the opening movie, from the data folder's subtitles/ (off by
+                              default; port/ui/subtitles.hpp) */
     int setup_version;     /* the first-start setup's version the player last went through (port/ui/setup_model.hpp's
                               SETUP_VERSION); below it, the setup shows at the next start. 0 (absent): never seen */
 } PortSettings;
