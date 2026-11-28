@@ -28,6 +28,7 @@
 extern "C" {
 #include "port/host.h"
 #include "port/stats.h"
+#include "port/tr.h" // HolyPAL
 }
 
 namespace {
@@ -41,7 +42,7 @@ const ImVec4 colour_head(0.62f, 0.70f, 0.82f, 1.0f);
 const ImVec4 colour_bad(0.88f, 0.52f, 0.46f, 1.0f);
 const ImVec4 colour_good(0.64f, 0.80f, 0.60f, 1.0f);
 
-const char *const ailment_names[6] = {"Poison", "Paralysis", "Darkness", "Curse", "Slow", "Magic seal"};
+const char *const ailment_names[6] = {PORT_TR_MARK("Poison"), PORT_TR_MARK("Paralysis"), PORT_TR_MARK("Darkness"), PORT_TR_MARK("Curse"), PORT_TR_MARK("Slow"), PORT_TR_MARK("Magic seal")};
 
 // ---- The places (the 640 x 448 picture of the menus) -----------------------------------------------
 struct Box {
@@ -291,7 +292,7 @@ float seconds(int frames) {
 
 std::string format(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 std::string format(const char *fmt, ...) {
-    char buffer[160];
+    char buffer[256];
     va_list args;
     va_start(args, fmt);
     std::vsnprintf(buffer, sizeof(buffer), fmt, args);
@@ -334,7 +335,7 @@ std::string ailments_running(const PortStatsSnapshot &s) {
         int frames = s.ailment_frames[i] * 3 / (s.ailment_wear_thirds > 0 ? s.ailment_wear_thirds : 3);
         if (!out.empty())
             out += ", ";
-        out += format("%s %.0f s", ailment_names[i], std::ceil(seconds(frames)));
+        out += format("%s %.0f s", port_tr(ailment_names[i]), std::ceil(seconds(frames)));
     }
     return out;
 }
@@ -343,22 +344,22 @@ std::string ailments_running(const PortStatsSnapshot &s) {
 void progress_rows(const PortStatsSnapshot &s, std::vector<Row> &rows, bool weapon) {
     if (s.level_to > 0) {
         int span = s.level_to - s.level_from;
-        rows.push_back(pair("Next level", format("%d exp%s", s.level_to - s.experience, s.fortune ? " (x2)" : ""),
+        rows.push_back(pair(port_tr("Next level"), format(port_tr("%d exp%s"), s.level_to - s.experience, s.fortune ? " (x2)" : ""),
                             span > 0 ? (float)(s.experience - s.level_from) / (float)span : 1.0f));
     }
     if (s.power_base < 999)
-        rows.push_back(pair("Next Physical", format("%d hits", 100 - s.power_uses), s.power_uses / 100.0f));
+        rows.push_back(pair(port_tr("Next Physical"), format(port_tr("%d hits"), 100 - s.power_uses), s.power_uses / 100.0f));
     if (s.magic_base < 999)
-        rows.push_back(pair("Next Magical", format("%d spells", 100 - s.magic_uses), s.magic_uses / 100.0f));
+        rows.push_back(pair(port_tr("Next Magical"), format(port_tr("%d spells"), 100 - s.magic_uses), s.magic_uses / 100.0f));
     const PortStatsItem &w = s.items[0];
     if (weapon && !w.none) {
         // Player_CountWeaponUse: the weapon's level rises at 180 and 480 hits
         if (w.weapon_level < 3) {
             int from = w.weapon_level == 1 ? 0 : 180, to = w.weapon_level == 1 ? 180 : 480;
-            rows.push_back(pair(format("Weapon level %d", w.weapon_level), format("%d hits", to - w.weapon_uses),
+            rows.push_back(pair(format(port_tr("Weapon level %d"), w.weapon_level), format(port_tr("%d hits"), to - w.weapon_uses),
                                 (float)(w.weapon_uses - from) / (float)(to - from)));
         } else {
-            rows.push_back(pair("Weapon level", "3 (the most)"));
+            rows.push_back(pair(port_tr("Weapon level"), port_tr("3 (the most)")));
         }
     }
 }
@@ -387,45 +388,45 @@ void equipment(ImDrawList *dl, const Frame &f, const PortStatsSnapshot &s, float
     if (!w.none) {
         if (w.weapon_level < 3) {
             int from = w.weapon_level == 1 ? 0 : 180, to = w.weapon_level == 1 ? 180 : 480;
-            top.rows.push_back(pair(format("Weapon level %d", w.weapon_level), format("%d / %d hits", w.weapon_uses, to),
+            top.rows.push_back(pair(format(port_tr("Weapon level %d"), w.weapon_level), format(port_tr("%d / %d hits"), w.weapon_uses, to),
                                     (float)(w.weapon_uses - from) / (float)(to - from)));
         } else {
-            top.rows.push_back(pair("Weapon level 3", "the most"));
+            top.rows.push_back(pair(port_tr("Weapon level 3"), port_tr("the most")));
         }
     }
     std::string ill = ailments_running(s);
-    top.rows.push_back(pair("Ailments", ill.empty() ? "none" : ill, -1.0f, ill.empty() ? colour_text : colour_bad));
+    top.rows.push_back(pair(port_tr("Ailments"), ill.empty() ? std::string(port_trc("ailments", PORT_TRC_MARK("ailments", "none"))) : ill, -1.0f, ill.empty() ? colour_text : colour_bad));
     std::string guards;
     for (int i = 0; i < 6; i++) {
         if (s.ailment_defence[i] <= 0)
             continue;
         if (!guards.empty())
             guards += ", ";
-        guards += format("%s %d%%", ailment_names[i], s.ailment_defence[i]);
+        guards += format("%s %d%%", port_tr(ailment_names[i]), s.ailment_defence[i]);
     }
     if (!guards.empty())
-        top.rows.push_back(pair("Guards", guards, -1.0f, colour_good));
+        top.rows.push_back(pair(port_tr("Guards"), guards, -1.0f, colour_good));
 
     // left of the figure: each piece's wear (LevelRecord.level: the percent its values count at)
-    static const char *const slots[PORT_STATS_SLOTS] = {"Weapon", "Shield", "Head",  "Chest", "Hands",
-                                                        "Legs",   "Ring",   "Wrist", "Neck"};
+    static const char *const slots[PORT_STATS_SLOTS] = {PORT_TRC_MARK("slot", "Weapon"), PORT_TRC_MARK("slot", "Shield"), PORT_TRC_MARK("slot", "Head"),  PORT_TRC_MARK("slot", "Chest"), PORT_TRC_MARK("slot", "Hands"),
+                                                        PORT_TRC_MARK("slot", "Legs"),   PORT_TRC_MARK("slot", "Ring"),   PORT_TRC_MARK("slot", "Wrist"), PORT_TRC_MARK("slot", "Neck")};
     if (port_stats_options.durability) {
-        left.rows.push_back(head("Durability"));
+        left.rows.push_back(head(port_tr("Durability")));
         bool any = false;
         for (int i = 0; i < PORT_STATS_SLOTS; i++) {
             const PortStatsItem &it = s.items[i];
             if (it.none || !it.wears)
                 continue;
             ImVec4 c = it.durability >= 90 ? colour_text : it.durability >= 70 ? ImVec4(0.88f, 0.78f, 0.48f, 1) : colour_bad;
-            left.rows.push_back(pair(slots[i], format("%d%%", it.durability), -1.0f, c));
+            left.rows.push_back(pair(port_trc("slot", slots[i]), format("%d%%", it.durability), -1.0f, c));
             any = true;
         }
         if (!any)
-            left.rows.push_back(line("nothing worn wears", colour_label));
+            left.rows.push_back(line(port_tr("nothing worn wears"), colour_label));
     }
 
     // right of it: what is worn does that the game never says
-    right.rows.push_back(head("Effects"));
+    right.rows.push_back(head(port_tr("Effects")));
     size_t before = right.rows.size();
     // Data bonuses and code-defined effects arrive separately. Keep the same item's
     // descriptions together, in first-seen order, with a rule only between items.
@@ -446,17 +447,17 @@ void equipment(ImDrawList *dl, const Frame &f, const PortStatsSnapshot &s, float
     // The following rates are totals across equipment, so keep them in their own group.
     size_t rates_begin = right.rows.size();
     if (s.hp_regen_period)
-        right.rows.push_back(line(format("HP +1 every %.1f s", seconds(s.hp_regen_period)), colour_good));
+        right.rows.push_back(line(format(port_tr("HP +1 every %.1f s"), seconds(s.hp_regen_period)), colour_good));
     if (s.hp_drain_period)
-        right.rows.push_back(line(format("HP -1 every %.1f s", seconds(s.hp_drain_period)), colour_bad));
+        right.rows.push_back(line(format(port_tr("HP -1 every %.1f s"), seconds(s.hp_drain_period)), colour_bad));
     if (s.mp_regen_period)
-        right.rows.push_back(line(format("MP +1 every %.1f s", seconds(s.mp_regen_period)), colour_good));
+        right.rows.push_back(line(format(port_tr("MP +1 every %.1f s"), seconds(s.mp_regen_period)), colour_good));
     if (s.mp_drain_period)
-        right.rows.push_back(line(format("MP -1 every %.1f s", seconds(s.mp_drain_period)), colour_bad));
+        right.rows.push_back(line(format(port_tr("MP -1 every %.1f s"), seconds(s.mp_drain_period)), colour_bad));
     if (rates_begin > before && right.rows.size() > rates_begin)
         right.rows[rates_begin].divider_before = true;
     if (right.rows.size() == before)
-        right.rows.push_back(line("none", colour_label));
+        right.rows.push_back(line(port_trc("effects", PORT_TRC_MARK("effects", "none")), colour_label));
 
     // one size for the three, the largest each allows, but not under the least
     float most = 11.0f * f.sy, least = 6.5f * f.sy, size = most;

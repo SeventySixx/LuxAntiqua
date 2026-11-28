@@ -620,6 +620,12 @@ bool load_language(const std::string &code) {
         std::fprintf(stderr, "[ui] lang/%s.json did not load: the menu stays in English\n", code.c_str());
         return false;
     }
+    // the mods' table (the automap's and the stats', port/include/port/tr.h): without it they stay in English
+    const UiAsset *mods = ui_asset("lang/mods/" + code + ".json");
+    if (mods == nullptr || !ui::load_translation("mods/" + code, std::string_view(reinterpret_cast<const char *>(
+                                                                    mods->data), mods->size))) {
+        std::fprintf(stderr, "[ui] lang/mods/%s.json did not load: the automap and stats stay in English\n", code.c_str());
+    }
     loaded += "," + code + ",";
     return true;
 }
@@ -640,6 +646,8 @@ std::string system_language() {
 }
 
 void choose_language() {
+    static std::mutex lock; // (the menu's drawing and the question whether anything shows may come from two threads)
+    std::lock_guard<std::mutex> hold(lock);
     static const char *const game_codes[PORT_LANGUAGE_COUNT] = {"en", "fr", "de", "it", "es"};
     const std::string_view game = port_region_language_chosen() ? game_codes[port_language] : "";
     const std::string system = system_language();
@@ -1239,6 +1247,9 @@ extern "C" int port_player_ui_open(void) {
 }
 
 extern "C" int port_player_ui_visible(void) {
+    if (menu.ready) {
+        choose_language(); // (HolyPAL: the automap and the stats are drawn with the menu closed too)
+    }
     // (a hint waiting for the start of play: port_player_ui_draw watches for it)
     return menu.ready && (menu.open || menu.hint.waiting || hint_opacity() > 0.0f || !notice_now().empty() ||
                           !building_now().empty() || menu.profiler.shown() ||

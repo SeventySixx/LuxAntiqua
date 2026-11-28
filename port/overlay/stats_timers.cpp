@@ -23,11 +23,12 @@
 extern "C" {
 #include "port/platform.h"
 #include "port/stats.h"
+#include "port/tr.h" // HolyPAL
 }
 
 namespace {
 
-const char *const ailment_names[6] = {"Poison", "Paralysis", "Darkness", "Curse", "Slow", "Magic seal"};
+const char *const ailment_names[6] = {PORT_TR_MARK("Poison"), PORT_TR_MARK("Paralysis"), PORT_TR_MARK("Darkness"), PORT_TR_MARK("Curse"), PORT_TR_MARK("Slow"), PORT_TR_MARK("Magic seal")};
 // each ailment in the colour of what it does: poison's green tint, the curse's purple, slow's white
 // (Player_UpdateScreenTints), the dark, the held body, the sealed magic
 const ImVec4 ailment_colours[6] = {
@@ -102,7 +103,7 @@ void stats_timers_step(const PortStatsSnapshot &s) {
                 continue;
             Row r;
             r.key = ailment_names[i];
-            r.name = ailment_names[i];
+            r.name = port_tr(ailment_names[i]);
             // timed_flags wear by ailment_wear_thirds / 3 a frame (Demon Armor, Purity Amulet)
             r.left = s.ailment_frames[i] * 3 / thirds;
             r.fraction = share(r.key, s.ailment_frames[i], next);

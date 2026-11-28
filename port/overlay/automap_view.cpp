@@ -22,6 +22,7 @@
 
 extern "C" {
 #include "port/automap.h"
+#include "port/tr.h" // HolyPAL
 #include "port/controls.h"
 #include "port/host.h"
 #include "port/platform.h"
@@ -920,62 +921,62 @@ void draw_legend(ImDrawList *dl, const PortAutomapPlan *p, ImVec2 at, float ts) 
         text(dl, ImVec2(at.x + ts * 1.3f, at.y), ts, col(230, 220, 200), label);
         at.y += ts * 1.2f;
     };
-    entry(col(78, 70, 56), "Floor (darker is lower)", 0);
-    entry(palette.wall, "Wall", 0);
+    entry(col(78, 70, 56), port_tr("Floor (darker is lower)"), 0);
+    entry(palette.wall, port_tr("Wall"), 0);
     if (any_layer(p, PORT_AUTOMAP_WATER))
-        entry(palette.water, "Water", 0);
+        entry(palette.water, port_tr("Water"), 0);
     if (any_layer(p, PORT_AUTOMAP_FIRE))
-        entry(palette.fire, "Lava (burns)", 0);
+        entry(palette.fire, port_tr("Lava (burns)"), 0);
     if (any_layer(p, PORT_AUTOMAP_POISON))
-        entry(palette.poison, "Poison", 0);
+        entry(palette.poison, port_tr("Poison"), 0);
     if (any_layer(p, PORT_AUTOMAP_HURT))
-        entry(palette.hurt, "Acid (wears equipment)", 0);
+        entry(palette.hurt, port_tr("Acid (wears equipment)"), 0);
     if (any_layer(p, PORT_AUTOMAP_DEATH))
-        entry(palette.death, "Deadly: falling in kills", 0);
+        entry(palette.death, port_tr("Deadly: falling in kills"), 0);
     if (any_marker(PORT_AUTOMAP_MARK_EXIT))
-        entry(palette.exit, "Way to another map", 2);
-    entry(palette.door, "Door", 1);
-    entry(palette.locked, "Locked door", 1);
-    entry(palette.chest, "Chest", 0);
-    entry(palette.chest, "Chest (opened)", 2);
+        entry(palette.exit, port_tr("Way to another map"), 2);
+    entry(palette.door, port_tr("Door"), 1);
+    entry(palette.locked, port_tr("Locked door"), 1);
+    entry(palette.chest, port_tr("Chest"), 0);
+    entry(palette.chest, port_tr("Chest (opened)"), 2);
     if (any_marker(PORT_AUTOMAP_MARK_CONTAINER))
-        entry(palette.barrel, "Barrel, pot, box", 3);
+        entry(palette.barrel, port_tr("Barrel, pot, box"), 3);
     if (any_marker(PORT_AUTOMAP_MARK_REMAINS))
-        entry(palette.bone, "Bones, grave", 3);
+        entry(palette.bone, port_tr("Bones, grave"), 3);
     if (any_marker(PORT_AUTOMAP_MARK_SAVE))
-        entry(palette.save, "Save point", 0);
+        entry(palette.save, port_tr("Save point"), 0);
     if (any_marker(PORT_AUTOMAP_MARK_SWITCH))
-        entry(palette.lever, "Switch", 1);
+        entry(palette.lever, port_tr("Switch"), 1);
     if (any_marker(PORT_AUTOMAP_MARK_PEDESTAL))
-        entry(palette.pedestal, "Pedestal, marker", 0);
+        entry(palette.pedestal, port_tr("Pedestal, marker"), 0);
     if (any_marker(PORT_AUTOMAP_MARK_PASSAGE))
-        entry(palette.passage, "Symbol of passage", 2);
+        entry(palette.passage, port_tr("Symbol of passage"), 2);
     if (any_marker(PORT_AUTOMAP_MARK_EXAMINE))
-        entry(palette.stone, "Something to look at", 3);
-    entry(palette.person, "Person", 3);
+        entry(palette.stone, port_tr("Something to look at"), 3);
+    entry(palette.person, port_tr("Person"), 3);
     if (any_marker(PORT_AUTOMAP_MARK_PERSON, PORT_AUTOMAP_MARK_ABSENT))
-        entry(palette.person, "Person, not here now", 4);
+        entry(palette.person, port_tr("Person, not here now"), 4);
     if (port_automap.items)
-        entry(palette.item, "Item", 3);
+        entry(palette.item, port_tr("Item"), 3);
     if (any_marker(PORT_AUTOMAP_MARK_ITEM, PORT_AUTOMAP_MARK_GIVEN))
-        entry(palette.item, "Item the story gives", 4);
+        entry(palette.item, port_tr("Item the story gives"), 4);
     if (port_automap.enemies)
-        entry(palette.enemy, "Enemy", 3);
+        entry(palette.enemy, port_tr("Enemy"), 3);
     if (port_automap.secrets) {
-        entry(palette.trap, "Trap", 0);
-        entry(palette.secret, "Hidden wall", 0);
+        entry(palette.trap, port_tr("Trap"), 0);
+        entry(palette.secret, port_tr("Hidden wall"), 0);
     }
     if (port_automap.items)
-        entry(palette.item, "Holds something (ring)", 2);
+        entry(palette.item, port_tr("Holds something (ring)"), 2);
     if (port_automap.hints)
-        entry(col(60, 160, 255), "Guide note (?)", 3);
+        entry(col(60, 160, 255), port_tr("Guide note (?)"), 3);
     at.y += ts;
     char key[64] = "M";
     int binding = port_controls_binding(ACTION_MAP, 0);
     if (binding != 0)
         port_controls_binding_label(binding, key, sizeof(key));
-    char help[384];
-    std::snprintf(help, sizeof(help), "Scroll: zoom\nDrag: move\nRight click: fit\nPgUp/PgDn, Shift+scroll: other levels\nPoint at a marker for details\nClick a way: show that map\nBackspace: back, Home: your map\n%s or Escape closes the map", key);
+    char help[768];
+    std::snprintf(help, sizeof(help), port_tr("Scroll: zoom\nDrag: move\nRight click: fit\nPgUp/PgDn, Shift+scroll: other levels\nPoint at a marker for details\nClick a way: show that map\nBackspace: back, Home: your map\n%s or Escape closes the map"), key);
     text(dl, at, ts * 0.85f, col(170, 160, 140), help);
 }
 
@@ -1042,7 +1043,7 @@ struct Button {
 
 int browse_buttons(ImDrawList *dl, ImVec2 g0, ImVec2 g1, float ts, ImVec2 mouse, bool click, Button out[2]) {
     float gh = g1.y - g0.y, pad = ts * 0.45f;
-    const char *labels[2] = {"Back (Backspace)", "Home (Home)"};
+    const char *labels[2] = {port_tr("Back (Backspace)"), port_tr("Home (Home)")};
     float x = g1.x - gh * 0.04f;
     int hit = -1;
     for (int k = 1; k >= 0; k--) {
@@ -1243,13 +1244,20 @@ void draw_full(const PortAutomapPlayer &own, ImVec2 g0, ImVec2 g1) {
         draw_hover(dl, v, mouse, g0, g1, ts, reach);
 
     text(dl, ImVec2(g0.x + gh * 0.04f, g0.y + gh * 0.02f), ts * 1.4f, col(240, 220, 170), player.title);
-    char sub[96];
-    char level[64] = "";
-    if (view_level != 0)
-        std::snprintf(level, sizeof(level), "   %d level%s %s %s (Home: %s)", std::abs(view_level),
-                      std::abs(view_level) == 1 ? "" : "s", view_level > 0 ? "above" : "below",
-                      browsing >= 0 ? "the way in" : "yours", browsing >= 0 ? "your map" : "yours");
-    std::snprintf(sub, sizeof(sub), "map %03d%s%s", player.map, browsing >= 0 ? " (browsing)" : "", level);
+    char sub[320];
+    char level[192] = "";
+    if (view_level != 0) {
+        // (HolyPAL: whole sentences, which each language puts in its own order)
+        const bool one = std::abs(view_level) == 1;
+        const char *format = view_level > 0 ? (one ? port_tr("   %d level above %s (Home: %s)")
+                                                   : port_tr("   %d levels above %s (Home: %s)"))
+                                            : (one ? port_tr("   %d level below %s (Home: %s)")
+                                                   : port_tr("   %d levels below %s (Home: %s)"));
+        std::snprintf(level, sizeof(level), format, std::abs(view_level),
+                      browsing >= 0 ? port_tr("the way in") : port_tr("yours"),
+                      browsing >= 0 ? port_tr("your map") : port_tr("yours"));
+    }
+    std::snprintf(sub, sizeof(sub), port_tr("map %03d%s%s"), player.map, browsing >= 0 ? port_tr(" (browsing)") : "", level);
     ImVec2 ext = ImGui::GetFont()->CalcTextSizeA(ts * 1.4f, FLT_MAX, 0.0f, player.title);
     text(dl, ImVec2(g0.x + gh * 0.04f + ext.x + ts, g0.y + gh * 0.02f + ts * 0.35f), ts * 0.9f, col(170, 160, 140), sub);
     draw_legend(dl, p, ImVec2(g1.x - legend_w, g0.y + gh * 0.1f), ts);

@@ -21,6 +21,7 @@
 #include "port/game_text.h"
 #include "port/platform.h"
 #include "port/stats.h"
+#include "port/tr.h" /* HolyPAL: the texts in the interface's language */
 
 #define GAUGE_FULL 5000 /* Player_UpdateStatus */
 
@@ -141,7 +142,7 @@ static void add_timer(PortStatsSnapshot *s, int frames, const char *text, const 
 
 /* An item's two data bonuses (Player_AddItemBonuses' kinds) as effects */
 static void bonus_effects(PortStatsSnapshot *s, int item, const u8 *kinds, const u8 *amounts) {
-    char text[96];
+    char text[PORT_STATS_MENU_LINE];
     int i;
 
     for (i = 0; i < 2; i++) {
@@ -150,31 +151,31 @@ static void bonus_effects(PortStatsSnapshot *s, int item, const u8 *kinds, const
         text[0] = 0;
         switch (kinds[i]) {
         case 2:
-            snprintf(text, sizeof(text), "Drains: Physical and Magic Power halved, -1 HP and -1 MP a second");
+            snprintf(text, sizeof(text), port_tr("Drains: Physical and Magic Power halved, -1 HP and -1 MP a second"));
             break;
         case 3:
-            snprintf(text, sizeof(text), "HP +%d every 5 seconds", amount);
+            snprintf(text, sizeof(text), port_tr("HP +%d every 5 seconds"), amount);
             break;
         case 4:
-            snprintf(text, sizeof(text), "HP -%d every 5 seconds", amount);
+            snprintf(text, sizeof(text), port_tr("HP -%d every 5 seconds"), amount);
             break;
         case 5:
-            snprintf(text, sizeof(text), "MP +%d every 5 seconds", amount);
+            snprintf(text, sizeof(text), port_tr("MP +%d every 5 seconds"), amount);
             break;
         case 6:
-            snprintf(text, sizeof(text), "MP -%d every 5 seconds", amount);
+            snprintf(text, sizeof(text), port_tr("MP -%d every 5 seconds"), amount);
             break;
         case 7:
-            snprintf(text, sizeof(text), "%d%% of the damage you deal comes back as HP", amount);
+            snprintf(text, sizeof(text), port_tr("%d%% of the damage you deal comes back as HP"), amount);
             break;
         case 8:
-            snprintf(text, sizeof(text), "%d%% of the damage you deal comes back as MP", amount);
+            snprintf(text, sizeof(text), port_tr("%d%% of the damage you deal comes back as MP"), amount);
             break;
         case 9:
-            snprintf(text, sizeof(text), "Physical Power +%d while worn", amount);
+            snprintf(text, sizeof(text), port_tr("Physical Power +%d while worn"), amount);
             break;
         case 10:
-            snprintf(text, sizeof(text), "Magic Power +%d while worn", amount);
+            snprintf(text, sizeof(text), port_tr("Magic Power +%d while worn"), amount);
             break;
         }
         if (text[0]) {
@@ -191,88 +192,88 @@ static int item_code_effect(int item, char *text, size_t size) {
     text[0] = 0;
     switch (item) {
     case ITEM_FORTUNE: /* Player_AddExperience */
-        snprintf(text, size, "Experience gained x2");
+        snprintf(text, size, port_tr("Experience gained x2"));
         break;
     case ITEM_WEAPON_FIRST + 0x11: /* Attack_HitEntity */
-        snprintf(text, size, "Double damage against some creatures (most of them undead)");
+        snprintf(text, size, port_tr("Double damage against some creatures (most of them undead)"));
         break;
     case ITEM_WEAPON_FIRST + 0x24: /* Player_UpdateStatus */
-        snprintf(text, size, "Every 20 s: 70%% chance to poison you (no defence)");
+        snprintf(text, size, port_tr("Every 20 s: 70%% chance to poison you (no defence)"));
         break;
     case ITEM_WEAPON_FIRST + 0x2E: /* Attack_HitMapObject */
-        snprintf(text, size, "Breaks what other weapons bounce off");
+        snprintf(text, size, port_tr("Breaks what other weapons bounce off"));
         break;
     case ITEM_WORN_FIRST + 1: /* Attack_HitPlayer: shields 1-2, boots 0x6A-0x6B */
     case ITEM_WORN_FIRST + 2:
     case ITEM_WORN_FIRST + 0x6A:
     case ITEM_WORN_FIRST + 0x6B:
-        snprintf(text, size, "Fire damage taken +20%%");
+        snprintf(text, size, port_tr("Fire damage taken +20%%"));
         break;
     case ITEM_DEMON_ARMOR: /* Player_UpdateStatus: the ailments' wear */
-        snprintf(text, size, "Ailments last 1.5x as long");
+        snprintf(text, size, port_tr("Ailments last 1.5x as long"));
         break;
     case ITEM_PURITY_AMULET:
-        snprintf(text, size, "Ailments last 0.75x as long");
+        snprintf(text, size, port_tr("Ailments last 0.75x as long"));
         break;
     case ITEM_SACRED_GLOVES: /* Player_RecomputeStats */
     case ITEM_LORD_MYUS_GLOVES:
-        snprintf(text, size, "The weapon's weight counts 3/4");
+        snprintf(text, size, port_tr("The weapon's weight counts 3/4"));
         break;
     case ITEM_BONE_HANDS:
-        snprintf(text, size, "The weapon's weight counts twice");
+        snprintf(text, size, port_tr("The weapon's weight counts twice"));
         break;
     case ITEM_SILVERY_GLOVES:
     case ITEM_POWER_BRACELET:
-        snprintf(text, size, "Slash, strike and stab attack +10%%");
+        snprintf(text, size, port_tr("Slash, strike and stab attack +10%%"));
         break;
     case ITEM_VENOM_GLOVES:
-        snprintf(text, size, "Weapon's poison chance +70%%");
+        snprintf(text, size, port_tr("Weapon's poison chance +70%%"));
         break;
     case ITEM_WIDDAS_RING:
-        snprintf(text, size, "Most HP +20%%");
+        snprintf(text, size, port_tr("Most HP +20%%"));
         break;
     case ITEM_RING_OF_FIRE:
     case ITEM_RING_OF_EARTH:
     case ITEM_RING_OF_WIND:
     case ITEM_RING_OF_WATER: {
-        static const char *const element[4] = {"Fire", "Earth", "Wind", "Water"};
+        static const char *const element[4] = {PORT_TR_MARK("Fire"), PORT_TR_MARK("Earth"), PORT_TR_MARK("Wind"), PORT_TR_MARK("Water")};
 
-        snprintf(text, size, "%s attack +20", element[item - ITEM_RING_OF_FIRE]);
+        snprintf(text, size, port_tr("%s attack +20"), port_tr(element[item - ITEM_RING_OF_FIRE]));
         break;
     }
     case ITEM_FEATHER_BRACELET:
-        snprintf(text, size, "Weight carried x3/4");
+        snprintf(text, size, port_tr("Weight carried x3/4"));
         break;
     case ITEM_ANGELIC_CROWN:
-        snprintf(text, size, "Most MP +20%%");
+        snprintf(text, size, port_tr("Most MP +20%%"));
         break;
     case ITEM_CLARITY_BRACELET:
-        snprintf(text, size, "Most MP x5 (up to 999)");
+        snprintf(text, size, port_tr("Most MP x5 (up to 999)"));
         break;
     case ITEM_ICE_ARMOR: /* Player_CastMagic, Player_HoldMagic: the first school of spells (ids 1 to 15) */
         spell_name(1, school, sizeof(school));
-        snprintf(text, size, "Cannot cast the school of %s", school);
+        snprintf(text, size, port_tr("Cannot cast the school of %s"), school);
         break;
     case ITEM_THIEVES_NECKLACE: /* the enemies' senses and reach (entity/entity_ai.c, entity_ai_choice.c) */
-        snprintf(text, size, "Enemies notice and reach you from half as far");
+        snprintf(text, size, port_tr("Enemies notice and reach you from half as far"));
         break;
     case ITEM_ABSORPTION_BOOTS: /* Player_TakeFallDamage: the landing's slowdown (landing_slow_timer) */
-        snprintf(text, size, "No slowdown after a hard landing");
+        snprintf(text, size, port_tr("No slowdown after a hard landing"));
         break;
     case ITEM_DEMON_LEGS: /* Player_AddItemBonuses: movement_halved */
-        snprintf(text, size, "Half speed, cannot run");
+        snprintf(text, size, port_tr("Half speed, cannot run"));
         break;
     case ITEM_RING_OF_SIGHT: /* Player_AddItemBonuses: ring_of_sight_active */
-        snprintf(text, size, "Lights the dark as the Light spell does");
+        snprintf(text, size, port_tr("Lights the dark as the Light spell does"));
         break;
     case ITEM_WORN_FIRST + 0x9A: /* Player_UpdateBreath: the amulet 374 */
-        snprintf(text, size, "Breath under water lasts twice as long");
+        snprintf(text, size, port_tr("Breath under water lasts twice as long"));
         break;
     case ITEM_SACRIFICIAL_MASK: /* Player_Update */
-        snprintf(text, size, "Now and then casts a magic of its own (1 in 451 a frame)");
+        snprintf(text, size, port_tr("Now and then casts a magic of its own (1 in 451 a frame)"));
         break;
     case ITEM_MYUS_NECKLACE: /* MapObject_DrawAll */
-        snprintf(text, size, "Some objects glow");
+        snprintf(text, size, port_tr("Some objects glow"));
         break;
     }
     return text[0] != 0;
@@ -287,7 +288,7 @@ static int ancient_piece(int item) {
 /* The effects the game code ties to what is held and worn now */
 static void fixed_effects(PortStatsSnapshot *s) {
     const PlayerState *p = &player_state;
-    char text[96];
+    char text[PORT_STATS_MENU_LINE];
     int slot;
 
     if (item_code_effect(ITEM_WEAPON_FIRST + p->weapon, text, sizeof(text))) {
@@ -300,57 +301,57 @@ static void fixed_effects(PortStatsSnapshot *s) {
     }
     /* Player_RecomputeStats; Player_Update */
     if (PLAYER_WEARS_ANCIENT_SET(p)) {
-        add_effect(s, ITEM_ANCIENT_SWORD, "Whole Ancient set: its weight counts a third");
+        add_effect(s, ITEM_ANCIENT_SWORD, port_tr("Whole Ancient set: its weight counts a third"));
     } else if (p->equipment[EQUIP_SHIELD] == ITEM_WORN_INDEX(ITEM_ANCIENT_SHIELD)) {
-        add_effect(s, ITEM_ANCIENT_SHIELD, "Cannot run without the whole set");
+        add_effect(s, ITEM_ANCIENT_SHIELD, port_tr("Cannot run without the whole set"));
     }
 }
 
 static void timers(PortStatsSnapshot *s) {
-    static const char *const kinds[9] = {"Slash", "Strike", "Stab", "Fire", "Earth", "Wind", "Water", "Light", "Dark"};
-    static const char *const ailments[6] = {"Poison", "Paralysis", "Darkness", "Curse", "Slow", "Magic seal"};
+    static const char *const kinds[9] = {PORT_TR_MARK("Slash"), PORT_TR_MARK("Strike"), PORT_TR_MARK("Stab"), PORT_TR_MARK("Fire"), PORT_TR_MARK("Earth"), PORT_TR_MARK("Wind"), PORT_TR_MARK("Water"), PORT_TR_MARK("Light"), PORT_TR_MARK("Dark")};
+    static const char *const ailments[6] = {PORT_TR_MARK("Poison"), PORT_TR_MARK("Paralysis"), PORT_TR_MARK("Darkness"), PORT_TR_MARK("Curse"), PORT_TR_MARK("Slow"), PORT_TR_MARK("Magic seal")};
     const PlayerState *p = &player_state;
-    char text[64], brief[32];
+    char text[128], brief[64];
     int i;
 
     for (i = 0; i < 3; i++) {
         if (p->physical_strength_bonus[i] != 0) {
-            snprintf(text, sizeof(text), "%s attack %+d", kinds[i], p->physical_strength_bonus[i]);
+            snprintf(text, sizeof(text), port_tr("%s attack %+d"), port_tr(kinds[i]), p->physical_strength_bonus[i]);
             add_timer(s, p->physical_strength_bonus_timer[i], text, text);
         }
         if (p->physical_defence_bonus[i] != 0) {
-            snprintf(text, sizeof(text), "%s defence %+d", kinds[i], p->physical_defence_bonus[i]);
+            snprintf(text, sizeof(text), port_tr("%s defence %+d"), port_tr(kinds[i]), p->physical_defence_bonus[i]);
             add_timer(s, p->physical_defence_bonus_timer[i], text, text);
         }
     }
     for (i = 0; i < 6; i++) {
         if (p->magic_strength_bonus[i] != 0) {
-            snprintf(text, sizeof(text), "%s attack %+d", kinds[3 + i], p->magic_strength_bonus[i]);
+            snprintf(text, sizeof(text), port_tr("%s attack %+d"), port_tr(kinds[3 + i]), p->magic_strength_bonus[i]);
             add_timer(s, p->magic_strength_bonus_timer[i], text, text);
         }
         if (p->magic_defence_bonus[i] != 0) {
-            snprintf(text, sizeof(text), "%s defence %+d", kinds[3 + i], p->magic_defence_bonus[i]);
+            snprintf(text, sizeof(text), port_tr("%s defence %+d"), port_tr(kinds[3 + i]), p->magic_defence_bonus[i]);
             add_timer(s, p->magic_defence_bonus_timer[i], text, text);
         }
         if (p->ailment_attack_bonus[i] != 0) {
-            snprintf(text, sizeof(text), "%s chance of the weapon +%d%%", ailments[i], p->ailment_attack_bonus[i]);
-            snprintf(brief, sizeof(brief), "%s hit +%d%%", ailments[i], p->ailment_attack_bonus[i]);
+            snprintf(text, sizeof(text), port_tr("%s chance of the weapon +%d%%"), port_tr(ailments[i]), p->ailment_attack_bonus[i]);
+            snprintf(brief, sizeof(brief), port_tr("%s hit +%d%%"), port_tr(ailments[i]), p->ailment_attack_bonus[i]);
             add_timer(s, p->ailment_attack_bonus_timer[i], text, brief);
         }
         if (p->ailment_defence_bonus[i] != 0) {
-            snprintf(text, sizeof(text), "%s defence +%d%%", ailments[i], p->ailment_defence_bonus[i]);
+            snprintf(text, sizeof(text), port_tr("%s defence +%d%%"), port_tr(ailments[i]), p->ailment_defence_bonus[i]);
             add_timer(s, p->ailment_defence_bonus_timer[i], text, text);
         }
     }
-    add_timer(s, p->power_seed_timer, "Physical Power +10%", "Physical +10%");
-    add_timer(s, p->widda_needle_timer, "Magic Power +10%", "Magic +10%");
+    add_timer(s, p->power_seed_timer, port_tr("Physical Power +10%"), port_tr("Physical +10%"));
+    add_timer(s, p->widda_needle_timer, port_tr("Magic Power +10%"), port_tr("Magic +10%"));
     if (p->rage_timer > 0) {
-        snprintf(text, sizeof(text), "Physical Power +%d, Magic Power 1", p->rage_power_bonus);
-        snprintf(brief, sizeof(brief), "Rage, Physical +%d", p->rage_power_bonus);
+        snprintf(text, sizeof(text), port_tr("Physical Power +%d, Magic Power 1"), p->rage_power_bonus);
+        snprintf(brief, sizeof(brief), port_tr("Rage, Physical +%d"), p->rage_power_bonus);
         add_timer(s, p->rage_timer, text, brief);
     }
-    add_timer(s, p->light_spell_timer, "Light", "Light");
-    add_timer(s, p->intimidate_timer, "Enemies attack from half as far", "Intimidation");
+    add_timer(s, p->light_spell_timer, port_tr("Light"), port_tr("Light"));
+    add_timer(s, p->intimidate_timer, port_tr("Enemies attack from half as far"), port_tr("Intimidation"));
 }
 
 static void sample_menu(PortStatsMenu *m);
@@ -696,7 +697,7 @@ static void track_menu(void) {
 }
 
 /* ---- The item under the menu's cursor: what it does ----------------------------------------------- */
-static const char *const ailment_words[6] = {"poison", "paralysis", "darkness", "curse", "slow", "magic seal"};
+static const char *const ailment_words[6] = {PORT_TR_MARK("poison"), PORT_TR_MARK("paralysis"), PORT_TR_MARK("darkness"), PORT_TR_MARK("curse"), PORT_TR_MARK("slow"), PORT_TR_MARK("magic seal")};
 
 static void item_line(PortStatsMenu *m, const char *text) {
     if (text[0] != 0 && m->item_line_count < PORT_STATS_MENU_LINES) {
@@ -717,27 +718,27 @@ static void ailment_list(int mask, char *out, size_t size) {
         if (!((mask >> i) & 1)) {
             continue;
         }
-        at += snprintf(out + at, size - at, "%s%s", done == 0 ? "" : done == count - 1 ? " and " : ", ", ailment_words[i]);
+        at += snprintf(out + at, size - at, "%s%s", done == 0 ? "" : done == count - 1 ? port_tr(" and ") : ", ", port_tr(ailment_words[i]));
         done++;
     }
 }
 
 /* Player_UseItem, type 0: timed_flags[n] is cleared for each bit n of ItemCommonDef.timed_flags */
 static void cure_text(int mask, char *out, size_t size) {
-    char list[96];
+    char list[PORT_STATS_MENU_LINE];
     int count = 0, i;
 
     for (i = 0; i < 6; i++) {
         count += (mask >> i) & 1;
     }
     if (count == 6) {
-        snprintf(out, size, "Cures every ailment");
+        snprintf(out, size, port_tr("Cures every ailment"));
     } else if (count >= 4) {
         ailment_list(~mask & 0x3F, list, sizeof(list));
-        snprintf(out, size, "Cures every ailment but %s", list);
+        snprintf(out, size, port_tr("Cures every ailment but %s"), list);
     } else {
         ailment_list(mask, list, sizeof(list));
-        snprintf(out, size, "Cures %s", list);
+        snprintf(out, size, port_tr("Cures %s"), list);
     }
 }
 
@@ -746,13 +747,13 @@ static void cure_text(int mask, char *out, size_t size) {
 static void restore_text(int hp, int mp, char *out, size_t size) {
     out[0] = 0;
     if (hp >= 999 && mp >= 999) {
-        snprintf(out, size, "Restores all HP and MP");
+        snprintf(out, size, port_tr("Restores all HP and MP"));
     } else if (hp > 0 && mp > 0) {
-        snprintf(out, size, "Restores %d HP and %d MP", hp, mp);
+        snprintf(out, size, port_tr("Restores %d HP and %d MP"), hp, mp);
     } else if (hp >= 999 || mp >= 999) {
-        snprintf(out, size, "Restores all %s", hp ? "HP" : "MP");
+        snprintf(out, size, port_tr("Restores all %s"), hp ? "HP" : "MP");
     } else if (hp > 0 || mp > 0) {
-        snprintf(out, size, "Restores %d %s", hp ? hp : mp, hp ? "HP" : "MP");
+        snprintf(out, size, port_tr("Restores %d %s"), hp ? hp : mp, hp ? "HP" : "MP");
     }
 }
 
@@ -767,9 +768,9 @@ static void crystal_text(int school, int mp_gain, char *out, size_t size) {
     if (slot < 5) {
         /* the spell of school r, slot c at level 1 is effect (r * 5 + c) * 3 + 1 (Player_CountMagicUse) */
         spell_name((school * 5 + slot) * 3 + 1, name, sizeof(name));
-        snprintf(out, size, "Teaches %s; most MP +%d", name, mp_gain);
+        snprintf(out, size, port_tr("Teaches %s; most MP +%d"), name, mp_gain);
     } else {
-        snprintf(out, size, "Most MP +%d (its spells are all known)", mp_gain);
+        snprintf(out, size, port_tr("Most MP +%d (its spells are all known)"), mp_gain);
     }
 }
 
@@ -792,11 +793,11 @@ static void describe_carried(PortStatsMenu *m, int item) {
                 }
             }
             if (shooters > 1) {
-                snprintf(text, sizeof(text), "Shot by %s and %d more", name, shooters - 1);
+                snprintf(text, sizeof(text), port_tr("Shot by %s and %d more"), name, shooters - 1);
             } else if (shooters == 1) {
-                snprintf(text, sizeof(text), "Shot by %s", name);
+                snprintf(text, sizeof(text), port_tr("Shot by %s"), name);
             } else {
-                snprintf(text, sizeof(text), "Ammunition");
+                snprintf(text, sizeof(text), port_tr("Ammunition"));
             }
             item_line(m, text);
             return;
@@ -804,21 +805,21 @@ static void describe_carried(PortStatsMenu *m, int item) {
         text[0] = 0;
         switch (item) {
         case ITEM_POWER_SEED: /* power_seed_timer 1800 frames: Physical Power + a tenth (Player_RecomputeStats) */
-            snprintf(text, sizeof(text), "Physical Power +10%% for 60 s");
+            snprintf(text, sizeof(text), port_tr("Physical Power +10%% for 60 s"));
             break;
         case ITEM_WIDDA_NEEDLE: /* widda_needle_timer, the same for Magic Power */
-            snprintf(text, sizeof(text), "Magic Power +10%% for 60 s");
+            snprintf(text, sizeof(text), port_tr("Magic Power +10%% for 60 s"));
             break;
         case ITEM_WISE_MANS_FRUIT: /* magic_base + 1, up to 999 */
             snprintf(text, sizeof(text), "%s",
-                     player_state.magic_base < 999 ? "Magic Power +1 for good" : "Magic Power is at its most (999)");
+                     player_state.magic_base < 999 ? port_tr("Magic Power +1 for good") : port_tr("Magic Power is at its most (999)"));
             break;
         case ITEM_FOOLS_FRUIT: /* power_base + 1, up to 999 */
             snprintf(text, sizeof(text), "%s",
-                     player_state.power_base < 999 ? "Physical Power +1 for good" : "Physical Power is at its most (999)");
+                     player_state.power_base < 999 ? port_tr("Physical Power +1 for good") : port_tr("Physical Power is at its most (999)"));
             break;
         case ITEM_MAGIC_CRYSTAL: /* mp_base + 1 */
-            snprintf(text, sizeof(text), "Most MP +1");
+            snprintf(text, sizeof(text), port_tr("Most MP +1"));
             break;
         default:
             if (item >= ITEM_FIRE_CRYSTAL && item <= ITEM_DARK_CRYSTAL) { /* mp_base + 1 */
@@ -836,36 +837,36 @@ static void describe_carried(PortStatsMenu *m, int item) {
             item_line(m, text);
         }
         if (item == 0x12) { /* Player_ApplyPoisonWater: timed_flags[0] 1800, whatever the defence */
-            item_line(m, "Poisons you for 60 s");
+            item_line(m, port_tr("Poisons you for 60 s"));
         }
         if (d->use_mode == 2) { /* one of ItemCommonDef.item is given back */
             item_name(d->item, name, sizeof(name));
-            snprintf(text, sizeof(text), "Leaves a %s", name);
+            snprintf(text, sizeof(text), port_tr("Leaves a %s"), name);
             item_line(m, text);
         }
         if (m->item_line_count == 0) {
-            item_line(m, "No effect when used");
+            item_line(m, port_tr("No effect when used"));
         }
         return;
     case 1:
     case 4:
     case 5: /* MapObject_UseItem, on the object in front of the player */
-        item_line(m, d->use_mode == 0 ? "Use it facing what it is for (used up)" : "Use it facing what it is for");
+        item_line(m, d->use_mode == 0 ? port_tr("Use it facing what it is for (used up)") : port_tr("Use it facing what it is for"));
         return;
     case 2: /* MapChange_StartPassage, standing on a symbol of passage */
-        item_line(m, "Use it standing on a symbol of passage");
+        item_line(m, port_tr("Use it standing on a symbol of passage"));
         return;
     case 6: /* MapViewer_OpenForItem */
-        item_line(m, "Shows its map");
+        item_line(m, port_tr("Shows its map"));
         return;
     case 8: /* "Nothing happened" */
         if (item == ITEM_EARTH_STONE) { /* Smith_UpdateListWithConfirm takes one for each upgrade */
-            item_line(m, "The smith takes one for each upgrade");
+            item_line(m, port_tr("The smith takes one for each upgrade"));
         } else if (item == ITEM_BONE || item == ITEM_SCALE || item == ITEM_CLAW) {
             /* the trades paid in them (Trade_UpdateTakeAmount: LevelDef.upgrade_material_kind 1 to 3) */
-            item_line(m, "Some trades are paid with these");
+            item_line(m, port_tr("Some trades are paid with these"));
         } else {
-            item_line(m, "Nothing happens when used");
+            item_line(m, port_tr("Nothing happens when used"));
         }
         return;
     }
@@ -876,7 +877,7 @@ static void describe_carried(PortStatsMenu *m, int item) {
 static void describe_equipment(PortStatsMenu *m, int item) {
     PortStatsSnapshot *bonuses;
     const LevelRecord *record;
-    char text[PORT_STATS_MENU_LINE], list[96];
+    char text[PORT_STATS_MENU_LINE], list[PORT_STATS_MENU_LINE];
     int i, mask = 0, defence = 0, wears;
     static PortStatsSnapshot scratch; /* only its effects are used */
 
@@ -910,9 +911,9 @@ static void describe_equipment(PortStatsMenu *m, int item) {
         wears = weapon_defs[index].action_handler_index < 2; /* Attack_WearWeapon: not the bows */
         /* Player_CountWeaponUse: level 2 at 180 hits, 3 at 480 */
         if (record->level_index >= 2) {
-            snprintf(text, sizeof(text), "Weapon level 3");
+            snprintf(text, sizeof(text), port_tr("Weapon level 3"));
         } else {
-            snprintf(text, sizeof(text), "Weapon level %d: %d / %d hits", record->level_index + 1, (u16)record->use_count,
+            snprintf(text, sizeof(text), port_tr("Weapon level %d: %d / %d hits"), record->level_index + 1, (u16)record->use_count,
                      record->level_index == 0 ? 180 : 480);
         }
         item_line(m, text);
@@ -920,16 +921,16 @@ static void describe_equipment(PortStatsMenu *m, int item) {
     }
     if (wears && port_stats_options.durability) {
         /* LevelRecord.level: the percent its values count at, worn down to 50 */
-        snprintf(text, sizeof(text), "Durability %d%%", record->level);
+        snprintf(text, sizeof(text), port_tr("Durability %d%%"), record->level);
         item_line(m, text);
     }
     if (mask != 0) {
         /* Player_AddItemBonuses: worn_ailment_defence, the sum capped at 100 (Player_RecomputeStats) */
         ailment_list(mask, list, sizeof(list));
         if (defence > 0) {
-            snprintf(text, sizeof(text), "Guards against %s %d%%", list, defence > 100 ? 100 : defence);
+            snprintf(text, sizeof(text), port_tr("Guards against %s %d%%"), list, defence > 100 ? 100 : defence);
         } else {
-            snprintf(text, sizeof(text), "Guards against %s", list);
+            snprintf(text, sizeof(text), port_tr("Guards against %s"), list);
         }
         item_line(m, text);
     }
@@ -940,8 +941,8 @@ static void describe_equipment(PortStatsMenu *m, int item) {
         item_line(m, text);
     }
     if (ancient_piece(item)) { /* Player_RecomputeStats, Player_Update */
-        item_line(m, item == ITEM_ANCIENT_SHIELD ? "Whole Ancient set: its weight counts a third; without it, no running"
-                                                 : "Whole Ancient set: its weight counts a third");
+        item_line(m, item == ITEM_ANCIENT_SHIELD ? port_tr("Whole Ancient set: its weight counts a third; without it, no running")
+                                                 : port_tr("Whole Ancient set: its weight counts a third"));
     }
 }
 

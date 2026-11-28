@@ -34,7 +34,7 @@ The ending movie needs neither: its sound is the same in every language, and its
 - The launcher in your system's language, English otherwise
 - *Quit to Desktop* in the F1 menu
 
-The extended stats, the automap, the notices shown over the game, compiler output and crash reports are in English. The French, German and Spanish texts (menu, launcher and subtitles) have not been reviewed by people who know those languages.
+The extended stats and the automap are in the menu's language too. The notices shown over the game, compiler output and crash reports are in English. The French, German and Spanish texts (menu, launcher, automap, stats and subtitles) have not been reviewed by people who know those languages.
 
 **Game speed.** The game runs at the speed of the North American release, 30 game frames a second. The game's code suggests that the original European release runs at five sixths of that speed; this has not been confirmed by watching it run.
 

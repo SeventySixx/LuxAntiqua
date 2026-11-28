@@ -2,11 +2,13 @@
 #include "translate.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <cctype>
 #include <map>
 #include <set>
 
 #include "cJSON.h"
+#include "port/tr.h"
 
 namespace ui {
 
@@ -20,7 +22,10 @@ std::map<std::string, Table, std::less<>> &tables() {
     return all;
 }
 
-const Table *in_use = nullptr;
+// (read by the game's thread and the overlay's for the mods' texts, set by the menu's: the tables themselves are
+// never changed once made)
+std::atomic<const Table *> in_use{nullptr};
+std::atomic<const Table *> mods_in_use{nullptr}; // the table "mods/<code>": the automap's and the stats'
 
 // The codes the interface has a table for (a new language: its file, a line here and in the check)
 constexpr std::string_view kTranslated[] = {"it", "fr", "de", "es"};
@@ -104,16 +109,30 @@ bool load_translation(std::string_view code, std::string_view json) {
 }
 
 void use_translation(std::string_view code) {
-    auto found = tables().find(code);
-    in_use = found == tables().end() ? nullptr : &found->second;
+    const auto table = [](std::string_view name) -> const Table * {
+        auto found = tables().find(name);
+        return found == tables().end() ? nullptr : &found->second;
+    };
+    in_use = table(code);
+    mods_in_use = table("mods/" + std::string(code));
 }
 
+namespace {
+const char *looked_up(const Table *table, std::string_view key) {
+    if (table == nullptr) {
+        return nullptr;
+    }
+    auto found = table->find(key);
+    return found == table->end() ? nullptr : found->second.c_str();
+}
+} // namespace
+
 const char *tr(const char *english) {
-    if (english == nullptr || in_use == nullptr) {
+    if (english == nullptr) {
         return english;
     }
-    auto found = in_use->find(std::string_view(english));
-    return found == in_use->end() ? english : found->second.c_str();
+    const char *found = looked_up(in_use, english);
+    return found != nullptr ? found : english;
 }
 
 bool needs_translation(std::string_view english) {
@@ -135,6 +154,17 @@ bool needs_translation(std::string_view english) {
     }
     return false;
 }
+
+namespace {
+// how many "%%" a text has, when it is a format: one lost would print rubbish
+size_t percent_signs(std::string_view text) {
+    size_t count = 0;
+    for (size_t at = text.find("%%"); at != std::string_view::npos; at = text.find("%%", at + 2)) {
+        count++;
+    }
+    return count;
+}
+} // namespace
 
 std::string format_conversions(std::string_view text) {
     std::string out;
@@ -185,7 +215,8 @@ std::vector<std::string> check_translation(std::string_view code, const std::vec
         }
         if (translated.empty()) {
             wrong.push_back("empty: " + english);
-        } else if (format_conversions(english) != format_conversions(translated)) {
+        } else if (format_conversions(english) != format_conversions(translated) ||
+                   percent_signs(english) != percent_signs(translated)) { // (a "%%" of a format is one too)
             wrong.push_back("not the same format conversions: " + english);
         }
     }
@@ -193,3 +224,17 @@ std::vector<std::string> check_translation(std::string_view code, const std::vec
 }
 
 } // namespace ui
+
+// ---- For the mods' C and C++ (port/include/port/tr.h) ---------------------------------------------------------------
+extern "C" const char *port_tr(const char *english) {
+    if (english == nullptr || *english == 0) {
+        return english;
+    }
+    const char *found = ui::looked_up(ui::mods_in_use, english);
+    return found != nullptr ? found : ui::tr(english);
+}
+
+extern "C" const char *port_trc(const char *context, const char *english) {
+    const char *found = ui::looked_up(ui::mods_in_use, std::string(context) + "|" + english);
+    return found != nullptr ? found : english;
+}

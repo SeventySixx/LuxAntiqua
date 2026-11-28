@@ -15,6 +15,7 @@
 #include <stddef.h>
 
 #include "port/automap.h"
+#include "port/tr.h" /* HolyPAL: the texts in the interface's language */
 
 typedef struct {
     int record;
@@ -22,106 +23,106 @@ typedef struct {
 } CreatureName;
 
 static const CreatureName creature_names[] = {
-    {0, "Maneater"},
-    {2, "Green Slime"},
-    {3, "Poison Slime"},
-    {5, "Scorpion"},
-    {6, "Spider"},
-    {7, "Giant Spider"},
-    {8, "Acid Crawler (large)"},
-    {9, "Dragon Fly"},
-    {10, "Blood Bat"},
-    {11, "Beetle (small)"},
-    {12, "Critter"},
-    {13, "Snake"},
-    {14, "Lava Lizard"},
-    {15, "Fire Lord"},
-    {16, "Salamander"},
-    {17, "Widdacona"},
-    {18, "Phagos"},
-    {19, "Beetle (very large)"},
-    {20, "Giant Beetle"},
-    {21, "Living Statue"},
-    {22, "Stone Guardian"},
-    {23, "Sentinel"},
-    {24, "Living Armor"},
-    {25, "Golden Statue"},
-    {27, "Sol"},
-    {30, "Watcher"},
-    {31, "Slasher"},
-    {32, "Giant"},
-    {33, "Malformed Giant"},
-    {34, "Earth King"},
-    {35, "Genan"},
-    {36, "Fadin"},
-    {37, "Master Fadin"},
-    {38, "Lava Face"},
-    {39, "Beetle (white)"},
-    {40, "Makara"},
-    {41, "Aqualizard"},
-    {42, "Beetle (medium)"},
-    {43, "Seafang"},
-    {44, "Widda (large)"},
-    {45, "Widda Queen"},
-    {46, "Widda Archer (large)"},
-    {47, "Skull"},
-    {49, "Dark Flower"},
-    {50, "Skeleton Soldier (round shield)"},
-    {51, "Skeleton Soldier (square shield)"},
-    {52, "Skeleton Soldier (axe)"},
-    {53, "Skeleton Archer (small)"},
-    {54, "Skeleton"},
-    {55, "Zombie"},
-    {56, "Living Dead"},
-    {57, "Ancient King"},
-    {58, "High Skeleton (small)"},
-    {59, "Minion"},
-    {60, "Bell"},
-    {61, "Mummy"},
-    {62, "Ancient Mummy"},
-    {64, "Giant Leader"},
-    {66, "Malice"},
-    {67, "Fire Elemental"},
-    {68, "Earth Elemental"},
-    {69, "Wind Elemental"},
-    {70, "Water Elemental"},
-    {71, "Dark Succubus"},
-    {72, "Dark Knight"},
-    {73, "Dark Soldier"},
-    {74, "Fire Genie"},
-    {75, "Greater Demon"},
-    {76, "Dark Archer"},
-    {78, "Dark Sorcerer"},
-    {80, "Ice Golem"},
-    {81, "Larva"},
-    {82, "Dark Puppet"},
-    {83, "Dark Bird"},
-    {84, "Para Stool"},
-    {85, "Reaper"},
-    {86, "Crow"},
-    {87, "Stool"},
-    {91, "Eye pedestal"},
-    {92, "Expedition Archer"},
-    {93, "Expedition Soldier"},
-    {97, "Lee Maynor"},
-    {98, "Widda (armored)"},
-    {99, "The Dark One"},
-    {150, "Skeleton Soldier"},
-    {151, "Blue Spider"},
-    {152, "Beetle"},
-    {154, "Skeleton with a hammer"},
-    {155, "Mutant Wall"},
-    {156, "Mutant Floor"},
-    {157, "Mutant Ceiling"},
-    {158, "Lava Bird"},
-    {159, "Onyx"},
-    {160, "Widda"},
-    {161, "Widda Archer (small)"},
-    {164, "High Skeleton (large)"},
-    {165, "Acid Crawler (small)"},
-    {167, "High Skeleton Soldier"},
-    {168, "Skeleton Archer (large)"},
-    {171, "Widda Archer"},
+    {0, PORT_TR_MARK("Maneater")},
+    {2, PORT_TR_MARK("Green Slime")},
+    {3, PORT_TR_MARK("Poison Slime")},
+    {5, PORT_TR_MARK("Scorpion")},
+    {6, PORT_TR_MARK("Spider")},
+    {7, PORT_TR_MARK("Giant Spider")},
+    {8, PORT_TR_MARK("Acid Crawler (large)")},
+    {9, PORT_TR_MARK("Dragon Fly")},
+    {10, PORT_TR_MARK("Blood Bat")},
+    {11, PORT_TR_MARK("Beetle (small)")},
+    {12, PORT_TR_MARK("Critter")},
+    {13, PORT_TR_MARK("Snake")},
+    {14, PORT_TR_MARK("Lava Lizard")},
+    {15, PORT_TR_MARK("Fire Lord")},
+    {16, PORT_TR_MARK("Salamander")},
+    {17, PORT_TR_MARK("Widdacona")},
+    {18, PORT_TR_MARK("Phagos")},
+    {19, PORT_TR_MARK("Beetle (very large)")},
+    {20, PORT_TR_MARK("Giant Beetle")},
+    {21, PORT_TR_MARK("Living Statue")},
+    {22, PORT_TR_MARK("Stone Guardian")},
+    {23, PORT_TR_MARK("Sentinel")},
+    {24, PORT_TR_MARK("Living Armor")},
+    {25, PORT_TR_MARK("Golden Statue")},
+    {27, PORT_TR_MARK("Sol")},
+    {30, PORT_TR_MARK("Watcher")},
+    {31, PORT_TR_MARK("Slasher")},
+    {32, PORT_TR_MARK("Giant")},
+    {33, PORT_TR_MARK("Malformed Giant")},
+    {34, PORT_TR_MARK("Earth King")},
+    {35, PORT_TR_MARK("Genan")},
+    {36, PORT_TR_MARK("Fadin")},
+    {37, PORT_TR_MARK("Master Fadin")},
+    {38, PORT_TR_MARK("Lava Face")},
+    {39, PORT_TR_MARK("Beetle (white)")},
+    {40, PORT_TR_MARK("Makara")},
+    {41, PORT_TR_MARK("Aqualizard")},
+    {42, PORT_TR_MARK("Beetle (medium)")},
+    {43, PORT_TR_MARK("Seafang")},
+    {44, PORT_TR_MARK("Widda (large)")},
+    {45, PORT_TR_MARK("Widda Queen")},
+    {46, PORT_TR_MARK("Widda Archer (large)")},
+    {47, PORT_TR_MARK("Skull")},
+    {49, PORT_TR_MARK("Dark Flower")},
+    {50, PORT_TR_MARK("Skeleton Soldier (round shield)")},
+    {51, PORT_TR_MARK("Skeleton Soldier (square shield)")},
+    {52, PORT_TR_MARK("Skeleton Soldier (axe)")},
+    {53, PORT_TR_MARK("Skeleton Archer (small)")},
+    {54, PORT_TR_MARK("Skeleton")},
+    {55, PORT_TR_MARK("Zombie")},
+    {56, PORT_TR_MARK("Living Dead")},
+    {57, PORT_TR_MARK("Ancient King")},
+    {58, PORT_TR_MARK("High Skeleton (small)")},
+    {59, PORT_TR_MARK("Minion")},
+    {60, PORT_TR_MARK("Bell")},
+    {61, PORT_TR_MARK("Mummy")},
+    {62, PORT_TR_MARK("Ancient Mummy")},
+    {64, PORT_TR_MARK("Giant Leader")},
+    {66, PORT_TR_MARK("Malice")},
+    {67, PORT_TR_MARK("Fire Elemental")},
+    {68, PORT_TR_MARK("Earth Elemental")},
+    {69, PORT_TR_MARK("Wind Elemental")},
+    {70, PORT_TR_MARK("Water Elemental")},
+    {71, PORT_TR_MARK("Dark Succubus")},
+    {72, PORT_TR_MARK("Dark Knight")},
+    {73, PORT_TR_MARK("Dark Soldier")},
+    {74, PORT_TR_MARK("Fire Genie")},
+    {75, PORT_TR_MARK("Greater Demon")},
+    {76, PORT_TR_MARK("Dark Archer")},
+    {78, PORT_TR_MARK("Dark Sorcerer")},
+    {80, PORT_TR_MARK("Ice Golem")},
+    {81, PORT_TR_MARK("Larva")},
+    {82, PORT_TR_MARK("Dark Puppet")},
+    {83, PORT_TR_MARK("Dark Bird")},
+    {84, PORT_TR_MARK("Para Stool")},
+    {85, PORT_TR_MARK("Reaper")},
+    {86, PORT_TR_MARK("Crow")},
+    {87, PORT_TR_MARK("Stool")},
+    {91, PORT_TR_MARK("Eye pedestal")},
+    {92, PORT_TR_MARK("Expedition Archer")},
+    {93, PORT_TR_MARK("Expedition Soldier")},
+    {97, PORT_TR_MARK("Lee Maynor")},
+    {98, PORT_TR_MARK("Widda (armored)")},
+    {99, PORT_TR_MARK("The Dark One")},
+    {150, PORT_TR_MARK("Skeleton Soldier")},
+    {151, PORT_TR_MARK("Blue Spider")},
+    {152, PORT_TR_MARK("Beetle")},
+    {154, PORT_TR_MARK("Skeleton with a hammer")},
+    {155, PORT_TR_MARK("Mutant Wall")},
+    {156, PORT_TR_MARK("Mutant Floor")},
+    {157, PORT_TR_MARK("Mutant Ceiling")},
+    {158, PORT_TR_MARK("Lava Bird")},
+    {159, PORT_TR_MARK("Onyx")},
+    {160, PORT_TR_MARK("Widda")},
+    {161, PORT_TR_MARK("Widda Archer (small)")},
+    {164, PORT_TR_MARK("High Skeleton (large)")},
+    {165, PORT_TR_MARK("Acid Crawler (small)")},
+    {167, PORT_TR_MARK("High Skeleton Soldier")},
+    {168, PORT_TR_MARK("Skeleton Archer (large)")},
+    {171, PORT_TR_MARK("Widda Archer")},
 };
 
 const char *Automap_CreatureName(int record) {
@@ -129,7 +130,7 @@ const char *Automap_CreatureName(int record) {
 
     for (i = 0; i < sizeof(creature_names) / sizeof(creature_names[0]); i++) {
         if (creature_names[i].record == record) {
-            return creature_names[i].name;
+            return port_tr(creature_names[i].name);
         }
     }
     return NULL;
@@ -184,10 +185,10 @@ typedef struct {
 static const AutomapHint hints[] = {
     /* The King's Throne, Upper (006): the eight eye pedestals before the room whose ceiling drops (Prima's
        walkthrough). The pedestal spawned in mode 1 is the one that does not follow the player. */
-    {AUTOMAP_SPAWN, 6, -1, 91, "Find the eye that does not follow you and strike it: that closes all the eyes "
-                               "(the pressure plate past them drops the ceiling of the room beyond)"},
+    {AUTOMAP_SPAWN, 6, -1, 91, PORT_TR_MARK("Find the eye that does not follow you and strike it: that closes all the eyes "
+                                            "(the pressure plate past them drops the ceiling of the room beyond)")},
     /* The King's Throne, Lower (007): the bell (record 60) */
-    {AUTOMAP_SPAWN, 7, -1, 60, "Strike or shoot the bell to bring down the skeletons around it"},
+    {AUTOMAP_SPAWN, 7, -1, 60, PORT_TR_MARK("Strike or shoot the bell to bring down the skeletons around it")},
 };
 
 const char *Automap_ObjectHint(int map, int object) {
@@ -195,7 +196,7 @@ const char *Automap_ObjectHint(int map, int object) {
 
     for (i = 0; i < sizeof(hints) / sizeof(hints[0]); i++) {
         if (hints[i].what == AUTOMAP_OBJECT && hints[i].map == map && hints[i].index == object) {
-            return hints[i].hint;
+            return port_tr(hints[i].hint);
         }
     }
     return NULL;
@@ -207,7 +208,7 @@ const char *Automap_SpawnHint(int map, int spawn, int record) {
     for (i = 0; i < sizeof(hints) / sizeof(hints[0]); i++) {
         if (hints[i].what == AUTOMAP_SPAWN && hints[i].map == map &&
             (hints[i].index == spawn || (hints[i].index < 0 && hints[i].record == record))) {
-            return hints[i].hint;
+            return port_tr(hints[i].hint);
         }
     }
     return NULL;

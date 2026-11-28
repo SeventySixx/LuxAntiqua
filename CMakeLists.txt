@@ -196,6 +196,7 @@ add_library(kf4_port STATIC
     port/platform/screen_vblank.c
     port/platform/disc.c
     port/platform/region.c
+    port/ui/translate.cpp # HolyPAL: the interface in other languages
     port/platform/game_text.c
     port/platform/ps2_elf.c
     port/platform/disc_image.c
@@ -477,7 +478,7 @@ if(KF4_USE_PARALLEL_GS AND EXISTS ${CMAKE_SOURCE_DIR}/third_party/parallel-gs/Gr
         set(KF4_UI_RES ${CMAKE_SOURCE_DIR}/port/ui/res)
         file(GLOB_RECURSE KF4_UI_FILES CONFIGURE_DEPENDS RELATIVE ${KF4_UI_RES}
              ${KF4_UI_RES}/*.rml ${KF4_UI_RES}/*.rcss ${KF4_UI_RES}/*.ttf ${KF4_UI_RES}/*.alpha
-             ${KF4_UI_RES}/lang/*.json ${KF4_UI_RES}/subtitles/*.srt)
+             ${KF4_UI_RES}/lang/*.json ${KF4_UI_RES}/lang/mods/*.json ${KF4_UI_RES}/subtitles/*.srt)
         list(SORT KF4_UI_FILES)
         list(TRANSFORM KF4_UI_FILES PREPEND ${KF4_UI_RES}/ OUTPUT_VARIABLE KF4_UI_FILE_PATHS)
         add_custom_command(OUTPUT ${CMAKE_BINARY_DIR}/ui_assets.cpp
@@ -489,7 +490,6 @@ if(KF4_USE_PARALLEL_GS AND EXISTS ${CMAKE_SOURCE_DIR}/third_party/parallel-gs/Gr
                     port/ui/setting_row.cpp port/ui/rows_rml.cpp port/ui/setup_pages.cpp port/ui/setup_model.cpp
                     port/ui/setup_view.cpp port/ui/ui_render.cpp port/ui/ui_ties.cpp port/ui/game_menu_art.cpp
                     port/ui/pad_glyphs.cpp port/ui/key_glyphs.cpp port/ui/emulator_saves.cpp
-                    port/ui/translate.cpp # the menu in other languages (HolyPAL)
                     port/ui/subtitles.cpp # the opening movie's subtitles (HolyPAL)
                     # the profiler (Shift+P, port/ui/profiler_overlay.hpp)
                     port/ui/profiler_overlay.cpp port/ui/profiler_charts.cpp port/ui/frame_snapshot.cpp
@@ -1118,13 +1118,26 @@ endif()
 # The player menu's translations (port/ui/translate.hpp, HolyPAL)
 add_executable(ui_translate_test tests/ui_translate_test.cpp port/ui/translate.cpp
                ${CMAKE_SOURCE_DIR}/third_party/cjson/cJSON.c)
-target_include_directories(ui_translate_test PRIVATE port/ui ${CMAKE_SOURCE_DIR}/third_party/cjson)
+target_include_directories(ui_translate_test PRIVATE port/ui port/include ${CMAKE_SOURCE_DIR}/third_party/cjson)
 set_target_properties(ui_translate_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 if(NOT MSVC)
     target_compile_options(ui_translate_test PRIVATE -Wall -Wextra -Wshadow)
 endif()
 if(KF4_TESTS)
     add_test(NAME ui_translate COMMAND ui_translate_test)
+endif()
+
+# The automap's and the extended stats' translations against every text of their sources (HolyPAL)
+add_executable(mods_lang_test tests/mods_lang_test.cpp port/ui/translate.cpp
+               ${CMAKE_SOURCE_DIR}/third_party/cjson/cJSON.c)
+target_include_directories(mods_lang_test PRIVATE port/ui port/include ${CMAKE_SOURCE_DIR}/third_party/cjson)
+target_compile_definitions(mods_lang_test PRIVATE SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+set_target_properties(mods_lang_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+if(NOT MSVC)
+    target_compile_options(mods_lang_test PRIVATE -Wall -Wextra -Wshadow)
+endif()
+if(KF4_TESTS)
+    add_test(NAME mods_lang COMMAND mods_lang_test)
 endif()
 
 # A movie's subtitles (port/ui/subtitles.hpp, HolyPAL)
