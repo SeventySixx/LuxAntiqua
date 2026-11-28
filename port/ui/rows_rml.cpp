@@ -5,6 +5,7 @@
 #include <optional>
 
 #include "key_glyphs.hpp"
+#include "translate.hpp" // (HolyPAL: tr() where a text is drawn)
 
 extern "C" {
 #include "port/controls.h"
@@ -57,7 +58,7 @@ void slots_rml(std::string &out, const RowSource &rows, const MenuModel &model, 
         } else if (key) {
             out += key_glyph_rml(text);
         } else {
-            rml_escaped(out, text);
+            rml_escaped(out, tr(text.c_str()));
         }
         out += "</slot>";
     }
@@ -69,7 +70,9 @@ void value_rml(std::string &out, const RowSource &rows, int tab, int row, const 
     std::string text = rows.value_text(tab, row);
     out += shape.kind == RowKind::toggle && shape.current == 0 ? "<value class=\"off\">" : "<value>";
     if (r.overridden != nullptr && r.overridden()) {
-        out += "<note>command line</note>";
+        out += "<note>";
+        rml_escaped(out, tr("command line"));
+        out += "</note>";
     }
     bool arrows = focused && shape.enabled && shape.kind != RowKind::action;
     bool first = false, last = false;
@@ -98,7 +101,7 @@ void value_rml(std::string &out, const RowSource &rows, int tab, int row, const 
     if (arrows) {
         out += first ? "<arrow class=\"end\">&lt;</arrow>" : "<arrow data-step=\"-1\">&lt;</arrow>";
     }
-    rml_escaped(out, text);
+    rml_escaped(out, tr(text.c_str()));
     if (arrows) {
         out += last ? "<arrow class=\"end\">&gt;</arrow>" : "<arrow data-step=\"1\">&gt;</arrow>";
     }
@@ -115,7 +118,7 @@ std::string rows_rml(const RowSource &rows, const MenuModel &model, PadFamily fa
         const SettingRow &r = rows.row(tab, row);
         if (shape.kind == RowKind::heading) {
             out += row == 0 ? "<row class=\"heading first\"><label>" : "<row class=\"heading\"><label>";
-            rml_escaped(out, r.label);
+            rml_escaped(out, tr(r.label));
             out += "</label></row>";
             continue;
         }
@@ -130,7 +133,7 @@ std::string rows_rml(const RowSource &rows, const MenuModel &model, PadFamily fa
         out += rows.row_classes(tab, row);
         out += open ? " open" : "";
         out += "\"><label>";
-        rml_escaped(out, r.label);
+        rml_escaped(out, tr(r.label));
         out += "</label>";
         if (shape.kind == RowKind::binding) {
             slots_rml(out, rows, model, tab, row, focused, family);
@@ -139,10 +142,12 @@ std::string rows_rml(const RowSource &rows, const MenuModel &model, PadFamily fa
             std::string text = rows.value_text(tab, row);
             if (!text.empty()) {
                 out += "<value>";
-                rml_escaped(out, text);
+                rml_escaped(out, tr(text.c_str()));
                 out += "</value>";
             } else if (focused && shape.enabled) {
-                out += "<value>Enter</value>";
+                out += "<value>";
+                rml_escaped(out, tr("Enter"));
+                out += "</value>";
             }
         } else {
             value_rml(out, rows, tab, row, shape, focused);
@@ -156,7 +161,7 @@ std::string rows_rml(const RowSource &rows, const MenuModel &model, PadFamily fa
                 out += c == shape.current ? "chosen " : "";
                 out += rows.choice_enabled(tab, row, c) ? "" : "dimmed";
                 out += "\">";
-                rml_escaped(out, r.choices[size_t(c)].label);
+                rml_escaped(out, tr(r.choices[size_t(c)].label));
                 out += "</choice>";
             }
             out += "</list>";
@@ -172,9 +177,9 @@ std::string help_rml(const RowSource &rows, const MenuModel &model) {
     }
     const SettingRow &r = rows.row(tab, row);
     std::string out = "<h2>";
-    rml_escaped(out, r.label);
+    rml_escaped(out, tr(r.label));
     out += "</h2>";
-    std::string_view help = r.help;
+    std::string_view help = tr(r.help); // (a help is translated whole, its lines with it)
     while (!help.empty()) {
         size_t end = help.find('\n');
         out += "<p>";
@@ -183,15 +188,18 @@ std::string help_rml(const RowSource &rows, const MenuModel &model) {
         help = end == std::string_view::npos ? std::string_view() : help.substr(end + 1);
     }
     if (r.overridden != nullptr && r.overridden()) {
-        out += "<p class=\"note\">This run's value was set on the command line. A change here is kept for the next "
-               "start.</p>";
+        out += "<p class=\"note\">";
+        rml_escaped(out, tr("This run's value was set on the command line. A change here is kept for the next start."));
+        out += "</p>";
     }
     if (rows.changed_from_default(tab, row)) {
-        out += "<p class=\"note\">Changed from the default.</p>";
+        out += "<p class=\"note\">";
+        rml_escaped(out, tr("Changed from the default."));
+        out += "</p>";
     }
     if (r.note != nullptr && r.note() != nullptr && r.note()[0] != 0) {
         out += "<p class=\"note\">";
-        rml_escaped(out, r.note());
+        rml_escaped(out, tr(r.note()));
         out += "</p>";
     }
     return out;

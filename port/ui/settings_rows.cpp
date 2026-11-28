@@ -1,6 +1,7 @@
 // The player menu's settings, as data (port/ui/settings_rows.hpp). Each row's get / set does what the settings
 // overlay's control did (port/overlay/overlay.cpp), so settings.json and the command line work as they did.
 #include "settings_rows.hpp"
+#include "translate.hpp" // (HolyPAL: the formats)
 
 #include <array>
 #include <cmath>
@@ -95,7 +96,7 @@ void describe_window_size(int index, char *out, size_t size) {
         width = window_sizes[index].width;
         height = window_sizes[index].height;
     }
-    std::snprintf(out, size, index >= 0 ? "%d x %d" : "%d x %d (resized)", window_width(width, height), height);
+    std::snprintf(out, size, index >= 0 ? "%d x %d" : tr("%d x %d (resized)"), window_width(width, height), height);
 }
 bool windowed() {
     return !port_video_fullscreen();
@@ -174,9 +175,9 @@ void set_frame_rate(int rate) {
 }
 void describe_frame_rate(int rate, char *out, size_t size) {
     if (rate == PORT_FRAME_RATE_MONITOR) {
-        std::snprintf(out, size, "Refresh Rate (%d Hz)", port_frame_rate_hz());
+        std::snprintf(out, size, tr("Refresh Rate (%d Hz)"), port_frame_rate_hz());
     } else if (rate == PORT_FRAME_RATE_UNLOCKED) {
-        std::snprintf(out, size, "Unlocked (%.0f FPS)", port_video_pictures_per_second());
+        std::snprintf(out, size, tr("Unlocked (%.0f FPS)"), port_video_pictures_per_second());
     } else {
         out[0] = 0; // (the choice's label)
         (void)size;
@@ -217,6 +218,18 @@ int get_fps() {
 }
 void set_fps(int on) {
     port_settings.show_fps = port_options.show_fps = on;
+    changed();
+}
+
+// The menu's language (HolyPAL, translate.hpp). The languages' names stay as each calls itself
+const Choice ui_languages[] = {{"Auto", PORT_UI_LANGUAGE_AUTO}, {"English", PORT_UI_LANGUAGE_ENGLISH},
+                               {"Italiano", PORT_UI_LANGUAGE_ITALIAN}};
+static_assert(std::size(ui_languages) == PORT_UI_LANGUAGE_COUNT);
+int get_ui_language() {
+    return port_settings.ui_language;
+}
+void set_ui_language(int language) {
+    port_settings.ui_language = language;
     changed();
 }
 
@@ -292,7 +305,7 @@ void set_fov(int fov) {
 }
 void describe_fov(int fov, char *out, size_t size) {
     if (fov == 64) {
-        std::snprintf(out, size, "64 (default)");
+        std::snprintf(out, size, "%s", tr("64 (default)"));
     } else {
         std::snprintf(out, size, "%d", fov);
     }
@@ -316,7 +329,7 @@ void describe_scale(int scale, char *out, size_t size) {
     if (scale >= 1) {
         std::snprintf(out, size, "%dx (%d x %d)", scale, 640 * scale, 448 * scale);
     } else {
-        std::snprintf(out, size, "Auto (%dx)", port_gs_native_scale());
+        std::snprintf(out, size, tr("Auto (%dx)"), port_gs_native_scale());
     }
 }
 
@@ -548,7 +561,7 @@ const char *scene_depth_note() {
     }
     static char note[96];
     const PortSceneDepth *now = port_scene_depth(port_options.scene_depth);
-    std::snprintf(note, sizeof(note), "Restart the game to use it. Now: %s.", now ? now->label : "?");
+    std::snprintf(note, sizeof(note), tr("Restart the game to use it. Now: %s."), now ? tr(now->label) : "?");
     return note;
 }
 
@@ -848,7 +861,7 @@ void describe_attack_tracking(int hundredths, char *out, size_t size) {
         out[0] = '\0'; // (the choice's label)
         return;
     }
-    std::snprintf(out, size, "Auto (%gx)", double(port_attack_tracking_scale()));
+    std::snprintf(out, size, tr("Auto (%gx)"), double(port_attack_tracking_scale()));
 }
 
 int get_stats() {
@@ -1098,9 +1111,9 @@ void set_quick_slot(int slot) {
 void describe_quick_slot(int slot, char *out, size_t size) {
     PortQuickInfo info;
     if (port_quick_info(slot, &info)) {
-        std::snprintf(out, size, "Slot %d: level %d, HP %d/%d", slot, info.level, info.hp, info.hp_max);
+        std::snprintf(out, size, tr("Slot %d: level %d, HP %d/%d"), slot, info.level, info.hp, info.hp_max);
     } else {
-        std::snprintf(out, size, "Slot %d: empty", slot);
+        std::snprintf(out, size, tr("Slot %d: empty"), slot);
     }
 }
 void quick_save() {
@@ -1376,6 +1389,11 @@ const SettingRow interface_rows[] = {
 };
 
 const SettingRow general_rows[] = {
+    {"Language", "", RowKind::heading},
+    {"Interface Language",
+     "The language of this menu.\nAuto: the game's, once chosen at its start; before that, your system's. A language "
+     "without a translation shows in English.",
+     RowKind::choice, ui_languages, {}, get_ui_language, set_ui_language},
     {"Update Available", "", RowKind::heading, {}, {}, nullptr, nullptr, nullptr, nullptr, update_due},
     {"Update Now", "Closes the game; the launcher downloads and installs the new release and starts again.",
      RowKind::action, {}, {}, nullptr, nullptr, update_badge_update_now, nullptr, update_due, nullptr, nullptr,
@@ -1500,10 +1518,11 @@ bool cheats_shown() {
 }
 
 const SettingTab tabs[] = {
+    {"general", "General", general_rows}, // (HolyPAL: first, for its Interface Language)
     {"display", "Display", display_rows},       {"graphics", "Graphics", graphics_rows},
     {"controls", "Controls", controls_rows},    {"keys", "Key Bindings", binding_rows},
     {"gameplay", "Gameplay", gameplay_rows},    {"interface", "Interface", interface_rows},
-    {"general", "General", general_rows},       {"cheats", "Cheats", cheats_rows, cheats_shown},
+    {"cheats", "Cheats", cheats_rows, cheats_shown},
     {"quit", "Quit to Desktop", quit_rows},
 };
 
@@ -1625,7 +1644,7 @@ bool SettingsRows::listening(int tab, int index, int slot) const {
 
 std::string SettingsRows::slot_text(int tab, int index, int slot) const {
     if (listening(tab, index, slot)) {
-        return slot == BINDING_PAD_SLOT ? "Press a button..." : "Press a key...";
+        return "Press..."; // (HolyPAL: short for the narrower slot; the prompts below say what to press)
     }
     int binding = port_controls_binding(row(tab, index).action, slot);
     if (binding == BINDING_NONE) {

@@ -231,6 +231,7 @@
 #include "port/host.h"
 #include "port/host_load.h"
 #include "port/platform.h"
+#include "port/player_ui.h"
 #include "port/play_priority.h"
 #include "port/thread_name.h"
 #include "port/version.h"
@@ -426,6 +427,9 @@ static void parse_options(int argc, char **argv) {
         const char *option = argv[i];
         const char *value = i + 1 < argc ? argv[i + 1] : NULL;
 
+        if (strcmp(option, "--check-translations") == 0) { /* HolyPAL: no disc, no window (port/ui/translate.hpp) */
+            exit(port_player_ui_check_translations());
+        }
         if (strcmp(option, "--no-audio") == 0) {
             port_options.no_audio = 1;
             continue;

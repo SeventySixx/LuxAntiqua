@@ -203,6 +203,9 @@ static void make_folders(const char *folder) {
 }
 
 /* ---- Reading ---------------------------------------------------------------------------------- */
+/* settings.json's names for PortSettings.ui_language (HolyPAL) */
+static const char *const ui_language_names[PORT_UI_LANGUAGE_COUNT] = {"auto", "en", "it"};
+
 static int read_bool(const cJSON *object, const char *key, int fallback) {
     const cJSON *item = cJSON_GetObjectItemCaseSensitive(object, key);
 
@@ -566,6 +569,16 @@ void port_settings_load(void) {
     s->ui_scale = (float)read_number(overlay, "scale", s->ui_scale, 0.75, 2.0);
     s->save_slot = (int)read_number(overlay, "save_slot", s->save_slot, 0, 9);
     s->quick_slot = (int)read_number(overlay, "quick_slot", s->quick_slot, 0, 9);
+    {
+        const char *language = read_string(overlay, "ui_language");
+        int i;
+
+        for (i = 0; language != NULL && i < PORT_UI_LANGUAGE_COUNT; i++) {
+            if (strcmp(language, ui_language_names[i]) == 0) {
+                s->ui_language = i;
+            }
+        }
+    }
     s->cheats_shown = read_bool(overlay, "cheats_shown", s->cheats_shown);
     s->setup_version = (int)read_number(overlay, "setup_version", s->setup_version, 0, 1000000);
 
@@ -848,6 +861,7 @@ void port_settings_save(void) {
     put(overlay, "scale", cJSON_CreateNumber((double)(int)(s->ui_scale * 100.0f + 0.5f) / 100.0));
     put(overlay, "save_slot", cJSON_CreateNumber(s->save_slot));
     put(overlay, "quick_slot", cJSON_CreateNumber(s->quick_slot));
+    put(overlay, "ui_language", cJSON_CreateString(ui_language_names[s->ui_language]));
     put(overlay, "cheats_shown", cJSON_CreateBool(s->cheats_shown));
     put(overlay, "setup_version", cJSON_CreateNumber(s->setup_version));
 

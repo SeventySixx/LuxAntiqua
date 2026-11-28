@@ -476,7 +476,8 @@ if(KF4_USE_PARALLEL_GS AND EXISTS ${CMAKE_SOURCE_DIR}/third_party/parallel-gs/Gr
         include(cmake/rmlui.cmake)
         set(KF4_UI_RES ${CMAKE_SOURCE_DIR}/port/ui/res)
         file(GLOB_RECURSE KF4_UI_FILES CONFIGURE_DEPENDS RELATIVE ${KF4_UI_RES}
-             ${KF4_UI_RES}/*.rml ${KF4_UI_RES}/*.rcss ${KF4_UI_RES}/*.ttf ${KF4_UI_RES}/*.alpha)
+             ${KF4_UI_RES}/*.rml ${KF4_UI_RES}/*.rcss ${KF4_UI_RES}/*.ttf ${KF4_UI_RES}/*.alpha
+             ${KF4_UI_RES}/lang/*.json)
         list(SORT KF4_UI_FILES)
         list(TRANSFORM KF4_UI_FILES PREPEND ${KF4_UI_RES}/ OUTPUT_VARIABLE KF4_UI_FILE_PATHS)
         add_custom_command(OUTPUT ${CMAKE_BINARY_DIR}/ui_assets.cpp
@@ -488,6 +489,7 @@ if(KF4_USE_PARALLEL_GS AND EXISTS ${CMAKE_SOURCE_DIR}/third_party/parallel-gs/Gr
                     port/ui/setting_row.cpp port/ui/rows_rml.cpp port/ui/setup_pages.cpp port/ui/setup_model.cpp
                     port/ui/setup_view.cpp port/ui/ui_render.cpp port/ui/ui_ties.cpp port/ui/game_menu_art.cpp
                     port/ui/pad_glyphs.cpp port/ui/key_glyphs.cpp port/ui/emulator_saves.cpp
+                    port/ui/translate.cpp # the menu in other languages (HolyPAL)
                     # the profiler (Shift+P, port/ui/profiler_overlay.hpp)
                     port/ui/profiler_overlay.cpp port/ui/profiler_charts.cpp port/ui/frame_snapshot.cpp
                     port/ui/run_snapshot.cpp
@@ -697,6 +699,13 @@ add_executable(kf4 port/platform/main_host.c $<TARGET_OBJECTS:kf4_state_begin> $
     $<TARGET_OBJECTS:ico_audio> $<TARGET_OBJECTS:kf4_state_end> $<TARGET_OBJECTS:game_host>)
 target_compile_options(kf4 PRIVATE ${KF4_GAME_FLAGS})
 target_link_libraries(kf4 PRIVATE kf4_port)
+if(TARGET kf4_player_ui)
+    # main_host.c's --check-translations is the player menu's (HolyPAL), and a test of its tables, with no disc or window
+    target_compile_definitions(kf4 PRIVATE KF4_HAVE_PLAYER_UI)
+    if(KF4_TESTS)
+        add_test(NAME ui_translations COMMAND kf4 --check-translations)
+    endif()
+endif()
 if(WIN32)
     # the icon (packaging/shared/holyland.ico) in the .exe, for Explorer, the taskbar and the window
     enable_language(RC)
@@ -1103,6 +1112,18 @@ if(NOT MSVC)
 endif()
 if(KF4_TESTS)
     add_test(NAME ui_menu COMMAND ui_menu_test)
+endif()
+
+# The player menu's translations (port/ui/translate.hpp, HolyPAL)
+add_executable(ui_translate_test tests/ui_translate_test.cpp port/ui/translate.cpp
+               ${CMAKE_SOURCE_DIR}/third_party/cjson/cJSON.c)
+target_include_directories(ui_translate_test PRIVATE port/ui ${CMAKE_SOURCE_DIR}/third_party/cjson)
+set_target_properties(ui_translate_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+if(NOT MSVC)
+    target_compile_options(ui_translate_test PRIVATE -Wall -Wextra -Wshadow)
+endif()
+if(KF4_TESTS)
+    add_test(NAME ui_translate COMMAND ui_translate_test)
 endif()
 
 # The first-start setup (port/ui/setup_model.hpp, setup_pages.hpp): its pages, cards, presets, Cancel and Skip, on

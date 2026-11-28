@@ -44,6 +44,11 @@ static const struct {
 
 int port_half_width_cell = USA_HALF_WIDTH_CELL;
 int port_language;
+static int language_chosen;
+
+int port_region_language_chosen(void) {
+    return language_chosen;
+}
 
 static uint8_t *executable; /* the European disc's, or NULL */
 static const uint16_t *word_starts[PORT_LANGUAGE_COUNT];
@@ -79,6 +84,7 @@ void port_region_set_language(int language) {
         PORT_FATAL("region: there is no language %d", language);
     }
     port_language = language;
+    language_chosen = 1;
     port_disc_set_language(language);
     fprintf(stderr, "[region] language: %s\n", language_codes[language]);
 }

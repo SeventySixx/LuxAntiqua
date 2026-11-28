@@ -365,6 +365,7 @@ note {
 
 /* ---- A binding's slots: two keys and a controller button ----------------------------------------------------------- */
 row.binding label {
+	min-width: 0; /* (HolyPAL: a long name is cut at the slots, never under them) */
 	white-space: nowrap;
 	overflow: hidden;
 }
@@ -375,7 +376,7 @@ row.binding.changed label {
 
 slot {
 	display: block;
-	width: 92dp;
+	width: 69dp; /* (HolyPAL: 3/4 of Holyland's 92dp, leaving the action's name more room) */
 	margin-left: 4dp;
 	padding: 2dp 4dp;
 	text-align: center;
@@ -515,7 +516,7 @@ slot keycap {
 }
 
 slot keycap img {
-	height: 28dp;
+	height: 25dp; /* (HolyPAL: so that Space, 3 keys wide, fits the narrower slot) */
 }
 
 /* A controller's button, as its picture (pad_glyphs.hpp): Kenney's fonts, one for each family of controllers */

@@ -29,6 +29,10 @@ int port_half_width_top(void);
 /* the one in use: 0, English, until chosen (and on the USA disc) */
 extern int port_language;
 
+/* whether port_language has been chosen this run (the game's screen, --language or a save state); 0 before, and on
+   the USA disc */
+int port_region_language_chosen(void);
+
 /* "en", "fr", "de", "it" or "es" as its number; -1 for anything else */
 int port_language_from_code(const char *code);
 

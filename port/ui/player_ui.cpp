@@ -27,6 +27,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "emulator_saves.hpp"
 #include "game_menu_art.hpp"
@@ -39,6 +40,7 @@
 #include "settings_rows.hpp"
 #include "setup_model.hpp"
 #include "setup_view.hpp"
+#include "translate.hpp"
 #include "ui_assets.hpp"
 #include "ui_frame.hpp"
 #include "ui_render.hpp"
@@ -51,6 +53,7 @@ extern "C" {
 #include "port/menu_sounds.h"
 #include "port/platform.h"
 #include "port/player_ui.h"
+#include "port/region.h"
 #include "port/settings.h"
 }
 
@@ -95,7 +98,7 @@ std::string building_now() {
         return {};
     }
     char text[64];
-    std::snprintf(text, sizeof(text), "Preparing shaders... %d%%", done * 100 / total);
+    std::snprintf(text, sizeof(text), ui::tr("Preparing shaders... %d%%"), done * 100 / total);
     return text;
 }
 
@@ -447,7 +450,7 @@ std::string tabs_rml() {
     for (int t = 0; t < menu.rows.tab_count(); t++) {
         out += "<tab data-tab=\"" + std::to_string(t) + "\"";
         out += t == menu.model.tab() ? " class=\"selected\">" : ">";
-        escaped(out, menu.rows.tab(t).name);
+        escaped(out, ui::tr(menu.rows.tab(t).name));
         out += "</tab>";
     }
     out += "<tab class=\"end\">" + input_rml(ui::PadButton::right_shoulder, "E") + "</tab>";
@@ -456,14 +459,16 @@ std::string tabs_rml() {
 
 std::string heading_rml() {
     std::string out;
-    escaped(out, menu.rows.tab(menu.model.tab()).name);
+    escaped(out, ui::tr(menu.rows.tab(menu.model.tab()).name));
     return out;
 }
 
 std::string version_rml() {
     std::string out;
     if (update_badge_due()) {
-        out += "<update>An update is out: Sound &amp; Menu</update>";
+        out += "<update>";
+        escaped(out, ui::tr("An update is out: Sound & Menu"));
+        out += "</update>";
     }
     escaped(out, update_badge_version_line());
     return out;
@@ -471,7 +476,7 @@ std::string version_rml() {
 
 void prompt(std::string &out, const std::string &keys, const char *what) {
     out += "<prompt>" + keys;
-    out += what;
+    escaped(out, ui::tr(what));
     out += "</prompt>";
 }
 
@@ -590,7 +595,59 @@ void light_logo() {
     logo->SetProperty("image-color", colour);
 }
 
+static_assert(int(ui::UiLanguage::automatic) == PORT_UI_LANGUAGE_AUTO &&
+              int(ui::UiLanguage::italian) == PORT_UI_LANGUAGE_ITALIAN);
+
+// The interface's language (HolyPAL, translate.hpp): the one asked for, or the game's once the player has chosen it,
+// or the system's. Its table is the menu's own file lang/<code>.json, read when first wanted.
+bool load_language(const std::string &code) {
+    static std::string loaded; // (the codes read, each between commas)
+    if (!ui::has_translation(code) || loaded.find("," + code + ",") != std::string::npos) {
+        return true;
+    }
+    const UiAsset *file = ui_asset("lang/" + code + ".json");
+    if (file == nullptr ||
+        !ui::load_translation(code, std::string_view(reinterpret_cast<const char *>(file->data), file->size))) {
+        std::fprintf(stderr, "[ui] lang/%s.json did not load: the menu stays in English\n", code.c_str());
+        return false;
+    }
+    loaded += "," + code + ",";
+    return true;
+}
+
+std::string system_language() {
+    static const std::string code = [] {
+        std::string found;
+        int count = 0;
+        if (SDL_Locale **locales = SDL_GetPreferredLocales(&count)) {
+            if (count > 0 && locales[0]->language != nullptr) {
+                found = locales[0]->language;
+            }
+            SDL_free(locales);
+        }
+        return found;
+    }();
+    return code;
+}
+
+void choose_language() {
+    static const char *const game_codes[PORT_LANGUAGE_COUNT] = {"en", "fr", "de", "it", "es"};
+    const std::string_view game = port_region_language_chosen() ? game_codes[port_language] : "";
+    const std::string system = system_language();
+    // the first-start setup stays in English until its own texts are translated: it draws the menu's rows
+    const std::string_view code =
+        menu.in_setup ? "en" : ui::ui_language_code(ui::UiLanguage(port_settings.ui_language), game, system);
+    static std::string current = "en";
+    if (code != current) {
+        current = code;
+        load_language(current);
+        ui::use_translation(current);
+        std::fprintf(stderr, "[ui] language: %s\n", current.c_str());
+    }
+}
+
 void write_page() {
+    choose_language();
     if (menu.body_setup != menu.in_setup) {
         menu.document->SetClass("setup", menu.in_setup);
         menu.body_setup = menu.in_setup;
@@ -827,7 +884,9 @@ std::string hint_rml() {
     } else {
         out += key_rml("F1");
     }
-    return out + "<what>Settings</what>";
+    out += "<what>";
+    escaped(out, ui::tr("Settings"));
+    return out + "</what>";
 }
 
 // While the hint shows, it follows the input the player uses
@@ -1069,6 +1128,37 @@ extern "C" int port_player_ui_event(const void *sdl_event) {
     }
     play_cue();
     return is_input(event.type);
+}
+
+// kf4 --check-translations: each table against the menu's real catalogue, hidden rows too, and its other texts
+extern "C" int port_player_ui_check_translations(void) {
+    std::vector<const char *> drawn = ui::fixed_texts();
+    for (const ui::SettingTab &tab : ui::setting_tabs()) {
+        drawn.push_back(tab.name);
+        for (const ui::SettingRow &row : tab.rows) {
+            drawn.push_back(row.label);
+            drawn.push_back(row.help);
+            for (const ui::Choice &choice : row.choices) {
+                drawn.push_back(choice.label);
+            }
+        }
+    }
+    size_t problems = 0;
+    for (const char *code : {"it"}) {
+        if (!load_language(code)) {
+            return 1;
+        }
+        for (const std::string &line : ui::check_translation(code, drawn)) {
+            std::string one = line; // (one line each: a text's own lines shown as \n)
+            for (size_t at; (at = one.find('\n')) != std::string::npos;) {
+                one.replace(at, 1, "\\n");
+            }
+            std::printf("%s: %s\n", code, one.c_str());
+            problems++;
+        }
+    }
+    std::printf("translations: %zu problem(s)\n", problems);
+    return problems != 0;
 }
 
 extern "C" int port_player_ui_ready(void) {
