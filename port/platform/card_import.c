@@ -14,11 +14,13 @@
    the game's files are read as they are.
 
    The game's files (save/save_card.c, save/mc.c). In the folder /BASLUS-20318S: the list BASLUS-20318S
-   (the three saves' 0x180-byte records, SaveInfo) and save N in BASLUS-20318G0N, each written by
-   Mc_StartWriteChecked: a u32 of the data's size, then the data in 1 KB blocks (0x3FB bytes in the first,
-   0x3FF in each after it), each block's bytes followed by the sum of their complements; after the last
-   block's sum a 1 (the end mark), then zeros to a multiple of 0x20. A save's data is the save image as
-   Game_WriteSaveImage made it, its first word its size: the same bytes save_files.c keeps. */
+   (the three saves' 0x180-byte records, SaveInfo) and save N in BASLUS-20318G0N. The European release
+   (HolyEULand) has BESLES-50920 in BASLUS-20318's place; a card with both folders is read from the European
+   one. Each file is written by Mc_StartWriteChecked: a u32 of the data's size, then the data in 1 KB blocks
+   (0x3FB bytes in the first, 0x3FF in each after it), each block's bytes followed by the sum of their
+   complements; after the last block's sum a 1 (the end mark), then zeros to a multiple of 0x20. A save's data
+   is the save image as Game_WriteSaveImage made it, its first word its size: the same bytes save_files.c
+   keeps. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -32,8 +34,7 @@
 #define MODE_IN_USE 0x8000u
 #define MODE_FOLDER 0x0020u
 #define MODE_FILE 0x0010u
-#define GAME_FOLDER "BASLUS-20318S"
-#define LIST_FILE "BASLUS-20318S"
+#define FOLDER_NAME_MAX 16
 /* the most a checked file of `capacity` bytes of data can take: the size word, a sum per block, the end mark and
    the zeros after it */
 #define CHECKED_MAX(capacity) ((capacity) + (capacity) / 0x3FBu + 0x40u)
@@ -42,6 +43,11 @@
    1 seconds, 2 minutes, 3 hours, 5 hundreds of 99 hours) */
 #define RECORD_LEVEL 0x0C
 #define RECORD_PLAY_TIME 0x178
+
+/* the releases' product codes, the preferred first: the folder and its list are the code and "S", save N the code,
+   "G" and its two digits */
+static const char *const game_codes[] = {"BESLES-50920", "BASLUS-20318"};
+#define GAME_CODES (sizeof(game_codes) / sizeof(game_codes[0]))
 
 typedef struct {
     const uint8_t *image;
@@ -191,6 +197,7 @@ typedef struct {
     const Card *card;   /* an image: its game folder's entry */
     Entry folder;
     const char *path;   /* else the folder card's folder */
+    const char *code;   /* the release's, of game_codes */
 } GameFiles;
 
 /* Reads checked file `name` of the game into data; its size, or 0 */
@@ -204,7 +211,7 @@ static uint32_t read_checked(const GameFiles *files, const char *name, uint8_t *
     if (files->card != NULL) {
         return image_checked(files->card, &files->folder, name, data, capacity);
     }
-    if ((size_t)snprintf(path, sizeof(path), "%s/" GAME_FOLDER "/%s", files->path, name) >= sizeof(path) ||
+    if ((size_t)snprintf(path, sizeof(path), "%s/%sS/%s", files->path, files->code, name) >= sizeof(path) ||
         (file = fopen(path, "rb")) == NULL) {
         return 0;
     }
@@ -223,7 +230,8 @@ static PortCardResult read_saves(const GameFiles *files, PortCardSaves *saves) {
     char name[32];
     int index;
 
-    if (read_checked(files, LIST_FILE, list, LIST_SIZE) != LIST_SIZE) {
+    snprintf(name, sizeof(name), "%sS", files->code);
+    if (read_checked(files, name, list, LIST_SIZE) != LIST_SIZE) {
         return PORT_CARD_DAMAGED;
     }
     for (index = 0; index < PORT_SAVE_COUNT; index++) {
@@ -234,7 +242,7 @@ static PortCardResult read_saves(const GameFiles *files, PortCardSaves *saves) {
         if (record[0] == 0) { /* SaveInfo.exists */
             continue;
         }
-        snprintf(name, sizeof(name), "BASLUS-20318G%02d", index);
+        snprintf(name, sizeof(name), "%sG%02d", files->code, index);
         size = read_checked(files, name, save->data, sizeof(save->data));
         if (record[1] != 0 || size < 8 || get32(save->data) != size) { /* SaveInfo.damaged; the image's first word */
             saves->damaged++;
@@ -248,17 +256,20 @@ static PortCardResult read_saves(const GameFiles *files, PortCardSaves *saves) {
     return PORT_CARD_OK;
 }
 
-/* A folder card: 1 when `path` holds the game's folder with its list */
-static int is_folder_card(const char *path) {
+/* A folder card: the code of the game's folder that `path` holds with its list, or NULL */
+static const char *folder_card_code(const char *path) {
     char list[4096];
     FILE *file;
+    size_t i;
 
-    if ((size_t)snprintf(list, sizeof(list), "%s/" GAME_FOLDER "/" LIST_FILE, path) >= sizeof(list) ||
-        (file = fopen(list, "rb")) == NULL) {
-        return 0;
+    for (i = 0; i < GAME_CODES; i++) {
+        if ((size_t)snprintf(list, sizeof(list), "%s/%sS/%sS", path, game_codes[i], game_codes[i]) < sizeof(list) &&
+            (file = fopen(list, "rb")) != NULL) {
+            fclose(file);
+            return game_codes[i];
+        }
     }
-    fclose(file);
-    return 1;
+    return NULL;
 }
 
 /* The whole of a file (malloc'd), or NULL; *size its length */
@@ -287,7 +298,9 @@ static PortCardResult read_image(const uint8_t *image, size_t size, PortCardSave
     Card card;
     Entry root;
     GameFiles files;
+    char folder_name[FOLDER_NAME_MAX];
     uint32_t i;
+    size_t code;
 
     if (size < PAGE_SIZE || memcmp(image, "Sony PS2 Memory Card Format ", 28) != 0 ||
         get32(image + 0x28) != (PAGE_SIZE | 2u << 16)) { /* page_len 512, pages_per_cluster 2 */
@@ -310,23 +323,29 @@ static PortCardResult read_image(const uint8_t *image, size_t size, PortCardSave
     root.cluster = get32(image + 0x3C);
     memset(&files, 0, sizeof(files));
     files.card = &card;
-    if (!find(&card, &root, GAME_FOLDER, MODE_FOLDER, &files.folder)) {
-        return PORT_CARD_NO_GAME;
+    for (code = 0; code < GAME_CODES; code++) {
+        snprintf(folder_name, sizeof(folder_name), "%sS", game_codes[code]);
+        if (find(&card, &root, folder_name, MODE_FOLDER, &files.folder)) {
+            files.code = game_codes[code];
+            return read_saves(&files, saves);
+        }
     }
-    return read_saves(&files, saves);
+    return PORT_CARD_NO_GAME;
 }
 
 PortCardResult port_card_read(const char *path, PortCardSaves *saves) {
     PortCardResult result;
     uint8_t *image;
     size_t size = 0;
+    const char *code;
 
     memset(saves, 0, sizeof(*saves));
-    if (is_folder_card(path)) {
+    if ((code = folder_card_code(path)) != NULL) {
         GameFiles files;
 
         memset(&files, 0, sizeof(files));
         files.path = path;
+        files.code = code;
         return read_saves(&files, saves);
     }
     if ((image = read_whole(path, &size)) == NULL) {
@@ -400,7 +419,7 @@ static const char *result_text(PortCardResult result) {
     case PORT_CARD_NOT_CARD:
         return "is not a PS2 memory card (or the card was never formatted)";
     case PORT_CARD_NO_GAME:
-        return "has no King's Field IV saves (no BASLUS-20318S folder)";
+        return "has no King's Field IV saves (no BESLES-50920S or BASLUS-20318S folder)";
     case PORT_CARD_DAMAGED:
         return "has King's Field IV's folder, but its save list is missing or damaged";
     case PORT_CARD_OK:

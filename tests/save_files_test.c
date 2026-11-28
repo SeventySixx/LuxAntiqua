@@ -300,6 +300,19 @@ static void game_files(const uint8_t *record, const uint8_t *data, size_t size, 
     card_save[0x500] ^= (uint8_t)(damage != 0);
 }
 
+/* the product code of the release the cards below are written as */
+static const char *card_code = "BASLUS-20318";
+
+/* "<code><suffix>", in a buffer of its own (four, taken in turn) */
+static const char *card_name(const char *suffix) {
+    static char names[4][32];
+    static int next;
+
+    next = (next + 1) % 4;
+    snprintf(names[next], sizeof(names[next]), "%s%s", card_code, suffix);
+    return names[next];
+}
+
 /* A formatted card image holding the game's folder with those files, written with `page_stride` 512 or 528 (ECC
    bytes after each page) to `path` */
 static int write_card(const char *path, size_t page_stride) {
@@ -319,15 +332,15 @@ static int write_card(const char *path, size_t page_stride) {
     put32_at(card + 1024u, 2);
     root_at = card_file(root, sizeof(root)); /* first: the superblock gives cluster 0 of the area as the root */
     list_at = card_file(card_list, card_list_length);
-    card_entry(game_folder + 2 * 512, 0x8497, (uint32_t)card_list_length, list_at, "BASLUS-20318S");
+    card_entry(game_folder + 2 * 512, 0x8497, (uint32_t)card_list_length, list_at, card_name("S"));
     save_at = card_file(card_save, card_save_length);
-    card_entry(game_folder + 3 * 512, 0x8497, (uint32_t)card_save_length, save_at, "BASLUS-20318G01");
+    card_entry(game_folder + 3 * 512, 0x8497, (uint32_t)card_save_length, save_at, card_name("G01"));
     card_entry(game_folder, 0x8427, 4, 0, ".");
     card_entry(game_folder + 512, 0x8427, 0, 0, "..");
     folder_at = card_file(game_folder, sizeof(game_folder));
     card_entry(root, 0x8427, 3, 0, ".");
     card_entry(root + 512, 0xA426, 0, 0, "..");
-    card_entry(root + 1024, 0x8427, 4, folder_at, "BASLUS-20318S");
+    card_entry(root + 1024, 0x8427, 4, folder_at, card_name("S"));
     memcpy(card + (CARD_ALLOC + root_at) * 1024u, root, sizeof(root));
 
     if ((out = fopen(path, "wb")) == NULL) {
@@ -352,22 +365,22 @@ static int make_folder(const char *path) {
 static int write_folder_card(const char *path) {
     char game[700], file[760];
 
-    snprintf(game, sizeof(game), "%s/BASLUS-20318S", path);
-    snprintf(file, sizeof(file), "%s/BASLUS-20318S", game);
+    snprintf(game, sizeof(game), "%s/%s", path, card_name("S"));
+    snprintf(file, sizeof(file), "%s/%s", game, card_name("S"));
     if (!make_folder(path) || !make_folder(game) || !write_bytes(file, card_list, card_list_length)) {
         return 0;
     }
-    snprintf(file, sizeof(file), "%s/BASLUS-20318G01", game);
+    snprintf(file, sizeof(file), "%s/%s", game, card_name("G01"));
     return write_bytes(file, card_save, card_save_length);
 }
 
 static void remove_folder_card(const char *path) {
     char game[700], file[760];
 
-    snprintf(game, sizeof(game), "%s/BASLUS-20318S", path);
-    snprintf(file, sizeof(file), "%s/BASLUS-20318S", game);
+    snprintf(game, sizeof(game), "%s/%s", path, card_name("S"));
+    snprintf(file, sizeof(file), "%s/%s", game, card_name("S"));
     remove(file);
-    snprintf(file, sizeof(file), "%s/BASLUS-20318G01", game);
+    snprintf(file, sizeof(file), "%s/%s", game, card_name("G01"));
     remove(file);
     rmdir(game);
     rmdir(path);
@@ -432,6 +445,27 @@ static void card_import(void) {
                                   saves.saves[0].number == 1 && memcmp(saves.saves[0].data, data, sizeof(data)) == 0);
     check("and imported", port_saves_import_card(folder_card) == 1 && port_save_record(1, NULL) == PORT_SAVE_OK);
     remove_folder_card(folder_card);
+
+    /* the European release's (HolyEULand): an image and a folder card */
+    card_code = "BESLES-50920";
+    remove_all();
+    check("a European card image is written", write_card(path, 528));
+    check("its save is read and imported",
+          port_card_read(path, &saves) == PORT_CARD_OK && saves.count == 1 && saves.saves[0].number == 1 &&
+              memcmp(saves.saves[0].data, data, sizeof(data)) == 0 && port_saves_import_card(path) == 1 &&
+              port_save_record(1, NULL) == PORT_SAVE_OK);
+    remove_all();
+    check("a European folder card is written", write_folder_card(folder_card));
+    check("its save is read and imported",
+          port_card_read(folder_card, &saves) == PORT_CARD_OK && saves.count == 1 && saves.saves[0].number == 1 &&
+              port_saves_import_card(folder_card) == 1 && port_save_record(1, NULL) == PORT_SAVE_OK);
+    remove_folder_card(folder_card);
+    card_code = "BASLES-00000"; /* a folder of neither release */
+    remove_all();
+    check("another game's card is written", write_card(path, 512));
+    check("another game's card has no saves of this one",
+          port_card_read(path, &saves) == PORT_CARD_NO_GAME && port_saves_import_card(path) == -1);
+    card_code = "BASLUS-20318";
 
     /* damaged and wrong cards */
     remove_all();

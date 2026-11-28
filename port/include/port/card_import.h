@@ -4,7 +4,9 @@
    A card is a card image (PCSX2's or RetroArch's Mcd001.ps2: 8 MB, with or without the ECC bytes after each page)
    or a PCSX2 folder card (a folder Mcd001.ps2/ holding the card's files as plain files). The game's folder on it,
    BASLUS-20318S, holds the save list (three 0x180-byte records, the game's SaveInfo) and save N in
-   BASLUS-20318G0N; a save's data is the save image the PC build keeps as it is, so nothing is converted.
+   BASLUS-20318G0N; a save's data is the save image the PC build keeps as it is, so nothing is converted. The
+   European release (HolyEULand) has BESLES-50920 in BASLUS-20318's place; a card with both folders is read from
+   the European one.
 
    An import never replaces a save: a card's save goes to the Holyland save of its own number when that is free,
    else to the first free one, and when none is free it is not imported.
