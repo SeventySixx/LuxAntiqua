@@ -91,15 +91,26 @@ typedef struct {
     int quick_slot;        /* the slot of the quick save and quick load keys (port/include/port/quicksave.h) */
     int cheats_shown;      /* the player menu shows its Cheats tab; clicking the Holyland logo five times shows or
                               hides it (port/ui/player_ui.cpp; off by default) */
-    int ui_language;       /* HolyPAL: the player menu's language ("ui_language"; PORT_UI_LANGUAGE_AUTO by default:
-                              the game's once chosen, else the system's; port/ui/translate.hpp) */
+    int language;          /* HolyPAL: the game's and the player menu's language ("language"), a
+                              PORT_LANGUAGE_SETTING_; AUTO, the system's, by default. The game takes it at its start
+                              (port/platform/region.c), the menu at once (port/ui/translate.hpp) */
     int setup_version;     /* the first-start setup's version the player last went through (port/ui/setup_model.hpp's
                               SETUP_VERSION); below it, the setup shows at the next start. 0 (absent): never seen */
 } PortSettings;
 extern PortSettings port_settings;
 
-/* PortSettings.ui_language (HolyPAL): port/ui/translate.hpp's UiLanguage, the same numbers */
-enum { PORT_UI_LANGUAGE_AUTO, PORT_UI_LANGUAGE_ENGLISH, PORT_UI_LANGUAGE_ITALIAN, PORT_UI_LANGUAGE_COUNT };
+/* PortSettings.language (HolyPAL): the system's, one of the disc's five in port/region.h's order (that language
+   + PORT_LANGUAGE_SETTING_ENGLISH), or the European release's own screen at each start */
+enum {
+    PORT_LANGUAGE_SETTING_AUTO,
+    PORT_LANGUAGE_SETTING_ENGLISH,
+    PORT_LANGUAGE_SETTING_FRENCH,
+    PORT_LANGUAGE_SETTING_GERMAN,
+    PORT_LANGUAGE_SETTING_ITALIAN,
+    PORT_LANGUAGE_SETTING_SPANISH,
+    PORT_LANGUAGE_SETTING_ASK,
+    PORT_LANGUAGE_SETTING_COUNT
+};
 
 /* (main) Reads settings.json, unless the run is headless or plays a pad script, and puts its values
    into port_options where the command line left them alone. Writes it back at exit if changed. */

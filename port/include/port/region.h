@@ -22,8 +22,9 @@ extern int port_half_width_cell;
 /* the texel row that cell starts */
 int port_half_width_top(void);
 
-/* The European disc's languages, in its executable's order: English, French, German, Italian, Spanish. The
-   game asks at each start (game/language_screen.c), as it does on the PS2, and keeps no choice. */
+/* The European disc's languages, in its executable's order: English, French, German, Italian, Spanish. The PS2
+   game asks at each start and keeps no choice; here the start takes the "language" setting's, and asks
+   (game/language_screen.c) when that setting says so, or in a run that does not read settings.json. */
 #define PORT_LANGUAGE_COUNT 5
 
 /* the one in use: 0, English, until chosen (and on the USA disc) */
@@ -39,7 +40,11 @@ int port_language_from_code(const char *code);
 /* whether the disc in the drive is the European one, its executable known */
 int port_region_european(void);
 
-/* whether the game is to ask for the language: a European disc, and no --language */
+/* the language a PORT_LANGUAGE_SETTING_ (port/settings.h) starts the game in: AUTO the system's, English when the
+   disc does not have it; -1 for ASK, the game's own screen */
+int port_region_language_for(int setting);
+
+/* whether the game is to ask for the language: a European disc, and none chosen at the start */
 int port_region_asks_language(void);
 
 /* The disc's files from here on are that language's (port_disc_set_language), and its menu words below. The

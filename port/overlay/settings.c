@@ -203,8 +203,9 @@ static void make_folders(const char *folder) {
 }
 
 /* ---- Reading ---------------------------------------------------------------------------------- */
-/* settings.json's names for PortSettings.ui_language (HolyPAL) */
-static const char *const ui_language_names[PORT_UI_LANGUAGE_COUNT] = {"auto", "en", "it"};
+/* settings.json's names for PortSettings.language (HolyPAL) */
+static const char *const language_names[PORT_LANGUAGE_SETTING_COUNT] = {"auto", "en", "fr", "de",
+                                                                      "it",   "es", "ask"};
 
 static int read_bool(const cJSON *object, const char *key, int fallback) {
     const cJSON *item = cJSON_GetObjectItemCaseSensitive(object, key);
@@ -570,12 +571,12 @@ void port_settings_load(void) {
     s->save_slot = (int)read_number(overlay, "save_slot", s->save_slot, 0, 9);
     s->quick_slot = (int)read_number(overlay, "quick_slot", s->quick_slot, 0, 9);
     {
-        const char *language = read_string(overlay, "ui_language");
+        const char *language = read_string(overlay, "language");
         int i;
 
-        for (i = 0; language != NULL && i < PORT_UI_LANGUAGE_COUNT; i++) {
-            if (strcmp(language, ui_language_names[i]) == 0) {
-                s->ui_language = i;
+        for (i = 0; language != NULL && i < PORT_LANGUAGE_SETTING_COUNT; i++) {
+            if (strcmp(language, language_names[i]) == 0) {
+                s->language = i;
             }
         }
     }
@@ -861,7 +862,7 @@ void port_settings_save(void) {
     put(overlay, "scale", cJSON_CreateNumber((double)(int)(s->ui_scale * 100.0f + 0.5f) / 100.0));
     put(overlay, "save_slot", cJSON_CreateNumber(s->save_slot));
     put(overlay, "quick_slot", cJSON_CreateNumber(s->quick_slot));
-    put(overlay, "ui_language", cJSON_CreateString(ui_language_names[s->ui_language]));
+    put(overlay, "language", cJSON_CreateString(language_names[s->language]));
     put(overlay, "cheats_shown", cJSON_CreateBool(s->cheats_shown));
     put(overlay, "setup_version", cJSON_CreateNumber(s->setup_version));
 

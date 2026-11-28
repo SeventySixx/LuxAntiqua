@@ -24,6 +24,7 @@ extern "C" {
 #include "port/platform.h"
 #include "port/player_ui.h"
 #include "port/quicksave.h"
+#include "port/region.h"
 #include "port/scene_depth.h"
 #include "port/settings.h"
 #include "port/stats.h"
@@ -221,16 +222,32 @@ void set_fps(int on) {
     changed();
 }
 
-// The menu's language (HolyPAL, translate.hpp). The languages' names stay as each calls itself
-const Choice ui_languages[] = {{"Auto", PORT_UI_LANGUAGE_AUTO}, {"English", PORT_UI_LANGUAGE_ENGLISH},
-                               {"Italiano", PORT_UI_LANGUAGE_ITALIAN}};
-static_assert(std::size(ui_languages) == PORT_UI_LANGUAGE_COUNT);
-int get_ui_language() {
-    return port_settings.ui_language;
+// The language of the game and this menu (HolyPAL). The languages' names stay as each calls itself
+const Choice languages[] = {{"Auto", PORT_LANGUAGE_SETTING_AUTO},       {"English", PORT_LANGUAGE_SETTING_ENGLISH},
+                            {"Français", PORT_LANGUAGE_SETTING_FRENCH}, {"Deutsch", PORT_LANGUAGE_SETTING_GERMAN},
+                            {"Italiano", PORT_LANGUAGE_SETTING_ITALIAN}, {"Español", PORT_LANGUAGE_SETTING_SPANISH},
+                            {"Ask at Start", PORT_LANGUAGE_SETTING_ASK}};
+static_assert(std::size(languages) == PORT_LANGUAGE_SETTING_COUNT);
+int get_language() {
+    return port_settings.language;
 }
-void set_ui_language(int language) {
-    port_settings.ui_language = language;
+void set_language(int language) {
+    port_settings.language = language;
     changed();
+}
+bool language_overridden() {
+    return port_options.language != nullptr;
+}
+// the game takes a language at its start only: says so while the setting's is not the one it is in
+const char *language_note() {
+    static char note[128];
+    const int next = port_region_language_for(port_settings.language);
+    if (language_overridden() || !port_region_language_chosen() || next < 0 || next == port_language) {
+        return "";
+    }
+    std::snprintf(note, sizeof(note), tr("Restart the game to use it. Now: %s."),
+                  languages[PORT_LANGUAGE_SETTING_ENGLISH + port_language].label);
+    return note;
 }
 
 void run_setup() {
@@ -1390,10 +1407,11 @@ const SettingRow interface_rows[] = {
 
 const SettingRow general_rows[] = {
     {"Language", "", RowKind::heading},
-    {"Interface Language",
-     "The language of this menu.\nAuto: the game's, once chosen at its start; before that, your system's. A language "
-     "without a translation shows in English.",
-     RowKind::choice, ui_languages, {}, get_ui_language, set_ui_language},
+    {"Language",
+     "The language of the game and of this menu. This menu changes at once, the game at its next start.\n"
+     "Auto: your system's, or English when the disc does not have it.\nAsk at Start: the game asks each time, as on "
+     "the PS2.\nWithout a translation yet, this menu shows in English.",
+     RowKind::choice, languages, {}, get_language, set_language},
     {"Update Available", "", RowKind::heading, {}, {}, nullptr, nullptr, nullptr, nullptr, update_due},
     {"Update Now", "Closes the game; the launcher downloads and installs the new release and starts again.",
      RowKind::action, {}, {}, nullptr, nullptr, update_badge_update_now, nullptr, update_due, nullptr, nullptr,
@@ -1518,7 +1536,7 @@ bool cheats_shown() {
 }
 
 const SettingTab tabs[] = {
-    {"general", "General", general_rows}, // (HolyPAL: first, for its Interface Language)
+    {"general", "General", general_rows}, // (HolyPAL: first, for its Language)
     {"display", "Display", display_rows},       {"graphics", "Graphics", graphics_rows},
     {"controls", "Controls", controls_rows},    {"keys", "Key Bindings", binding_rows},
     {"gameplay", "Gameplay", gameplay_rows},    {"interface", "Interface", interface_rows},

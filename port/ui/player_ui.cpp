@@ -595,11 +595,10 @@ void light_logo() {
     logo->SetProperty("image-color", colour);
 }
 
-static_assert(int(ui::UiLanguage::automatic) == PORT_UI_LANGUAGE_AUTO &&
-              int(ui::UiLanguage::italian) == PORT_UI_LANGUAGE_ITALIAN);
+static_assert(int(ui::LanguageSetting::automatic) == PORT_LANGUAGE_SETTING_AUTO &&
+              int(ui::LanguageSetting::ask) == PORT_LANGUAGE_SETTING_ASK);
 
-// The interface's language (HolyPAL, translate.hpp): the one asked for, or the game's once the player has chosen it,
-// or the system's. Its table is the menu's own file lang/<code>.json, read when first wanted.
+// The interface's language (HolyPAL, translate.hpp): the "language" setting's. Its table is the menu's own file lang/<code>.json, read when first wanted.
 bool load_language(const std::string &code) {
     static std::string loaded; // (the codes read, each between commas)
     if (!ui::has_translation(code) || loaded.find("," + code + ",") != std::string::npos) {
@@ -636,7 +635,9 @@ void choose_language() {
     const std::string system = system_language();
     // the first-start setup stays in English until its own texts are translated: it draws the menu's rows
     const std::string_view code =
-        menu.in_setup ? "en" : ui::ui_language_code(ui::UiLanguage(port_settings.ui_language), game, system);
+        menu.in_setup ? "en"
+                      : ui::ui_language_code(ui::LanguageSetting(port_settings.language),
+                                             port_options.language != nullptr, game, system);
     static std::string current = "en";
     if (code != current) {
         current = code;

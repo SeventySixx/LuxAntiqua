@@ -1,0 +1,182 @@
+// The player menu in other languages (port/ui/translate.hpp)
+#include "translate.hpp"
+
+#include <algorithm>
+#include <cctype>
+#include <map>
+#include <set>
+
+#include "cJSON.h"
+
+namespace ui {
+
+namespace {
+
+using Table = std::map<std::string, std::string, std::less<>>;
+
+// (the tables are only added to, and never freed: tr's answers stay valid)
+std::map<std::string, Table, std::less<>> &tables() {
+    static std::map<std::string, Table, std::less<>> all;
+    return all;
+}
+
+const Table *in_use = nullptr;
+
+// The codes the interface has a table for (a new language: its file, a line here and in the check)
+constexpr std::string_view kTranslated[] = {"it"};
+
+// The menu's texts outside its catalogue of rows (port/ui/settings_rows.cpp), each drawn through tr()
+const char *const kFixed[] = {
+    // the keys' prompts, under the page (player_ui.cpp)
+    "Move", "Slot", "Change", "Clear", "Sections", "Close", "Choose", "Pick", "Cancel", "Select",
+    "Press a controller button", "Press a key or mouse button",
+    // the hint of the menu's keys, and the line of a newer release
+    "Settings", "An update is out: Sound & Menu",
+    // a row's marks and the help's notes (rows_rml.cpp), a binding's slot waiting
+    "command line", "Enter", "This run's value was set on the command line. A change here is kept for the next start.",
+    "Changed from the default.", "Press...",
+    // the values and notes written with numbers (settings_rows.cpp)
+    "%d x %d (resized)", "64 (default)", "Auto (%dx)", "Refresh Rate (%d Hz)", "Unlocked (%.0f FPS)", "Off",
+    "Auto (%gx)", "Slot %d: level %d, HP %d/%d", "Slot %d: empty", "Restart the game to use it. Now: %s.",
+    "The longer distances are not ready yet: this release draws 1x.",
+    "Medium and High are not ready yet: this release draws Low.",
+    "asked for: taken once you are in play",
+    // over the game while the renderer gets ready (player_ui.cpp)
+    "Preparing shaders... %d%%",
+};
+
+} // namespace
+
+std::string_view ui_language_code(LanguageSetting setting, bool command_line, std::string_view game,
+                                  std::string_view system) {
+    std::string_view wanted;
+    if (command_line) {
+        wanted = game;
+    } else {
+        switch (setting) {
+        case LanguageSetting::automatic: wanted = system; break;
+        case LanguageSetting::english: wanted = "en"; break;
+        case LanguageSetting::french: wanted = "fr"; break;
+        case LanguageSetting::german: wanted = "de"; break;
+        case LanguageSetting::italian: wanted = "it"; break;
+        case LanguageSetting::spanish: wanted = "es"; break;
+        case LanguageSetting::ask: wanted = game.empty() ? system : game; break;
+        }
+    }
+    return has_translation(wanted) ? wanted : std::string_view("en");
+}
+
+bool has_translation(std::string_view code) {
+    return std::find(std::begin(kTranslated), std::end(kTranslated), code) != std::end(kTranslated);
+}
+
+bool load_translation(std::string_view code, std::string_view json) {
+    cJSON *document = cJSON_ParseWithLength(json.data(), json.size());
+    Table table;
+    bool good = cJSON_IsObject(document);
+    if (good) {
+        for (const cJSON *line = document->child; line != nullptr; line = line->next) {
+            if (!cJSON_IsString(line) || !table.emplace(line->string, line->valuestring).second) {
+                good = false; // (not a string, or the same English twice)
+                break;
+            }
+        }
+    }
+    cJSON_Delete(document);
+    if (!good) {
+        return false;
+    }
+    tables().emplace(std::string(code), std::move(table));
+    return true;
+}
+
+void use_translation(std::string_view code) {
+    auto found = tables().find(code);
+    in_use = found == tables().end() ? nullptr : &found->second;
+}
+
+const char *tr(const char *english) {
+    if (english == nullptr || in_use == nullptr) {
+        return english;
+    }
+    auto found = in_use->find(std::string_view(english));
+    return found == in_use->end() ? english : found->second.c_str();
+}
+
+bool needs_translation(std::string_view english) {
+    int letters = 0;
+    for (size_t i = 0; i < english.size(); i++) {
+        if (english[i] == '%') { // (a conversion's letters are no word)
+            while (i + 1 < english.size() && std::isalpha(static_cast<unsigned char>(english[i + 1])) == 0 &&
+                   english[i + 1] != ' ') {
+                i++;
+            }
+            i++;
+            letters = 0;
+            continue;
+        }
+        letters = std::isalpha(static_cast<unsigned char>(english[i])) != 0 ? letters + 1 : 0;
+        if (letters >= 2) {
+            return true;
+        }
+    }
+    return false;
+}
+
+std::string format_conversions(std::string_view text) {
+    std::string out;
+    for (size_t i = 0; i + 1 < text.size(); i++) {
+        if (text[i] != '%') {
+            continue;
+        }
+        size_t at = i + 1;
+        if (text[at] == '%') {
+            i = at;
+            continue;
+        }
+        while (at < text.size() && std::string_view("-+#0123456789.l").find(text[at]) != std::string_view::npos) {
+            at++;
+        }
+        if (at < text.size() && std::string_view("diouxXfFeEgGcsp").find(text[at]) != std::string_view::npos) {
+            out += text.substr(i, at - i + 1);
+            i = at;
+        }
+    }
+    return out;
+}
+
+std::vector<const char *> fixed_texts() {
+    return {std::begin(kFixed), std::end(kFixed)};
+}
+
+std::vector<std::string> check_translation(std::string_view code, const std::vector<const char *> &drawn) {
+    std::vector<std::string> wrong;
+    auto found = tables().find(code);
+    if (found == tables().end()) {
+        wrong.push_back("no table for " + std::string(code));
+        return wrong;
+    }
+    const Table &table = found->second;
+    std::set<std::string_view> used;
+    for (const char *english : drawn) {
+        if (english == nullptr || !used.insert(english).second) {
+            continue;
+        }
+        if (needs_translation(english) && table.find(std::string_view(english)) == table.end()) {
+            wrong.push_back("missing: " + std::string(english));
+        }
+    }
+    for (const auto &[english, translated] : table) {
+        if (used.find(english) == used.end()) {
+            wrong.push_back("not used: " + english);
+        }
+        if (translated.empty()) {
+            wrong.push_back("empty: " + english);
+        } else if (format_conversions(english) != format_conversions(translated)) {
+            wrong.push_back("not the same format conversions: " + english);
+        }
+    }
+    return wrong;
+}
+
+} // namespace ui

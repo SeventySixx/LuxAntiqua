@@ -8,6 +8,11 @@
 #include "port/ps2_elf.h"
 #include "port/region.h"
 #include "port/savestate.h"
+#include "port/settings.h"
+
+#ifdef KF4_HAVE_SDL
+#include <SDL3/SDL.h>
+#endif
 
 /* the European executable the addresses below are for (En, Fr, De, Es, It), by its size and FNV-1a 64 */
 #define EUROPEAN_EXECUTABLE "\\SLES_509.20"
@@ -72,8 +77,38 @@ int port_region_european(void) {
     return executable != NULL;
 }
 
+/* the system's first preferred language as one of the disc's; -1 when it is none of them, or unknown */
+static int system_language(void) {
+    int found = -1;
+#ifdef KF4_HAVE_SDL
+    int count = 0;
+    SDL_Locale **locales = SDL_GetPreferredLocales(&count);
+
+    if (locales != NULL) {
+        if (count > 0 && locales[0]->language != NULL) {
+            found = port_language_from_code(locales[0]->language);
+        }
+        SDL_free(locales);
+    }
+#endif
+    return found;
+}
+
+int port_region_language_for(int setting) {
+    int system;
+
+    if (setting == PORT_LANGUAGE_SETTING_ASK) {
+        return -1;
+    }
+    if (setting >= PORT_LANGUAGE_SETTING_ENGLISH && setting <= PORT_LANGUAGE_SETTING_SPANISH) {
+        return setting - PORT_LANGUAGE_SETTING_ENGLISH;
+    }
+    system = system_language();
+    return system >= 0 ? system : 0; /* (English) */
+}
+
 int port_region_asks_language(void) {
-    return executable != NULL && port_options.language == NULL;
+    return executable != NULL && !language_chosen;
 }
 
 void port_region_set_language(int language) {
@@ -235,6 +270,9 @@ void port_region_init(void) {
     fprintf(stderr, "[region] the European release (%s)\n", &EUROPEAN_EXECUTABLE[1]);
     if (port_options.language != NULL) {
         port_region_set_language(port_language_from_code(port_options.language)); /* (main_host.c checked it) */
+    } else if (port_settings_active() && port_region_language_for(port_settings.language) >= 0) {
+        /* (a run that does not read settings.json, a test's, keeps the game's screen whatever the system's language) */
+        port_region_set_language(port_region_language_for(port_settings.language));
     }
 }
 

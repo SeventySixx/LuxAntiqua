@@ -188,6 +188,7 @@ cmake --build --preset holypal-dev
 ctest --test-dir out/holypal-dev
 ```
 
-Con il disco PAL il gioco chiede la lingua a ogni avvio: nelle prove automatiche usare
+Con il disco PAL il gioco prende la lingua dall'impostazione "Language" (predefinita: quella del sistema);
+le esecuzioni che non leggono le impostazioni la chiedono a schermo: nelle prove automatiche usare
 `--language en|fr|de|it|es`. Dopo `tools/patches.py save` ripristinare `patches/game/map_object.patch` se
 non lo si è modificato (`docs-eu/ARCHITECTURE.md`).
