@@ -1431,7 +1431,7 @@ const SettingRow general_rows[] = {
     {"Language",
      "The language of the game and of this menu. This menu changes at once, the game at its next start.\n"
      "Auto: your system's, or English when the disc does not have it.\nAsk at Start: the game asks each time, as on "
-     "the PS2.\nWithout a translation yet, this menu shows in English.",
+     "the PS2.",
      RowKind::choice, languages, {}, get_language, set_language},
     {"Movie Voices",
      "The voices of the opening movie, from the next time it plays. The ending has no voices to change: its sound is "

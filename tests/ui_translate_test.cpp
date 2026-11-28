@@ -28,15 +28,19 @@ int main() {
     // chosen; --language follows the game; English for one with no table
     EXPECT(ui::ui_language_code(LanguageSetting::italian, false, "de", "de") == "it");
     EXPECT(ui::ui_language_code(LanguageSetting::english, false, "it", "it") == "en");
-    EXPECT(ui::ui_language_code(LanguageSetting::french, false, "it", "it") == "en");
+    EXPECT(ui::ui_language_code(LanguageSetting::french, false, "it", "it") == "fr");
+    EXPECT(ui::ui_language_code(LanguageSetting::german, false, "it", "it") == "de");
+    EXPECT(ui::ui_language_code(LanguageSetting::spanish, false, "", "") == "es");
     EXPECT(ui::ui_language_code(LanguageSetting::automatic, false, "de", "it") == "it");
-    EXPECT(ui::ui_language_code(LanguageSetting::automatic, false, "", "fr") == "en");
+    EXPECT(ui::ui_language_code(LanguageSetting::automatic, false, "", "fr") == "fr");
+    EXPECT(ui::ui_language_code(LanguageSetting::automatic, false, "", "pt") == "en");
     EXPECT(ui::ui_language_code(LanguageSetting::automatic, false, "", "") == "en");
     EXPECT(ui::ui_language_code(LanguageSetting::ask, false, "it", "en") == "it");
     EXPECT(ui::ui_language_code(LanguageSetting::ask, false, "", "it") == "it");
     EXPECT(ui::ui_language_code(LanguageSetting::ask, false, "en", "it") == "en");
     EXPECT(ui::ui_language_code(LanguageSetting::english, true, "it", "en") == "it");
-    EXPECT(ui::ui_language_code(LanguageSetting::italian, true, "de", "it") == "en");
+    EXPECT(ui::ui_language_code(LanguageSetting::italian, true, "de", "it") == "de");
+    EXPECT(ui::ui_language_code(LanguageSetting::italian, true, "", "it") == "en");
 
     // a table that is not an object of strings, or has an English text twice, is not taken
     EXPECT(!ui::load_translation("xx", "["));

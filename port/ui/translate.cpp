@@ -23,7 +23,7 @@ std::map<std::string, Table, std::less<>> &tables() {
 const Table *in_use = nullptr;
 
 // The codes the interface has a table for (a new language: its file, a line here and in the check)
-constexpr std::string_view kTranslated[] = {"it"};
+constexpr std::string_view kTranslated[] = {"it", "fr", "de", "es"};
 
 // The menu's texts outside its catalogue of rows (port/ui/settings_rows.cpp), each drawn through tr()
 const char *const kFixed[] = {

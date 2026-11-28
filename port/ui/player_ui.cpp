@@ -1213,7 +1213,7 @@ extern "C" int port_player_ui_check_translations(void) {
         }
     }
     size_t problems = 0;
-    for (const char *code : {"it"}) {
+    for (const char *code : {"it", "fr", "de", "es"}) {
         if (!load_language(code)) {
             return 1;
         }

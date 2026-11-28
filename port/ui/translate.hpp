@@ -16,7 +16,7 @@ namespace ui {
 // port/settings.h's PORT_LANGUAGE_SETTING_)
 enum class LanguageSetting { automatic, english, french, german, italian, spanish, ask };
 
-// The code of the language to show the interface in ("en", "it"). A language set shows at once, whatever the game is in
+// The code of the language to show the interface in ("en", "it", "fr", "de", "es"). A language set shows at once, whatever the game is in
 // until it starts again; automatic is the system's (`system`: "it", "fr" ... or empty); ask is the game's once the
 // player has chosen it (`game`, empty before), else the system's. A run with --language (`command_line`) shows the
 // game's. A language the interface has no table for shows in English.
