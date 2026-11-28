@@ -12,7 +12,7 @@
 #
 # Needs: podman; wine with Inno Setup at $ISCC_EXE (default ~/.wine/drive_c/InnoSetup/ISCC.exe); llvm-mingw's Linux
 # build at $LLVM_MINGW (default the one in out/llvm-mingw-linux/); gh, logged in; the release key at
-# $RELEASE_SIGNING_KEY_FILE (default ~/.config/holyland-release/release-signing-key.pem) or in $RELEASE_SIGNING_KEY.
+# $RELEASE_SIGNING_KEY_FILE (default ~/.config/holypal-release/release-signing-key.pem) or in $RELEASE_SIGNING_KEY.
 #
 # Not done here, unlike GitHub's Windows runner: a player's build from the Windows packages and the installer's
 # update over the last release (packaging/windows/update_test.sh): both need Windows itself.
@@ -32,7 +32,7 @@ fail() { echo "release_local.sh: $*" >&2; exit 1; }
 
 ISCC_EXE="${ISCC_EXE:-$HOME/.wine/drive_c/InnoSetup/ISCC.exe}"
 LLVM_MINGW="${LLVM_MINGW:-$(ls -d "$ROOT"/out/llvm-mingw-linux/llvm-mingw-*-x86_64 2>/dev/null | tail -1)}"
-KEY_FILE="${RELEASE_SIGNING_KEY_FILE:-$HOME/.config/holyland-release/release-signing-key.pem}"
+KEY_FILE="${RELEASE_SIGNING_KEY_FILE:-$HOME/.config/holypal-release/release-signing-key.pem}"
 REPO="$(gh repo view --json nameWithOwner -q .nameWithOwner)"
 
 say "checks"

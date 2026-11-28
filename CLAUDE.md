@@ -129,7 +129,7 @@ Tutto ciò che precede sono le istruzioni originali di Holyland: restano valide 
 o tradotte. Questa sezione le integra. Dove le due parti riguardano dati e salvataggi dell'utente o operazioni
 Git, vale la regola più prudente di questa sezione.
 
-HolyPAL (repository privato `origin`: `SeventySixx/HolyPAL`; `upstream`: `Voicedrew11/holyland`, push
+HolyPAL (repository `origin`: `SeventySixx/HolyPAL`, per ora privato e destinato a diventare pubblico; `upstream`: `Voicedrew11/holyland`, push
 disabilitato) mira a realizzare la versione europea (PAL) del porting di King's Field IV, con tutte le lingue del
 disco (En, Fr, De, Es, It) e, come obiettivo desiderato, l'interfaccia del porting tradotta. Per il pubblico è
 solo PAL (la versione americana resta a Holyland), per ora solo Windows, ed è un programma completamente separato
@@ -171,6 +171,9 @@ messaggi di commit.
   necessarie.
 - **Mai fare commit: li fa l'utente.** Proporre solo i messaggi (in inglese). Niente push, merge, rebase o
   aggiornamenti dei riferimenti dei submodule senza autorizzazione esplicita.
+- Il repository è destinato a essere pubblico: in file, commit e messaggi non entrano nomi, indirizzi e-mail, percorsi con il nome
+  dell'utente o chiavi. L'identità dei commit è quella impostata nel `.git/config` locale (indirizzo anonimo di
+  GitHub). La chiave privata per firmare gli aggiornamenti sta fuori dal repository.
 - Nei commit non entrano immagini disco, dati proprietari del gioco o configurazioni locali. Eccezione approvata:
   i sottotitoli del filmato di apertura (`port/ui/res/subtitles/`, D045). Filmati e audio restano fuori.
 - I test non modificano salvataggi e impostazioni personali. Su Windows la cartella dati di HolyPAL è

@@ -44,7 +44,7 @@ Credits
   - Holyland, the PC port HolyPAL is built on: Voicedrew11
     https://github.com/Voicedrew11/holyland
     HolyPAL's logo (content/src/port/ui/art/holypal.png) was generated with ChatGPT (OpenAI) for
-    HolyPAL's author; its lettering is in the style of Holyland's logo.
+    HolyPAL's author; like Holyland's, its lettering is inspired mainly by that of King's Field's title.
   - kfiv-decomp, the decompilation of King's Field IV: the kfiv-decomp contributors
     https://github.com/Voicedrew11/kfiv-decomp
     Its binutils patches, its obstack shim and its toolchain recipe come from the ico decompilation
