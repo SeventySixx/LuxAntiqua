@@ -48,6 +48,9 @@ const char *const kFixed[] = {
     "asked for: taken once you are in play",
     // over the game while the renderer gets ready (player_ui.cpp)
     "Preparing shaders... %d%%",
+    // the quick save history's ages and note (settings_rows.cpp)
+    "Just now", "%lld min ago", "%lld h ago", "%lld h %lld min ago", "1 day ago", "%lld days ago",
+    "%s%sLevel %d, HP %d/%d. Played %u:%02u:%02u.",
     // the first-start setup: its keys' prompts (player_ui.cpp)
     "Next", "Back",
     // its previews (setup_view.cpp)

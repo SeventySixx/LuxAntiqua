@@ -401,5 +401,18 @@
  "Apply these settings and start the game.": "Übernimmt diese Einstellungen und startet das Spiel.",
  "No PCSX2 or RetroArch Saves Found": "Keine PCSX2- oder RetroArch-Stände",
  "My Save Is in a Different Location": "Mein Stand liegt woanders",
- "Opens a file chooser to pick a memory card (.ps2) from PCSX2, RetroArch or another PS2 emulator.": "Öffnet die Dateiauswahl für eine Memory Card (.ps2) von PCSX2, RetroArch oder einem anderen PS2-Emulator."
+ "Opens a file chooser to pick a memory card (.ps2) from PCSX2, RetroArch or another PS2 emulator.": "Öffnet die Dateiauswahl für eine Memory Card (.ps2) von PCSX2, RetroArch oder einem anderen PS2-Emulator.",
+ "Earlier Save": "Früherer Spielstand",
+ "Every quick save is also kept here, in case one was taken at a bad moment. The newest few stay, then one for every ten minutes of play and the last one on each map before you left it.": "Jeder Schnellspeicherstand wird auch hier aufbewahrt, falls einer in einem ungünstigen Moment entstand. Die neuesten bleiben, danach einer je zehn Spielminuten und der letzte jeder Karte vor dem Verlassen.",
+ "Load Earlier Save": "Diesen Stand laden",
+ "Sidestep Room": "Ausweichspielraum",
+ "How much room an enemy's attack leaves you to step out of it, against the original game. Less room: enemies turn faster to follow you while they wind up, each attack by as much as it needs.": "Wie viel Raum dir ein gegnerischer Angriff zum Ausweichen lässt, verglichen mit dem Originalspiel. Weniger Raum: Gegner drehen sich beim Ausholen schneller zu dir, je Angriff so viel wie nötig.",
+ "100% (Original)": "100% (Original)",
+ "Just now": "Gerade eben",
+ "%lld min ago": "vor %lld Min.",
+ "%lld h ago": "vor %lld Std.",
+ "%lld h %lld min ago": "vor %lld Std. %lld Min.",
+ "1 day ago": "vor 1 Tag",
+ "%lld days ago": "vor %lld Tagen",
+ "%s%sLevel %d, HP %d/%d. Played %u:%02u:%02u.": "%s%sStufe %d, HP %d/%d. Spielzeit %u:%02u:%02u."
 }
