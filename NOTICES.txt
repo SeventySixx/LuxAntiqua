@@ -21,7 +21,10 @@ It does include material that comes from the game:
     the game was built with, from the kfiv-decomp decompilation (content/src/decomp);
   - tables of data from the game's executable, written as C (content/src/game/data);
   - short interface labels typed from the pictures on the disc, and letters drawn to replace the game's
-    (content/src/port/gs/shared).
+    (content/src/port/gs/shared);
+  - subtitles for the opening movie: its English narration written down with the help of speech
+    recognition and checked by ear, and translations of it into French, German, Italian and Spanish
+    (content/src/port/ui/res/subtitles).
 
 The game, and every right in it and in what comes from it, including any picture of the game or of its
 world used by this program, belong to the game's rights holders. The licences below cover only what their

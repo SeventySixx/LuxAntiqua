@@ -346,7 +346,7 @@
  "The voices of the opening movie, from the next time it plays. The ending has no voices to change: its sound is the same in every language, and its words are part of the picture.": "Le voci del filmato di apertura, dalla prossima volta che viene riprodotto. Nel finale non ci sono voci da cambiare: il sonoro è lo stesso in tutte le lingue e le scritte fanno parte delle immagini.",
  "Game's Language": "Lingua del gioco",
  "Movie Subtitles": "Sottotitoli dei filmati",
- "Subtitles over the opening movie, in the game's language. They are read from the subtitles folder in HolyPAL's data folder; without a file there, none show.": "Sottotitoli sul filmato di apertura, nella lingua del gioco. Vengono letti dalla cartella subtitles nella cartella dati di HolyPAL; senza un file lì, non compaiono.",
+ "Subtitles over the opening movie, in the game's language. A file of your own in the subtitles folder of HolyPAL's data folder takes their place.": "Sottotitoli sul filmato di apertura, nella lingua del gioco. Un tuo file nella cartella subtitles, dentro la cartella dati di HolyPAL, prende il loro posto.",
  "Next": "Avanti",
  "Back": "Indietro",
  "Shows more at the sides. Menus and messages stay 4:3.": "Mostra di più ai lati. Menu e messaggi restano in 4:3.",

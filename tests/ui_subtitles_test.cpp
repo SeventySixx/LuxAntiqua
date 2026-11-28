@@ -1,8 +1,11 @@
-// A movie's subtitles (port/ui/subtitles.hpp, HolyPAL): an SRT file read and asked for a moment's line. The lines
-// here are made up.
+// A movie's subtitles (port/ui/subtitles.hpp, HolyPAL): an SRT file read and asked for a moment's line, on made-up
+// lines; and the game's own files, each language with the same times.
 #include "subtitles.hpp"
 
 #include <cstdio>
+#include <fstream>
+#include <iterator>
+#include <string>
 #include <string_view>
 
 namespace {
@@ -43,6 +46,22 @@ int main() {
         EXPECT(ui::subtitle_at(subtitles, -1.0) == nullptr);
     }
     EXPECT(ui::parse_srt("").empty());
+
+    // the game's: every language reads, with English's times, in order and never two at once
+    std::vector<ui::Subtitle> english;
+    for (const char *code : {"en", "fr", "de", "it", "es"}) {
+        std::ifstream file(std::string(KF4_SUBTITLES_DIR) + "/opening." + code + ".srt", std::ios::binary);
+        const std::string text{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+        const std::vector<ui::Subtitle> lines = ui::parse_srt(text);
+        if (english.empty()) {
+            english = lines;
+        }
+        EXPECT(!lines.empty() && lines.size() == english.size());
+        for (size_t i = 0; i < lines.size() && i < english.size(); i++) {
+            EXPECT(lines[i].from == english[i].from && lines[i].to == english[i].to);
+            EXPECT(i == 0 || lines[i].from >= lines[i - 1].to);
+        }
+    }
 
     std::printf("ui_subtitles: %d failure(s)\n", failures);
     return failures != 0;

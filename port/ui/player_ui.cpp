@@ -910,12 +910,13 @@ void hint_follows(const SDL_Event &event) {
 }
 
 // HolyPAL: the opening movie's subtitle at this moment of its sound, else empty. In the game's language, or English
-// when the data folder has no file for it: subtitles/opening.<language>.srt
+// without one: opening.<language>.srt, the player's own in the data folder's subtitles/ before the menu's
 void read_subtitles() {
     static const char *const codes[PORT_LANGUAGE_COUNT] = {"en", "fr", "de", "it", "es"};
     menu.subtitles.clear();
     for (const char *code : {codes[port_language], "en"}) {
-        const std::string path = std::string(port_data_dir()) + "/subtitles/opening." + code + ".srt";
+        const std::string name = std::string("subtitles/opening.") + code + ".srt";
+        const std::string path = std::string(port_data_dir()) + "/" + name;
         size_t size = 0;
         if (void *data = SDL_LoadFile(path.c_str(), &size)) {
             menu.subtitles = ui::parse_srt(std::string_view(static_cast<const char *>(data), size));
@@ -923,8 +924,12 @@ void read_subtitles() {
             std::fprintf(stderr, "[ui] subtitles: %zu from %s\n", menu.subtitles.size(), path.c_str());
             return;
         }
+        if (const UiAsset *file = ui_asset(name)) {
+            menu.subtitles = ui::parse_srt(std::string_view(reinterpret_cast<const char *>(file->data), file->size));
+            std::fprintf(stderr, "[ui] subtitles: %zu, the game's %s\n", menu.subtitles.size(), name.c_str());
+            return;
+        }
     }
-    std::fprintf(stderr, "[ui] subtitles: no opening.<language>.srt in %s/subtitles\n", port_data_dir());
 }
 
 std::string subtitle_now() {

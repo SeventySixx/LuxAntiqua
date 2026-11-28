@@ -477,7 +477,7 @@ if(KF4_USE_PARALLEL_GS AND EXISTS ${CMAKE_SOURCE_DIR}/third_party/parallel-gs/Gr
         set(KF4_UI_RES ${CMAKE_SOURCE_DIR}/port/ui/res)
         file(GLOB_RECURSE KF4_UI_FILES CONFIGURE_DEPENDS RELATIVE ${KF4_UI_RES}
              ${KF4_UI_RES}/*.rml ${KF4_UI_RES}/*.rcss ${KF4_UI_RES}/*.ttf ${KF4_UI_RES}/*.alpha
-             ${KF4_UI_RES}/lang/*.json)
+             ${KF4_UI_RES}/lang/*.json ${KF4_UI_RES}/subtitles/*.srt)
         list(SORT KF4_UI_FILES)
         list(TRANSFORM KF4_UI_FILES PREPEND ${KF4_UI_RES}/ OUTPUT_VARIABLE KF4_UI_FILE_PATHS)
         add_custom_command(OUTPUT ${CMAKE_BINARY_DIR}/ui_assets.cpp
@@ -1130,6 +1130,7 @@ endif()
 # A movie's subtitles (port/ui/subtitles.hpp, HolyPAL)
 add_executable(ui_subtitles_test tests/ui_subtitles_test.cpp port/ui/subtitles.cpp)
 target_include_directories(ui_subtitles_test PRIVATE port/ui)
+target_compile_definitions(ui_subtitles_test PRIVATE KF4_SUBTITLES_DIR="${CMAKE_SOURCE_DIR}/port/ui/res/subtitles")
 set_target_properties(ui_subtitles_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 if(NOT MSVC)
     target_compile_options(ui_subtitles_test PRIVATE -Wall -Wextra -Wshadow)

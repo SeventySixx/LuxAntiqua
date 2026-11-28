@@ -1438,8 +1438,8 @@ const SettingRow general_rows[] = {
      "the same in every language, and its words are part of the picture.",
      RowKind::choice, movie_voices, {}, get_movie_english, set_movie_english, nullptr, nullptr, european_disc},
     {"Movie Subtitles",
-     "Subtitles over the opening movie, in the game's language. They are read from the subtitles folder in HolyPAL's "
-     "data folder; without a file there, none show.",
+     "Subtitles over the opening movie, in the game's language. A file of your own in the subtitles folder of "
+     "HolyPAL's data folder takes their place.",
      RowKind::toggle, on_off, {}, get_movie_subtitles, set_movie_subtitles, nullptr, nullptr, european_disc},
     {"Update Available", "", RowKind::heading, {}, {}, nullptr, nullptr, nullptr, nullptr, update_due},
     {"Update Now", "Closes the game; the launcher downloads and installs the new release and starts again.",

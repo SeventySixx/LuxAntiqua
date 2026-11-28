@@ -171,7 +171,8 @@ messaggi di commit.
   necessarie.
 - **Mai fare commit: li fa l'utente.** Proporre solo i messaggi (in inglese). Niente push, merge, rebase o
   aggiornamenti dei riferimenti dei submodule senza autorizzazione esplicita.
-- Nei commit non entrano immagini disco, dati proprietari del gioco o configurazioni locali.
+- Nei commit non entrano immagini disco, dati proprietari del gioco o configurazioni locali. Eccezione approvata:
+  i sottotitoli del filmato di apertura (`port/ui/res/subtitles/`, D045). Filmati e audio restano fuori.
 - I test non modificano salvataggi e impostazioni personali. Su Windows la cartella dati di HolyPAL è
   `%APPDATA%\holypal` (quella `holyland` è di Holyland: non toccarla):
   per ogni esecuzione di prova puntare `KF4_DATA_DIR` a una cartella separata (una copia, se servono le

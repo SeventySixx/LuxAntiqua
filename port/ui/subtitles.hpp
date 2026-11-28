@@ -1,5 +1,6 @@
-// A movie's subtitles (HolyPAL): an SRT file read and asked for the line of a moment. The files are the player's own,
-// in the data folder's subtitles/ (opening.<language>.srt); the game carries none.
+// A movie's subtitles (HolyPAL): an SRT file read and asked for the line of a moment. The game carries the opening
+// movie's in its five languages (port/ui/res/subtitles/opening.<language>.srt); a file of the same name in the data
+// folder's subtitles/ takes its place.
 //
 // No SDL and no game here: tests/ui_subtitles_test.cpp builds it alone.
 #pragma once
