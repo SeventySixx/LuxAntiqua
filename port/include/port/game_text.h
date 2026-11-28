@@ -1,4 +1,4 @@
-/* The game's text codes as host text (HolyEULand), for what the port draws itself with the game's names: the
+/* The game's text codes as host text (HolyPAL), for what the port draws itself with the game's names: the
    automap and the extended stats. The game's own screens draw the codes with its fonts.
 
    A Latin character is 0x08xx, xx its cell in the half-width page of the game's font: 0x00 to 0x5E are ASCII

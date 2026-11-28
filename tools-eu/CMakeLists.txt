@@ -1,6 +1,6 @@
-# HolyEULand's comparison tools: a build of its own, apart from the game's (README.md).
+# HolyPAL's comparison tools: a build of its own, apart from the game's (README.md).
 cmake_minimum_required(VERSION 3.21)
-project(holyeuland_tools C)
+project(holypal_tools C)
 
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_EXTENSIONS ON)

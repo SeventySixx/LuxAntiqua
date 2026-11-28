@@ -121,13 +121,15 @@ Test scripts in `tools/` (see `tools/README.md`): `boot_test.py`, `frame_test.py
   `game/saves.c` stands in for the game's card layer (`save/save_card.c` and `save/mc.c` are left out of the
   build) and `port/platform/save_files.c` writes the files; the save and load screens skip choosing a card.
 
-## HolyEULand
+## HolyPAL
+
+Il progetto si chiamava HolyEULand fino al 2026-11-28 (D033): le voci storiche di `docs-eu/` usano quel nome.
 
 Tutto ciò che precede sono le istruzioni originali di Holyland: restano valide e non vanno eliminate, riscritte
 o tradotte. Questa sezione le integra. Dove le due parti riguardano dati e salvataggi dell'utente o operazioni
 Git, vale la regola più prudente di questa sezione.
 
-HolyEULand (repository privato `origin`: `SeventySixx/HolyEULand`; `upstream`: `Voicedrew11/holyland`, push
+HolyPAL (repository privato `origin`: `SeventySixx/HolyPAL`; `upstream`: `Voicedrew11/holyland`, push
 disabilitato) mira a realizzare la versione europea (PAL) del porting di King's Field IV, con tutte le lingue del
 disco (En, Fr, De, Es, It) e, come obiettivo desiderato, l'interfaccia del porting tradotta. Per il pubblico è
 solo PAL (la versione americana resta a Holyland), per ora solo Windows, ed è un programma completamente separato
@@ -170,20 +172,20 @@ messaggi di commit.
 - **Mai fare commit: li fa l'utente.** Proporre solo i messaggi (in inglese). Niente push, merge, rebase o
   aggiornamenti dei riferimenti dei submodule senza autorizzazione esplicita.
 - Nei commit non entrano immagini disco, dati proprietari del gioco o configurazioni locali.
-- I test non modificano salvataggi e impostazioni personali. Su Windows la cartella dati di HolyEULand è
-  `%APPDATA%\holyeuland` (quella `holyland` è di Holyland: non toccarla):
+- I test non modificano salvataggi e impostazioni personali. Su Windows la cartella dati di HolyPAL è
+  `%APPDATA%\holypal` (quella `holyland` è di Holyland: non toccarla):
   per ogni esecuzione di prova puntare `KF4_DATA_DIR` a una cartella separata (una copia, se servono le
   impostazioni) e nelle prove automatiche usare `--saves none`.
 
 ### Build locale
 
-Windows 11, LLVM-MinGW (`C:\Tools\llvm-mingw`, Clang), SDL3 in `C:\Tools\SDL3`, preset `holyeuland-dev` in
+Windows 11, LLVM-MinGW (`C:\Tools\llvm-mingw`, Clang), SDL3 in `C:\Tools\SDL3`, preset `holypal-dev` in
 `CMakeUserPresets.json` (non versionato). Dettagli in `docs-eu/PROJECT.md`.
 
 ```sh
-cmake --preset holyeuland-dev
-cmake --build --preset holyeuland-dev
-ctest --test-dir out/holyeuland-dev
+cmake --preset holypal-dev
+cmake --build --preset holypal-dev
+ctest --test-dir out/holypal-dev
 ```
 
 Con il disco PAL il gioco chiede la lingua a ogni avvio: nelle prove automatiche usare

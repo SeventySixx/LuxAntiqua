@@ -291,7 +291,7 @@ private:
             listed->help = "Imports save " + std::to_string(save.number + 1) + " from " + name +
                            (emulator != nullptr ? std::string(" (") + emulator + ")" : std::string()) + ": level " +
                            std::to_string(port_card_save_level(&save)) + ", " + played(port_card_save_minutes(&save)) +
-                           " played. Goes into an empty slot; never replaces a Holyland save.";
+                           " played. Goes into an empty slot; never replaces a HolyPAL save.";
             listed->row.label = listed->label.c_str();
             listed->row.help = listed->help.c_str();
             listed_.push_back(std::move(listed));

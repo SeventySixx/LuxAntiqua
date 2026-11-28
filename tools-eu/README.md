@@ -1,4 +1,4 @@
-# tools-eu: strumenti di confronto di HolyEULand
+# tools-eu: strumenti di confronto di HolyPAL
 
 Confrontano i dischi USA e PAL di King's Field IV. **Leggono soltanto** le immagini. Hanno una build separata:
 non modificano quella del gioco.

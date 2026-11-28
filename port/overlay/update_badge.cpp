@@ -35,7 +35,7 @@ extern "C" {
 
 namespace {
 
-constexpr const char *kProductName = "Holyland"; // what players see it called (launcher/product.h)
+constexpr const char *kProductName = "HolyPAL"; // what players see it called (launcher/product.h)
 constexpr unsigned kPollEveryMs = 5000;
 constexpr unsigned kPollForMs = 60000;
 

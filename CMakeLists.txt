@@ -817,7 +817,7 @@ if(KF4_TESTS)
     add_test(NAME file_replace COMMAND file_replace_test ${CMAKE_CURRENT_BINARY_DIR})
 endif()
 
-# A PS2 executable's bytes by their address, as HolyEULand reads the European disc's tables
+# A PS2 executable's bytes by their address, as HolyPAL reads the European disc's tables
 # (port/platform/ps2_elf.c)
 add_executable(ps2_elf_test tests/ps2_elf_test.c port/platform/ps2_elf.c)
 target_include_directories(ps2_elf_test PRIVATE port/include)

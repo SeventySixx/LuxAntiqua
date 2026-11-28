@@ -515,7 +515,7 @@ bool may_have_buttons(const DecodedTexture &texture) {
 
 namespace {
 
-// The hints' sheet known by its buttons' cells (HolyEULand). The European disc has it with each language's words,
+// The hints' sheet known by its buttons' cells (HolyPAL). The European disc has it with each language's words,
 // and its renderer decodes only the pages the menu's draws read, the rest left zero: neither leaves the whole
 // picture's hash. Its cells hold the USA sheet's buttons on every disc, with each language's CLUT in an order of
 // its own, so a cell's hash is of its indices numbered as they first appear in it. One for each face button

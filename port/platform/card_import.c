@@ -15,7 +15,7 @@
 
    The game's files (save/save_card.c, save/mc.c). In the folder /BASLUS-20318S: the list BASLUS-20318S
    (the three saves' 0x180-byte records, SaveInfo) and save N in BASLUS-20318G0N. The European release
-   (HolyEULand) has BESLES-50920 in BASLUS-20318's place; a card with both folders is read from the European
+   (HolyPAL) has BESLES-50920 in BASLUS-20318's place; a card with both folders is read from the European
    one. Each file is written by Mc_StartWriteChecked: a u32 of the data's size, then the data in 1 KB blocks
    (0x3FB bytes in the first, 0x3FF in each after it), each block's bytes followed by the sum of their
    complements; after the last block's sum a 1 (the end mark), then zeros to a multiple of 0x20. A save's data

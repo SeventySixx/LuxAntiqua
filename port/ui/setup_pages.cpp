@@ -82,7 +82,7 @@ const SetupPage pages[] = {
     {"hands", "Quick Slots", "Swap weapons and spells and use items without opening the menu.", hands_rows,
      PreviewKind::hands},
     {"saves", "Emulator Saves",
-     "Import your King's Field IV saves from PCSX2 or RetroArch. Holyland saves are never replaced.",
+     "Import your King's Field IV saves from PCSX2 or RetroArch. HolyPAL saves are never replaced.",
      emulator_rows, PreviewKind::none},
     {"ready", "Finish", "Press F1, or L3 + R3 on a controller, to open settings at any time.", ready_rows,
      PreviewKind::summary},

@@ -141,7 +141,7 @@ int sceMpegDelete(sceMpeg *mp) {
     if (port_field_is_pal()) {
         port_event("movie: the fields back at 59.94 a second");
     }
-    port_field_rate_want_pal(0); /* (HolyEULand, port/field_rate.h) */
+    port_field_rate_want_pal(0); /* (HolyPAL, port/field_rate.h) */
     mpeg2_free(&s->decoder);
     __atomic_fetch_sub(&decoders, 1, __ATOMIC_RELEASE);
     free(s);
@@ -698,7 +698,7 @@ static void output_picture(sceMpeg *mp, int index, void *rgb32, int mb_limit) {
     convert_picture(s, s->decoder.frames[index], rgb32, mb_limit);
 }
 
-/* HolyEULand: the game's player shows each picture two fields, so a 25 pictures-a-second movie (the European
+/* HolyPAL: the game's player shows each picture two fields, so a 25 pictures-a-second movie (the European
    disc's) wants 50 fields a second while it plays (port/field_rate.h); any other stays at the NTSC rate */
 static void follow_frame_rate(const Mpeg2Decoder *d) {
     int pal = d->have_sequence && d->frame_rate_code == 3;

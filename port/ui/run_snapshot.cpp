@@ -83,7 +83,7 @@ RunSnapshot read_profile_run() {
 std::string run_text(const RunSnapshot &run) {
     std::string text;
     char line[400];
-    std::snprintf(line, sizeof(line), "Holyland profile run: %.1f s, %llu pictures, GPU %.2f ms a picture\n", run.seconds,
+    std::snprintf(line, sizeof(line), "HolyPAL profile run: %.1f s, %llu pictures, GPU %.2f ms a picture\n", run.seconds,
                   (unsigned long long)run.pictures, run.gpu_ms_per_picture);
     text += line;
     for (const SampledThread &t : run.threads) {

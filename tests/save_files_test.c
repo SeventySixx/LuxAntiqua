@@ -446,7 +446,7 @@ static void card_import(void) {
     check("and imported", port_saves_import_card(folder_card) == 1 && port_save_record(1, NULL) == PORT_SAVE_OK);
     remove_folder_card(folder_card);
 
-    /* the European release's (HolyEULand): an image and a folder card */
+    /* the European release's (HolyPAL): an image and a folder card */
     card_code = "BESLES-50920";
     remove_all();
     check("a European card image is written", write_card(path, 528));

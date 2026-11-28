@@ -8,10 +8,10 @@
 // starts). Returns true once, when a notice is newly due.
 bool update_badge_poll(unsigned now_ms);
 
-// "Holyland 0.2.0" or "Holyland (developer's build abc1234)"
+// "HolyPAL 0.2.0" or "HolyPAL (developer's build abc1234)"
 const char *update_badge_version_line();
 
-// For the player menu (port/ui/settings_rows.cpp): an update is due and not put off; what it says ("Holyland v0.3.0 is
+// For the player menu (port/ui/settings_rows.cpp): an update is due and not put off; what it says ("HolyPAL v0.3.0 is
 // out. You have 0.2.0."); its release page opened in the browser; this version skipped for good
 bool update_badge_due();
 const char *update_badge_summary();

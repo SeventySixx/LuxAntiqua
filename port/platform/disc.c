@@ -245,7 +245,7 @@ static void list_archive(void) {
     free(toc);
 }
 
-/* ---- The European disc (HolyEULand) -----------------------------------------------------------
+/* ---- The European disc (HolyPAL) -----------------------------------------------------------
    It has no KF4.DAT: an archive for each language, and the opening and ending movies for each. The game's
    code asks for the USA names, so a language's files are listed as further names of theirs: one whole list
    for each language, made when the disc opens, and the one in use swapped (port_disc_set_language). Its

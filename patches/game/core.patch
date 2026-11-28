@@ -1496,7 +1496,7 @@ index 608506cc622493703936bd88ef11da2034bd713b..a609b448fd8abef996a5fc7af38eea53
      time->min = BCD2DEC(time->min);
      time->hour = BCD2DEC(time->hour);
 diff --git a/src/game/core/system.c b/src/game/core/system.c
-index d8fb9aac24ace72bfc11c16896369294b8455f2c..dd61a5582ea2541a2fff7fae082f51534367afdc 100644
+index d8fb9aac24ace72bfc11c16896369294b8455f2c..727a4388e04df97e75d9d6539e86529058939b46 100644
 --- a/src/game/core/system.c
 +++ b/src/game/core/system.c
 @@ -6,6 +6,12 @@
@@ -1565,7 +1565,7 @@ index d8fb9aac24ace72bfc11c16896369294b8455f2c..dd61a5582ea2541a2fff7fae082f5153
  /* Plays the opening movie KF4OP.PSS, which START skips (opening_movie_skipped then set), then resets both double buffers'
     frame registers and the draw state, and swaps. */
 -void Movie_PlayOpening(void) {
-+/* HolyEULand: the opening movie's steps, which the European release takes for its publisher's logo too */
++/* HolyPAL: the opening movie's steps, which the European release takes for its publisher's logo too */
 +static void play_skippable_movie(char *path) {
      s64 temp;
      char buf[0x40]; /* unused, but retail reserves the 0x40 bytes */
@@ -1593,7 +1593,7 @@ index d8fb9aac24ace72bfc11c16896369294b8455f2c..dd61a5582ea2541a2fff7fae082f5153
 +    play_skippable_movie(opening_movie_path);
 +}
 +
-+/* HolyEULand: the European release's publisher logo, a movie (ui/title.c, Title_InitLogos) */
++/* HolyPAL: the European release's publisher logo, a movie (ui/title.c, Title_InitLogos) */
 +void Movie_PlayEuropeanLogo(void) {
 +    static char path[] = "cdrom0:\\DATA\\M3PSS.PSS;1";
 +

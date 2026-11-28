@@ -606,7 +606,7 @@ void write(State &s) {
 
 std::string everything_text(const State &s) {
     const FrameSnapshot &f = s.frames;
-    std::string text = format("Holyland profiler: last %.0f s, %.1f pictures a second over %zu: %.2f ms average, "
+    std::string text = format("HolyPAL profiler: last %.0f s, %.1f pictures a second over %zu: %.2f ms average, "
                               "%.2f p99, %.2f most; spikes over %.1f ms: %zu\n",
                               FrameReader::WINDOW_SECONDS, f.per_second, f.window_frames, f.avg_ms, f.p99_ms,
                               f.most_ms, f.spike_ms, f.spikes.size());
