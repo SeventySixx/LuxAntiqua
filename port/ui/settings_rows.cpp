@@ -8,6 +8,8 @@
 #include <iterator>
 #include <string_view>
 
+#include <SDL3/SDL_events.h>
+
 extern "C" {
 #include "port/antialias.h"
 #include "port/automap.h"
@@ -20,7 +22,6 @@ extern "C" {
 #include "port/overlay.h"
 #include "port/platform.h"
 #include "port/player_ui.h"
-#include "port/problem_report.h"
 #include "port/quicksave.h"
 #include "port/scene_depth.h"
 #include "port/settings.h"
@@ -1400,13 +1401,18 @@ const SettingRow general_rows[] = {
      set_pause},
 };
 
-const SettingRow report_rows[] = {
-    {"Make a Report",
-     "Saves a report file (.zip) and opens GitHub's issue form in your browser. Drag the file into the form.\n"
-     "It holds the game's log, your PC's details, your settings, a picture of the game and your saves, with your "
-     "user and computer names taken out. The game sends nothing itself.",
-     RowKind::action, {}, {}, nullptr, nullptr, port_report_start, nullptr, nullptr, nullptr, nullptr,
-     port_report_message},
+// ---- Quit (HolyPAL: in place of Report an Issue) ---------------------------------------------------------------------
+// The game's own way out (port/sdk/libpad.c), the same as closing the window: the settings are saved as it exits
+void quit_to_desktop() {
+    SDL_Event quit{};
+    quit.type = SDL_EVENT_QUIT;
+    SDL_PushEvent(&quit);
+}
+
+const SettingRow quit_rows[] = {
+    {"Quit Game",
+     "Closes the game and goes back to the desktop, as closing the window does. What you have not saved is lost.",
+     RowKind::action, {}, {}, nullptr, nullptr, quit_to_desktop},
 };
 
 const SettingRow cheats_rows[] = {
@@ -1498,7 +1504,7 @@ const SettingTab tabs[] = {
     {"controls", "Controls", controls_rows},    {"keys", "Key Bindings", binding_rows},
     {"gameplay", "Gameplay", gameplay_rows},    {"interface", "Interface", interface_rows},
     {"general", "General", general_rows},       {"cheats", "Cheats", cheats_rows, cheats_shown},
-    {"report", "Report an Issue", report_rows},
+    {"quit", "Quit to Desktop", quit_rows},
 };
 
 bool tab_shown(const SettingTab &tab) {
