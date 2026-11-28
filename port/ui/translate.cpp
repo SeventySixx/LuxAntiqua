@@ -43,6 +43,19 @@ const char *const kFixed[] = {
     "asked for: taken once you are in play",
     // over the game while the renderer gets ready (player_ui.cpp)
     "Preparing shaders... %d%%",
+    // the first-start setup: its keys' prompts (player_ui.cpp)
+    "Next", "Back",
+    // its previews (setup_view.cpp)
+    "Shows more at the sides. Menus and messages stay 4:3.", "4:3 with black bars at the sides.",
+    "Quick slots off. Equip items from the menu.", "Spell, item and weapon slots, shown larger than in game.",
+    "Move and Strafe", "Move and Turn", "Look", "Look Up and Down", "Swap Quick Slots", "Run (Hold)", "Interact",
+    "Rebind keys and buttons in F1 > Key Bindings.",
+    // the emulators' saves it imports (emulator_saves.cpp)
+    "Save %d, Level %d",
+    "Imports save %d from %s: level %d, %s played. Goes into an empty slot; never replaces a HolyPAL save.",
+    "Imported to slot %d", "Already in slot %d", "Import to slot %d", "No free slot", "No file chooser",
+    "Already listed", "Cannot read the file", "Not a PS2 memory card", "No King's Field IV saves", "Saves damaged",
+    "1 save found", "%d saves found",
 };
 
 } // namespace

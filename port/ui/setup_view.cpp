@@ -9,6 +9,7 @@
 
 #include "key_glyphs.hpp"
 #include "rows_rml.hpp"
+#include "translate.hpp" // (HolyPAL: tr() where a text is drawn)
 
 #include "port/hands.h"
 
@@ -35,7 +36,7 @@ std::string placed(const char *element, const char *classes, float left, float t
 
 std::string caption(const char *text) {
     std::string out = "<caption>";
-    rml_escaped(out, text);
+    rml_escaped(out, tr(text));
     return out + "</caption>";
 }
 
@@ -117,7 +118,7 @@ std::string key_of(int action) {
 
 void line(std::string &out, const std::string &keys, const char *what) {
     out += "<legend>" + keys + "<what>";
-    rml_escaped(out, what);
+    rml_escaped(out, tr(what));
     out += "</what></legend>";
 }
 
@@ -157,16 +158,16 @@ std::string summary(const SetupFlow &flow) {
                 continue;
             }
             lines += "<line><label>";
-            rml_escaped(lines, rows.row(page, row).label);
+            rml_escaped(lines, tr(rows.row(page, row).label));
             lines += "</label><value>";
-            rml_escaped(lines, rows.value_text(page, row));
+            rml_escaped(lines, tr(rows.value_text(page, row).c_str()));
             lines += "</value></line>";
         }
         if (lines.empty()) {
             continue;
         }
         out += "<h3>";
-        rml_escaped(out, pages[size_t(page)].title);
+        rml_escaped(out, tr(pages[size_t(page)].title));
         out += "</h3>" + lines;
     }
     return out + "</preview>";
@@ -198,7 +199,7 @@ std::string setup_steps_rml(const SetupFlow &flow) {
         out += page == flow.page() ? " selected" : "";
         out += page < flow.page() || page <= flow.pages_reached() ? " reached" : "";
         out += "\">";
-        rml_escaped(out, pages[size_t(page)].title);
+        rml_escaped(out, tr(pages[size_t(page)].title));
         out += "</tab>";
     }
     return out;
@@ -207,9 +208,9 @@ std::string setup_steps_rml(const SetupFlow &flow) {
 std::string setup_heading_rml(const SetupFlow &flow) {
     const SetupPage &page = setup_pages()[size_t(flow.page())];
     std::string out;
-    rml_escaped(out, page.title);
+    rml_escaped(out, tr(page.title));
     out += "<intro>";
-    rml_escaped(out, page.intro);
+    rml_escaped(out, tr(page.intro));
     return out + "</intro>";
 }
 

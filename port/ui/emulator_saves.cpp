@@ -1,5 +1,6 @@
 // Saves brought over from PCSX2 or RetroArch (port/ui/emulator_saves.hpp)
 #include "emulator_saves.hpp"
+#include "translate.hpp" // (HolyPAL: the composed texts)
 
 #include <SDL3/SDL.h>
 
@@ -97,6 +98,13 @@ std::string utf8(const fs::path &path) {
     return std::string(text.begin(), text.end());
 }
 
+// HolyPAL: a text written with numbers, in the menu's language (translate.hpp: its format is the table's key)
+template <class... Values> std::string written(const char *format, Values... values) {
+    char text[512];
+    std::snprintf(text, sizeof(text), tr(format), values...);
+    return text;
+}
+
 // "31h 05m"
 std::string played(int minutes) {
     char text[32];
@@ -104,8 +112,8 @@ std::string played(int minutes) {
     return text;
 }
 
-std::string slot_text(const char *what, int slot) {
-    return std::string(what) + " " + std::to_string(slot + 1);
+std::string slot_text(const char *format, int slot) {
+    return written(format, slot + 1);
 }
 
 // ---- The list ------------------------------------------------------------------------------------------------------
@@ -203,15 +211,15 @@ public:
     std::string state(int save) const override {
         const Listed &listed = *listed_[size_t(save)];
         if (listed.imported_to >= 0) {
-            return slot_text("Imported to slot", listed.imported_to);
+            return slot_text("Imported to slot %d", listed.imported_to);
         }
         if (listed.held_in >= 0) {
-            return slot_text("Already in slot", listed.held_in);
+            return slot_text("Already in slot %d", listed.held_in);
         }
         if (listed.slot < 0) {
             return "No free slot";
         }
-        return slot_text("Import to slot", listed.slot);
+        return slot_text("Import to slot %d", listed.slot);
     }
 
     bool importable(int save) const override {
@@ -286,12 +294,12 @@ private:
             listed->card = card;
             listed->save = std::make_unique<PortCardSave>(saves->saves[i]);
             const PortCardSave &save = *listed->save;
-            listed->label = "Save " + std::to_string(save.number + 1) + ", Level " +
-                            std::to_string(port_card_save_level(&save));
-            listed->help = "Imports save " + std::to_string(save.number + 1) + " from " + name +
-                           (emulator != nullptr ? std::string(" (") + emulator + ")" : std::string()) + ": level " +
-                           std::to_string(port_card_save_level(&save)) + ", " + played(port_card_save_minutes(&save)) +
-                           " played. Goes into an empty slot; never replaces a HolyPAL save.";
+            listed->label = written("Save %d, Level %d", save.number + 1, port_card_save_level(&save));
+            const std::string from = name + (emulator != nullptr ? std::string(" (") + emulator + ")" : std::string());
+            listed->help = written("Imports save %d from %s: level %d, %s played. Goes into an empty slot; never "
+                                   "replaces a HolyPAL save.",
+                                   save.number + 1, from.c_str(), port_card_save_level(&save),
+                                   played(port_card_save_minutes(&save)).c_str());
             listed->row.label = listed->label.c_str();
             listed->row.help = listed->help.c_str();
             listed_.push_back(std::move(listed));
@@ -332,8 +340,9 @@ private:
             break;
         }
         chosen_.push_back(card);
-        chosen_text_ = found == 0 ? "No King's Field IV saves" : found == 1 ? "1 save found"
-                                                                            : std::to_string(found) + " saves found";
+        chosen_text_ = found == 0   ? std::string("No King's Field IV saves")
+                       : found == 1 ? std::string("1 save found")
+                                    : written("%d saves found", found);
         refresh();
     }
 

@@ -40,6 +40,7 @@
 #include "settings_rows.hpp"
 #include "subtitles.hpp"
 #include "setup_model.hpp"
+#include "setup_pages.hpp"
 #include "setup_view.hpp"
 #include "translate.hpp"
 #include "ui_assets.hpp"
@@ -284,8 +285,11 @@ void apply(ui::MenuResult result) {
     }
 }
 
+void choose_language();
+
 // The setup, from its first page; again: from the menu (Cancel puts back what was there)
 void start_setup(ui::SetupStart start) {
+    choose_language(); // (HolyPAL: before its rows are made: the saves it lists are written in that language)
     SDL_Gamepad *pad = first_pad();
     menu.setup.open(start, port_settings_found() != 0, pad != nullptr ? ui::SetupDevice::pad : ui::SetupDevice::keyboard);
     std::fprintf(stderr, "[ui] setup opens (%s)\n", start == ui::SetupStart::first ? "the first start" : "from the menu");
@@ -639,11 +643,8 @@ void choose_language() {
     static const char *const game_codes[PORT_LANGUAGE_COUNT] = {"en", "fr", "de", "it", "es"};
     const std::string_view game = port_region_language_chosen() ? game_codes[port_language] : "";
     const std::string system = system_language();
-    // the first-start setup stays in English until its own texts are translated: it draws the menu's rows
-    const std::string_view code =
-        menu.in_setup ? "en"
-                      : ui::ui_language_code(ui::LanguageSetting(port_settings.language),
-                                             port_options.language != nullptr, game, system);
+    const std::string_view code = ui::ui_language_code(ui::LanguageSetting(port_settings.language),
+                                                       port_options.language != nullptr, game, system);
     static std::string current = "en";
     if (code != current) {
         current = code;
@@ -1192,6 +1193,18 @@ extern "C" int port_player_ui_check_translations(void) {
             for (const ui::Choice &choice : row.choices) {
                 drawn.push_back(choice.label);
             }
+        }
+    }
+    for (const ui::SetupPage &page : ui::setup_pages()) { // (the setup's pages and its own rows)
+        drawn.push_back(page.title);
+        drawn.push_back(page.intro);
+    }
+    for (int own = int(ui::SetupOwn::card_ps2); own <= int(ui::SetupOwn::emulator_browse); own++) {
+        const ui::SettingRow &row = ui::setup_own_row(ui::SetupOwn(own));
+        drawn.push_back(row.label);
+        drawn.push_back(row.help);
+        for (const ui::Choice &choice : row.choices) {
+            drawn.push_back(choice.label);
         }
     }
     size_t problems = 0;
