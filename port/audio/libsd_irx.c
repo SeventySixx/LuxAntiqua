@@ -4,7 +4,8 @@
    repository; without them the SPU2 keeps its built-in values (psx-spx's presets).
 
    Adapted from ico-pc's port/audio/libsd_irx.c (MIT, see third_party/ico-audio/LICENSE): KF4's
-   LIBSD.IRX is the same build as ICO's (26285 bytes), with the tables at the same addresses. */
+   LIBSD.IRX is the same build as ICO's (26285 bytes), with the tables at the same addresses. The
+   European disc has another build (HolyEULand), with the same tables 0x130 bytes lower. */
 #include <stdlib.h>
 #include <string.h>
 
@@ -15,14 +16,24 @@
 #include "spu2_sd.h"
 
 #define LIBSD_IRX_PATH "\\IOP\\LIBSD.IRX;1"
-#define LIBSD_IRX_SIZE 26285u
-/* Module addresses in .data, found through the code that reads them: sceSdSetEffectAttr loads
-   sizes[mode] from 0x41C8 and copies the 0x44-byte preset at 0x41F0 + mode * 0x44; InitVoices
-   writes 16 halfwords from 0x4A60 to the data port */
-#define LIBSD_SIZES_ADDR 0x41C8u   /* 10 x u32, the work area's size in 8-byte units */
-#define LIBSD_PRESETS_ADDR 0x41F0u /* 10 x {u32 flags; u16 regs[32]} */
 #define LIBSD_PRESET_BYTES 0x44u
-#define LIBSD_IDLE_ADDR 0x4A60u    /* 16 bytes */
+
+/* A build of the module, told by its size, and its tables' module addresses in .data */
+typedef struct {
+    uint32_t size;    /* the file's */
+    uint32_t sizes;   /* 10 x u32, the work area's size in 8-byte units */
+    uint32_t presets; /* 10 x {u32 flags; u16 regs[32]} */
+    uint32_t idle;    /* 16 bytes */
+} LibsdBuild;
+
+/* The USA disc's addresses were found through the code that reads them: sceSdSetEffectAttr loads
+   sizes[mode] from 0x41C8 and copies the 0x44-byte preset at 0x41F0 + mode * 0x44; InitVoices
+   writes 16 halfwords from 0x4A60 to the data port. The European disc's are where the same bytes
+   are in its module. */
+static const LibsdBuild libsd_builds[] = {
+    {26285u, 0x41C8u, 0x41F0u, 0x4A60u}, /* SLUS-20318 */
+    {25173u, 0x4098u, 0x40C0u, 0x4930u}, /* SLES-50920 */
+};
 
 typedef struct {
     spu2_reverb_preset presets[SPU2_REVERB_MODES];
@@ -46,7 +57,7 @@ static long data_off(uint32_t sh_addr, uint32_t sh_off, uint32_t sh_size, uint32
 }
 
 /* The tables of a whole LIBSD.IRX image, with structural checks; NULL, or why not */
-static const char *libsd_parse(const uint8_t *irx, size_t len, LibsdValues *out) {
+static const char *libsd_parse(const uint8_t *irx, size_t len, const LibsdBuild *build, LibsdValues *out) {
     static const uint8_t elf_magic[4] = {0x7F, 'E', 'L', 'F'};
     uint32_t shoff, shentsize, shnum, shstrndx, str_off, str_size;
     uint32_t d_addr = 0, d_off = 0, d_size = 0;
@@ -89,9 +100,9 @@ static const char *libsd_parse(const uint8_t *irx, size_t len, LibsdValues *out)
     if (d_off > len || d_size > len - d_off) {
         return ".data runs past the file";
     }
-    o_sizes = data_off(d_addr, d_off, d_size, LIBSD_SIZES_ADDR, 4u * SPU2_REVERB_MODES);
-    o_presets = data_off(d_addr, d_off, d_size, LIBSD_PRESETS_ADDR, LIBSD_PRESET_BYTES * SPU2_REVERB_MODES);
-    o_idle = data_off(d_addr, d_off, d_size, LIBSD_IDLE_ADDR, SPU2_SD_IDLE_BLOCK_BYTES);
+    o_sizes = data_off(d_addr, d_off, d_size, build->sizes, 4u * SPU2_REVERB_MODES);
+    o_presets = data_off(d_addr, d_off, d_size, build->presets, LIBSD_PRESET_BYTES * SPU2_REVERB_MODES);
+    o_idle = data_off(d_addr, d_off, d_size, build->idle, SPU2_SD_IDLE_BLOCK_BYTES);
     if (o_sizes < 0 || o_presets < 0 || o_idle < 0) {
         return "the tables are not inside .data";
     }
@@ -132,23 +143,34 @@ static const char *libsd_parse(const uint8_t *irx, size_t len, LibsdValues *out)
 /* After spu2_reset: installs the disc's tables, or says why the built-in ones stay */
 void port_audio_load_libsd(void) {
     static LibsdValues values;
+    const LibsdBuild *build = NULL;
     uint32_t lsn;
     uint32_t size;
+    size_t i;
     uint8_t *image = NULL;
     const char *why = NULL;
     unsigned differ = 0;
     int m;
 
     if (!port_disc_find(LIBSD_IRX_PATH, &lsn, &size)) {
+        size = 0;
+    } else {
+        for (i = 0; i < sizeof(libsd_builds) / sizeof(libsd_builds[0]); i++) {
+            if (libsd_builds[i].size == size) {
+                build = &libsd_builds[i];
+            }
+        }
+    }
+    if (size == 0) {
         why = "the disc has no \\IOP\\LIBSD.IRX";
-    } else if (size != LIBSD_IRX_SIZE) {
-        why = "\\IOP\\LIBSD.IRX is not the build these addresses are for (its size)";
+    } else if (build == NULL) {
+        why = "\\IOP\\LIBSD.IRX is not a build these addresses are known for (its size)";
     } else if ((image = malloc((size + DISC_SECTOR_SIZE - 1) / DISC_SECTOR_SIZE * DISC_SECTOR_SIZE)) == NULL) {
         why = "no memory";
     } else if (!port_disc_read(lsn, (size + DISC_SECTOR_SIZE - 1) / DISC_SECTOR_SIZE, image)) {
         why = "\\IOP\\LIBSD.IRX cannot be read";
     } else {
-        why = libsd_parse(image, size, &values);
+        why = libsd_parse(image, size, build, &values);
     }
     free(image);
     if (why != NULL) {
