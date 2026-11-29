@@ -12,7 +12,7 @@ Lux Antiqua is an unofficial project made by enthusiasts. It is not affiliated w
 
 **Work in progress. No release has been published yet.** Windows 64-bit only, for now.
 
-The game starts, runs and has been played in parts on Windows. The menus and the first-start setup in their translations, the opening movie and its subtitles have been tried in play. A full playthrough with the European disc has not been done yet, and these have not been tried in play: the screens that trade for materials, going back to the title menu from the brightness screen, the ending movie and the credits.
+The game starts, runs and has been played in parts on Windows. The menus and the first-start setup in their translations, the opening movie and its subtitles, the interaction prompt, the import of the North American text and the optional Italian translation have been tried in play, in parts. A full playthrough with the European disc has not been done yet, and these have not been tried in play: the screens that trade for materials, going back to the title menu from the brightness screen, the ending movie and the credits.
 
 ## What Lux Antiqua adds for the European release
 
@@ -21,24 +21,32 @@ The game starts, runs and has been played in parts on Windows. The menus and the
 - One **Language** setting for the game and the port's menu. It starts in your system's language (English if the disc doesn't have it), without asking; *Ask at Start* brings back the original language screen. The menu changes at once, the game at its next start
 - Movies play at their 25 frames a second, in step with their sound, and the European release's extra logo movie is shown
 - Importing saves from European PS2 memory cards
-- Sharper versions of the European disc's font, accented letters included, and of its menu words; button prompts for keyboard and controller
+- Sharper versions of the European disc's font, accented letters included, and of its menu words and drawn menu buttons; button prompts for keyboard and controller
+- On a first start the game is limited to 60 frames a second, with VSync off; both can be changed
 
 **The original English, optional**
 - The European English is a different translation from the North American one. With your own disc of the North American release, the launcher or the F1 menu imports its dialogue, names, menu words and signs into your data folder; the disc is not needed after. Nothing of that text comes with Lux Antiqua
+
+**New translations, optional**
+- Lux Antiqua can use a translation file in place of the disc's text while the game is in that file's language. New Italian, French, German and Spanish translations have been made from the North American text with an AI model. They are separate files: **the program, its source and its package include none of them**. (For English, use the original text above)
+- Import a file with **Import translation** in the launcher, or in the F1 menu under *General > Import Translation*. Lux Antiqua keeps its own copy in its data folder, one for each language, and uses it from the next start. With **Translation** set to **Disc's** in the F1 menu, the disc's text comes back. A new version of a file has to be imported again
+- A file can replace dialogue and messages, the names of items, spells and trade materials, menu words, the words on the drawn menu buttons (only with the sharp font) and the signs in the world. Whatever it doesn't have stays as on the disc. It isn't used while the North American English is
+- It is not used for the ending movie, the title screen's choices or the other pictures with text
+- The new Italian translation has been tried in parts in play. The French, German and Spanish ones have not, and have not been reviewed by native speakers
 
 **The opening movie**
 - On a first start it speaks English, with subtitles if the game's language isn't English; both can be changed
 - Optional **English voices** in any game language
 - Optional **subtitles** in English, French, German, Italian and Spanish. A file of your own in the `subtitles` folder of the data folder replaces the built-in one
 
-The ending movie needs neither: its sound is the same in every language, and its text is part of the picture.
+The ending movie needs neither: its sound is the same in every language, and its text is part of the picture. Its captions stay as the disc has them, mistakes included.
 
 **In play**
-- An interaction prompt: the name of what you face, at the bottom of the screen, when you are close enough to use it. A person's name shows once you have met them. It can be turned off
+- An interaction prompt: the name of what you face, at the bottom of the screen, when you are close enough to use it. A person's name shows once you have met them; until then they are a stranger. It can be turned off
 
 **The port's own interface**
 - The F1 menu and the first-start setup in all five languages
-- The launcher in your system's language, English otherwise
+- The launcher in your system's language, English otherwise. It also imports the North American text and translation files
 - *Quit to Desktop* in the F1 menu
 
 The extended stats and the automap are in the menu's language too. The notices shown over the game, compiler output and crash reports are in English. The French, German and Spanish texts (menu, launcher, automap, stats and subtitles) have not been reviewed by people who know those languages.
@@ -75,7 +83,7 @@ Lux Antiqua does not include the game's disc or its files, and does not help obt
 
 ## How it is distributed
 
-A package holds the launcher, the source and the tools to build it. On the first start the launcher checks your disc and builds the game on your computer; it builds it again when the package changes. Lux Antiqua's data (settings, saves, builds and logs) is in `%APPDATA%\luxantiqua`.
+A package, a zip or an installer in the five languages, holds the launcher, the source and the tools to build it. On the first start the launcher checks your disc and builds the game on your computer; it builds it again when the package changes. Lux Antiqua's data (settings, saves, imported texts and logs) is in `%APPDATA%\luxantiqua`; the built game is in `%LOCALAPPDATA%\luxantiqua\builds`. Uninstalling removes the built game and leaves your settings and saves.
 
 ## Building from source
 
@@ -91,10 +99,10 @@ ctest --test-dir out/windows-clang
 out/windows-clang/kf4 --disc <image or folder>
 ```
 
-The Windows package is made from Git Bash (always give `VERSION`):
+The Windows package is made from Git Bash (always give `VERSION`). It makes the zip, and the installer too when Inno Setup 6's `iscc` is on the `PATH`:
 
 ```sh
-VERSION=0.1.0 OUT="$PWD/out/dist" bash packaging/windows/build-windows.sh
+VERSION=<version> OUT="$PWD/out/dist" bash packaging/windows/build-windows.sh
 ```
 
 The launcher is its own CMake project in `launcher/`. The `decomp/` submodule is read-only: changes to the game's code are patches in `patches/` (see [CLAUDE.md](CLAUDE.md)).
