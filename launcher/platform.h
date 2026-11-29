@@ -15,7 +15,7 @@
 
 #include "port/exit_codes.h" // PORT_EXIT_GPU_LOST
 
-#include "launcher_text.h" // (HolyPAL: tr_mark)
+#include "launcher_text.h" // (Lux Antiqua: tr_mark)
 
 namespace launcher {
 

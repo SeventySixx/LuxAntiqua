@@ -30,7 +30,7 @@ extern "C" {
 #include "port/platform.h"
 #include "port/settings.h"
 #include "port/stats.h"
-#include "port/tr.h" // HolyPAL
+#include "port/tr.h" // Lux Antiqua
 }
 
 namespace {
@@ -267,14 +267,14 @@ void effects_section(const PortStatsSnapshot &s) {
 void panel() {
     const ImGuiViewport *viewport = ImGui::GetMainViewport();
     float em = ImGui::GetFontSize();
-    float column = em * 19.0f; // (HolyPAL: translated lines are longer)
+    float column = em * 19.0f; // (Lux Antiqua: translated lines are longer)
 
     ImGui::SetNextWindowPos(ImVec2(viewport->WorkPos.x + viewport->WorkSize.x - em * 0.6f, viewport->WorkPos.y + em * 0.6f),
                             ImGuiCond_FirstUseEver, ImVec2(1.0f, 0.0f));
     ImGui::SetNextWindowBgAlpha(0.86f);
     ImGuiWindowFlags flags = ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoFocusOnAppearing |
                              ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoNav;
-    // (HolyPAL: the title in the language, the window known by its own name in any)
+    // (Lux Antiqua: the title in the language, the window known by its own name in any)
     const std::string name = std::string(port_tr("Extended stats")) + "###Extended stats";
     if (!ImGui::Begin(name.c_str(), nullptr, flags)) {
         ImGui::End();

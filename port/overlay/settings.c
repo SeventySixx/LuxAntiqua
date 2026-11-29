@@ -204,7 +204,7 @@ static void make_folders(const char *folder) {
 }
 
 /* ---- Reading ---------------------------------------------------------------------------------- */
-/* settings.json's names for PortSettings.language (HolyPAL) */
+/* settings.json's names for PortSettings.language (Lux Antiqua) */
 static const char *const language_names[PORT_LANGUAGE_SETTING_COUNT] = {"auto", "en", "fr", "de",
                                                                       "it",   "es", "ask"};
 

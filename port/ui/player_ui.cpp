@@ -165,7 +165,7 @@ struct Menu {
     // what each part of the page was last given, so RmlUi lays out again only what changed
     std::string tabs_rml, heading_rml, version_rml, rows_rml, help_rml, prompts_rml, hint_rml, notice_rml, building_rml;
     std::string movietext_rml;
-    // HolyPAL: the opening movie's subtitles, read when it starts (so a file edited meanwhile is read again)
+    // Lux Antiqua: the opening movie's subtitles, read when it starts (so a file edited meanwhile is read again)
     std::vector<ui::Subtitle> subtitles;
     bool subtitles_read = false;
     bool body_setup = false; // the document's body.setup, as last set
@@ -289,7 +289,7 @@ void choose_language();
 
 // The setup, from its first page; again: from the menu (Cancel puts back what was there)
 void start_setup(ui::SetupStart start) {
-    choose_language(); // (HolyPAL: before its rows are made: the saves it lists are written in that language)
+    choose_language(); // (Lux Antiqua: before its rows are made: the saves it lists are written in that language)
     SDL_Gamepad *pad = first_pad();
     menu.setup.open(start, port_settings_found() != 0, pad != nullptr ? ui::SetupDevice::pad : ui::SetupDevice::keyboard);
     std::fprintf(stderr, "[ui] setup opens (%s)\n", start == ui::SetupStart::first ? "the first start" : "from the menu");
@@ -608,7 +608,8 @@ void light_logo() {
 static_assert(int(ui::LanguageSetting::automatic) == PORT_LANGUAGE_SETTING_AUTO &&
               int(ui::LanguageSetting::ask) == PORT_LANGUAGE_SETTING_ASK);
 
-// The interface's language (HolyPAL, translate.hpp): the "language" setting's. Its table is the menu's own file lang/<code>.json, read when first wanted.
+// The interface's language (Lux Antiqua, translate.hpp): the "language" setting's. Its table is the menu's own file
+// lang/<code>.json, read when first wanted.
 bool load_language(const std::string &code) {
     static std::string loaded; // (the codes read, each between commas)
     if (!ui::has_translation(code) || loaded.find("," + code + ",") != std::string::npos) {
@@ -917,7 +918,7 @@ void hint_follows(const SDL_Event &event) {
     }
 }
 
-// HolyPAL: the opening movie's subtitle at this moment of its sound, else empty. In the game's language, or English
+// Lux Antiqua: the opening movie's subtitle at this moment of its sound, else empty. In the game's language, or English
 // without one: opening.<language>.srt, the player's own in the data folder's subtitles/ before the menu's
 void read_subtitles() {
     static const char *const codes[PORT_LANGUAGE_COUNT] = {"en", "fr", "de", "it", "es"};
@@ -1248,7 +1249,7 @@ extern "C" int port_player_ui_open(void) {
 
 extern "C" int port_player_ui_visible(void) {
     if (menu.ready) {
-        choose_language(); // (HolyPAL: the automap and the stats are drawn with the menu closed too)
+        choose_language(); // (Lux Antiqua: the automap and the stats are drawn with the menu closed too)
     }
     // (a hint waiting for the start of play: port_player_ui_draw watches for it)
     return menu.ready && (menu.open || menu.hint.waiting || hint_opacity() > 0.0f || !notice_now().empty() ||

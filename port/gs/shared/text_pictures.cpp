@@ -230,7 +230,7 @@ bool paint_glow(const Canvas &c, const Box &b) {
     return true;
 }
 
-// The European buttons' glow (HolyPAL). Their words are often so long that few columns, or none, are left beside
+// The European buttons' glow (Lux Antiqua). Their words are often so long that few columns, or none, are left beside
 // them for paint_glow. The glow is near a product of a profile down the rows and one across the columns, so both are
 // fitted, in turn, to every texel of the word's rows that is clear of its ink (between its letters and over and under
 // them too): each row's strength by least squares, then the columns' together, each pulled toward its neighbours (the
@@ -311,7 +311,7 @@ void paint_product_glow(const Canvas &c, const data::Word &w, const Box &b) {
     }
 }
 
-// A letter and its picture's coverage: the USA table's, else the European one's (HolyPAL; its words are Latin-1)
+// A letter and its picture's coverage: the USA table's, else the European one's (Lux Antiqua; its words are Latin-1)
 struct Letter {
     const data::Glyph *glyph = nullptr;
     const uint8_t *coverage = nullptr;
@@ -501,9 +501,9 @@ uint64_t indices_hash(const DecodedTexture &texture, const Box &b) {
     return h;
 }
 
-// A European sheet of hints known by its words (HolyPAL): the renderer decodes only the pages the menus' draws read,
-// the rest left zero, so the sheet's own hash is often not there. Every word whose region lies in the part read (at
-// least one) has the sheet's indices; those are the ones to draw. (Two languages' sheets with the same words in the
+// A European sheet of hints known by its words (Lux Antiqua): the renderer decodes only the pages the menus' draws
+// read, the rest left zero, so the sheet's own hash is often not there. Every word whose region lies in the part read
+// (at least one) has the sheet's indices; those are the ones to draw. (Two languages' sheets with the same words in the
 // part read: the same pictures, so either one's words draw them.)
 std::optional<Listed> sheet_by_words(const DecodedTexture &texture, const data::Picture &p) {
     const uint32_t cols = texture.read_cols ? texture.read_cols : texture.width_px;

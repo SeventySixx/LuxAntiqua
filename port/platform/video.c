@@ -579,7 +579,7 @@ static int start_sdl_video(void) {
     SDL_SetHint(SDL_HINT_VIDEO_WAYLAND_SCALE_TO_DISPLAY, "1");
     /* the launcher's desktop entry (packaging/shared/holyland.desktop): Wayland desktops take the window's
        icon and taskbar group from it by this name, which is otherwise the program's own (kf4) */
-    SDL_SetHint(SDL_HINT_APP_ID, "holypal");
+    SDL_SetHint(SDL_HINT_APP_ID, "luxantiqua");
     if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) {
         fprintf(stderr, "[video] no window: %s\n", SDL_GetError());
         return 0;

@@ -22,7 +22,7 @@
 
 extern "C" {
 #include "port/automap.h"
-#include "port/tr.h" // HolyPAL
+#include "port/tr.h" // Lux Antiqua
 #include "port/controls.h"
 #include "port/host.h"
 #include "port/platform.h"
@@ -1247,7 +1247,7 @@ void draw_full(const PortAutomapPlayer &own, ImVec2 g0, ImVec2 g1) {
     char sub[320];
     char level[192] = "";
     if (view_level != 0) {
-        // (HolyPAL: whole sentences, which each language puts in its own order)
+        // (Lux Antiqua: whole sentences, which each language puts in its own order)
         const bool one = std::abs(view_level) == 1;
         const char *format = view_level > 0 ? (one ? port_tr("   %d level above %s (Home: %s)")
                                                    : port_tr("   %d levels above %s (Home: %s)"))

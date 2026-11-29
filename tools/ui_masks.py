@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The player menu's pictures (port/ui/art/*.png, white on clear; or, with no transparency, light on black, its
-brightness then the mask: HolyPAL's logo) as the alpha masks the game carries
+brightness then the mask: Lux Antiqua's logo) as the alpha masks the game carries
 (port/ui/res/*.alpha), so the game needs no PNG decoder: "KF4A", then the width and the height as
 little-endian 32-bit numbers, then a byte of alpha for each pixel, rows top to bottom. The menu's sheet
 colours them (image-color). Run after changing a picture (tools/ui_ornaments.py draws the ornaments); the masks are
@@ -14,7 +14,7 @@ from PIL import Image
 # (picture in port/ui/art/, mask in port/ui/res/, width in pixels). A width crops the picture to what is drawn and
 # scales it to that width; None keeps the picture as drawn. About 3 pixels a dp, so sharp up to 4K.
 MASKS = [
-    ("holypal.png", "logo.alpha", 900),  # the sidebar's and the launcher's logo (HolyPAL's: light stone on black)
+    ("luxantiqua.png", "logo.alpha", 900),  # the sidebar's and the launcher's logo (Lux Antiqua's: light stone on black)
     ("corner_tl.png", "corner_tl.alpha", None),
     ("corner_tr.png", "corner_tr.alpha", None),
     ("corner_bl.png", "corner_bl.alpha", None),

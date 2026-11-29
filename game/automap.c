@@ -40,7 +40,7 @@
 #include "model/model.h"
 #include "player/player.h"
 #include "port/automap.h"
-#include "port/tr.h" /* HolyPAL: the texts in the interface's language */
+#include "port/tr.h" /* Lux Antiqua: the texts in the interface's language */
 #include "port/game_text.h"
 #include "script/script.h"
 #include "port/platform.h"

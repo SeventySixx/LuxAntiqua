@@ -1,7 +1,7 @@
 // Is this the player's King's Field IV disc (docs/port/LAUNCHER.md, "The disc")? The same files the game
 // requires (port/platform/disc.c: SYSTEM.CNF and the data's archives), read from an .iso or .chd with the game's own
 // readers (port/platform/disc_image.c, iso9660.c) or from an extracted disc's folder, plus the release
-// SYSTEM.CNF boots: HolyPAL is for the European release, whose data is an archive for each language,
+// SYSTEM.CNF boots: Lux Antiqua is for the European release, whose data is an archive for each language,
 // DATA\KF4_ENG.DAT and so on.
 #pragma once
 

@@ -190,7 +190,7 @@ void only_the_disc_pictures_known() {
     CHECK(redrawn_text_picture(picture_of("Load"), colours, 128, 64).empty()); // (not the picture's size)
 }
 
-// The European table (HolyPAL): each word's letters are in one of the two glyph tables, its pictures' words are in
+// The European table (Lux Antiqua): each word's letters are in one of the two glyph tables, its pictures' words are in
 // the words' table, and a sheet of hints without them is not known, whole or in part
 void european_table_holds_together() {
     size_t words = 0;

@@ -121,15 +121,16 @@ Test scripts in `tools/` (see `tools/README.md`): `boot_test.py`, `frame_test.py
   `game/saves.c` stands in for the game's card layer (`save/save_card.c` and `save/mc.c` are left out of the
   build) and `port/platform/save_files.c` writes the files; the save and load screens skip choosing a card.
 
-## HolyPAL
+## Lux Antiqua
 
-Il progetto si chiamava HolyEULand fino al 2026-11-28 (D033): le voci storiche di `docs-eu/` usano quel nome.
+Il progetto si chiamava HolyEULand fino al 2026-11-28 (D033), poi HolyPAL fino al 2026-11-29 (D060): le voci
+storiche di `docs-eu/` usano quei nomi.
 
 Tutto ciò che precede sono le istruzioni originali di Holyland: restano valide e non vanno eliminate, riscritte
 o tradotte. Questa sezione le integra. Dove le due parti riguardano dati e salvataggi dell'utente o operazioni
 Git, vale la regola più prudente di questa sezione.
 
-HolyPAL (repository `origin`: `SeventySixx/HolyPAL`, per ora privato e destinato a diventare pubblico; `upstream`: `Voicedrew11/holyland`, push
+Lux Antiqua (repository `origin`: `SeventySixx/LuxAntiqua`, per ora privato e destinato a diventare pubblico; `upstream`: `Voicedrew11/holyland`, push
 disabilitato) mira a realizzare la versione europea (PAL) del porting di King's Field IV, con tutte le lingue del
 disco (En, Fr, De, Es, It) e, come obiettivo desiderato, l'interfaccia del porting tradotta. Per il pubblico è
 solo PAL (la versione americana resta a Holyland), per ora solo Windows, ed è un programma completamente separato
@@ -149,7 +150,7 @@ in `tools-eu/`.
 
 `PROJECT.md` (obiettivi, perimetro, ambiente di sviluppo), `ARCHITECTURE.md` (architettura e componenti
 legate alla regione), `REGIONAL_DIFFERENCES.md`, `PORTING_STRATEGY.md`, `ROADMAP.md`, `DEVELOPMENT_LOG.md`,
-`DECISIONS.md`, `MY_MEMORIES.md`, `LAUNCHER_HOLYPAL.md` (launcher e pacchetti).
+`DECISIONS.md`, `MY_MEMORIES.md`, `LAUNCHER_LUXANTIQUA.md` (launcher e pacchetti).
 
 - Stati: [Verificato], [Implementato], [Progettato], [Pianificato], [Da verificare], [Da chiarire].
 - Distinguere sempre i fatti verificati dalle ipotesi.
@@ -176,20 +177,21 @@ messaggi di commit.
   GitHub). La chiave privata per firmare gli aggiornamenti sta fuori dal repository.
 - Nei commit non entrano immagini disco, dati proprietari del gioco o configurazioni locali. Eccezione approvata:
   i sottotitoli del filmato di apertura (`port/ui/res/subtitles/`, D045). Filmati e audio restano fuori.
-- I test non modificano salvataggi e impostazioni personali. Su Windows la cartella dati di HolyPAL è
-  `%APPDATA%\holypal` (quella `holyland` è di Holyland: non toccarla):
+- I test non modificano salvataggi e impostazioni personali. Su Windows la cartella dati di Lux Antiqua è
+  `%APPDATA%\luxantiqua` (quella `holyland` è di Holyland; `holypal` e `holyeuland` sono le riserve di prima delle
+  rinomine: non toccarle):
   per ogni esecuzione di prova puntare `KF4_DATA_DIR` a una cartella separata (una copia, se servono le
   impostazioni) e nelle prove automatiche usare `--saves none`.
 
 ### Build locale
 
-Windows 11, LLVM-MinGW (`C:\Tools\llvm-mingw`, Clang), SDL3 in `C:\Tools\SDL3`, preset `holypal-dev` in
+Windows 11, LLVM-MinGW (`C:\Tools\llvm-mingw`, Clang), SDL3 in `C:\Tools\SDL3`, preset `luxantiqua-dev` in
 `CMakeUserPresets.json` (non versionato). Dettagli in `docs-eu/PROJECT.md`.
 
 ```sh
-cmake --preset holypal-dev
-cmake --build --preset holypal-dev
-ctest --test-dir out/holypal-dev
+cmake --preset luxantiqua-dev
+cmake --build --preset luxantiqua-dev
+ctest --test-dir out/luxantiqua-dev
 ```
 
 Con il disco PAL il gioco prende la lingua dall'impostazione "Language" (predefinita: quella del sistema);

@@ -1,4 +1,4 @@
-/* The disc's release (HolyPAL): what the game's code, which is the USA release's, does otherwise on the
+/* The disc's release (Lux Antiqua): what the game's code, which is the USA release's, does otherwise on the
    European disc (docs-eu/REGIONAL_DIFFERENCES.md).
 
    Values that are data in the European executable are read from the user's own disc, never kept here: a table

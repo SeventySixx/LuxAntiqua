@@ -1,4 +1,4 @@
-// A movie's subtitles (port/ui/subtitles.hpp, HolyPAL): an SRT file read and asked for a moment's line, on made-up
+// A movie's subtitles (port/ui/subtitles.hpp, Lux Antiqua): an SRT file read and asked for a moment's line, on made-up
 // lines; and the game's own files, each language with the same times.
 #include "subtitles.hpp"
 

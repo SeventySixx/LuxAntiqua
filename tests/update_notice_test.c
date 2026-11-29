@@ -136,15 +136,15 @@ static void test_data_dir(void) {
     static const char *const nothing[] = {NULL};
     char tiny[8];
 
-    check("linux home", resolves(DATA_DIR_POSIX, linux_home, "/home/p/.local/share/holypal",
-                                 "/home/p/.local/share/holypal/builds"));
-    check("linux xdg", resolves(DATA_DIR_POSIX, linux_xdg, "/d/holypal", "/d/holypal/builds"));
-    check("empty xdg is unset", resolves(DATA_DIR_POSIX, linux_empty_xdg, "/home/p/.local/share/holypal",
-                                         "/home/p/.local/share/holypal/builds"));
+    check("linux home", resolves(DATA_DIR_POSIX, linux_home, "/home/p/.local/share/luxantiqua",
+                                 "/home/p/.local/share/luxantiqua/builds"));
+    check("linux xdg", resolves(DATA_DIR_POSIX, linux_xdg, "/d/luxantiqua", "/d/luxantiqua/builds"));
+    check("empty xdg is unset", resolves(DATA_DIR_POSIX, linux_empty_xdg, "/home/p/.local/share/luxantiqua",
+                                         "/home/p/.local/share/luxantiqua/builds"));
     check("KF4_DATA_DIR keeps builds with it", resolves(DATA_DIR_POSIX, given, "/tmp/run", "/tmp/run/builds"));
-    check("KF4_BUILDS_DIR", resolves(DATA_DIR_POSIX, given_builds, "/home/p/.local/share/holypal", "/b"));
-    check("windows", resolves(DATA_DIR_WINDOWS, windows, "C:\\U\\R\\holypal", "C:\\U\\L\\holypal\\builds"));
-    check("nothing set", resolves(DATA_DIR_POSIX, nothing, "holypal", "holypal/builds"));
+    check("KF4_BUILDS_DIR", resolves(DATA_DIR_POSIX, given_builds, "/home/p/.local/share/luxantiqua", "/b"));
+    check("windows", resolves(DATA_DIR_WINDOWS, windows, "C:\\U\\R\\luxantiqua", "C:\\U\\L\\luxantiqua\\builds"));
+    check("nothing set", resolves(DATA_DIR_POSIX, nothing, "luxantiqua", "luxantiqua/builds"));
     test_env = linux_home;
     check("too long", !data_dir_resolve(DATA_DIR_POSIX, lookup, tiny, sizeof(tiny)));
     {
@@ -229,7 +229,7 @@ static void test_recomplauncher_folder(void) {
     char env_home[64], env_rl[96], usual[160], usual_saves[160], rl[160], rl_saves[160], builds[200], path[256];
     const char *env[] = {env_home, env_rl, NULL};
     const char *env_given[] = {env_home, env_rl, "KF4_DATA_DIR=/tmp/run", NULL};
-    static const char *const made[] = {"/.local", "/.local/share", "/.local/share/holypal"};
+    static const char *const made[] = {"/.local", "/.local/share", "/.local/share/luxantiqua"};
     size_t i;
 
     if (mkdtemp(home) == NULL) {
@@ -240,8 +240,8 @@ static void test_recomplauncher_folder(void) {
     in_home(rl, sizeof(rl), home, "/recompdata");
     snprintf(env_rl, sizeof(env_rl), "RECOMPLAUNCHER_DATA=%s", rl);
     in_home(rl_saves, sizeof(rl_saves), home, "/recompdata/saves");
-    in_home(usual, sizeof(usual), home, "/.local/share/holypal");
-    in_home(usual_saves, sizeof(usual_saves), home, "/.local/share/holypal/saves");
+    in_home(usual, sizeof(usual), home, "/.local/share/luxantiqua");
+    in_home(usual_saves, sizeof(usual_saves), home, "/.local/share/luxantiqua/saves");
     snprintf(builds, sizeof(builds), "%s/cache/builds", rl);
 
     check("a new player: RecompLauncher's folder, builds in its cache", resolves(DATA_DIR_POSIX, env, rl, builds));

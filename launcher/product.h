@@ -5,7 +5,7 @@
 
 namespace launcher {
 
-constexpr const char *kProductName = "HolyPAL";   // in windows and messages
-constexpr const char *kProductId = "holypal";     // the program, the AppImage's share/<id>/, the log prefix
+constexpr const char *kProductName = "Lux Antiqua";   // in windows and messages
+constexpr const char *kProductId = "luxantiqua";     // the program, the AppImage's share/<id>/, the log prefix
 
 } // namespace launcher

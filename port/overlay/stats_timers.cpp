@@ -23,7 +23,7 @@
 extern "C" {
 #include "port/platform.h"
 #include "port/stats.h"
-#include "port/tr.h" // HolyPAL
+#include "port/tr.h" // Lux Antiqua
 }
 
 namespace {

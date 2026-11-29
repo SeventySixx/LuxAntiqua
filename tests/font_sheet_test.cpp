@@ -178,7 +178,7 @@ void full_width_slash_drawn() {
     CHECK(at(out, 270 * font_sheet_scale, 190 * font_sheet_scale) == ink); // (、 kept: the block as it is)
 }
 
-// The European font's letters (HolyPAL): a block of ink in a cell of its half-width page, and in one of its 20 x 20
+// The European font's letters (Lux Antiqua): a block of ink in a cell of its half-width page, and in one of its 20 x 20
 // accented cells, drawn again as a letter (some of the block's texels left bare); one in a cell that is no letter of
 // theirs (0x95 of the half-width page) kept
 void european_letters_drawn() {

@@ -53,7 +53,7 @@ void port_player_ui_profiler_show(int shown);
 /* (the presenter, before it draws) lays the menu out for a window of width x height pixels and records its
    triangles: player_ui_frame */
 void port_player_ui_draw(int width, int height);
-/* (main, --check-translations: HolyPAL) what is wrong with the menu's translations, printed; 0 when nothing is */
+/* (main, --check-translations: Lux Antiqua) what is wrong with the menu's translations, printed; 0 when nothing is */
 int port_player_ui_check_translations(void);
 #else
 static inline int port_player_ui_check_translations(void) {

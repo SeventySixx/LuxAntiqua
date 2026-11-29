@@ -205,7 +205,7 @@ jobs:
           app=$(ls "$old"/*-x86_64.AppImage)
           { head -c 50000000 "$app"; head -c 1000000 /dev/urandom; tail -c +51000001 "$app"; } > "$new/H-9.9.9-x86_64.AppImage"
           mkdir "$RUNNER_TEMP/tree" && (cd "$RUNNER_TEMP/tree" && unzip -q "$old"/*-win-x64.zip &&
-            echo "# changed" >> content/src/CMakeLists.txt && cp "$GITHUB_WORKSPACE/out/launcher-linux/holypal" holyland.exe &&
+            echo "# changed" >> content/src/CMakeLists.txt && cp "$GITHUB_WORKSPACE/out/launcher-linux/luxantiqua" holyland.exe &&
             zip -q -r -X "$new/H-9.9.9-win-x64.zip" .)
           packaging/make_deltas.sh "$new" "$old" "$v"
           ls -la "$new"

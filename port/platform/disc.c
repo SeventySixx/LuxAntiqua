@@ -245,7 +245,7 @@ static void list_archive(void) {
     free(toc);
 }
 
-/* ---- The European disc (HolyPAL) -----------------------------------------------------------
+/* ---- The European disc (Lux Antiqua) -----------------------------------------------------------
    It has no KF4.DAT: an archive for each language, and the opening and ending movies for each. The game's
    code asks for the USA names, so a language's files are listed as further names of theirs: one whole list
    for each language, made when the disc opens, and the one in use swapped (port_disc_set_language). Its
@@ -382,7 +382,8 @@ static int same_path(const char *wanted, const char *listed) {
     }
 }
 
-static int english_voices; /* HolyPAL: port_disc_set_english_voices (read by the game's thread, set by the menu's) */
+/* Lux Antiqua: port_disc_set_english_voices (read by the game's thread, set by the menu's) */
+static int english_voices;
 
 void port_disc_set_english_voices(int on) {
     __atomic_store_n(&english_voices, on != 0, __ATOMIC_RELAXED);

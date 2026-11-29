@@ -9,7 +9,7 @@
 
 #include "key_glyphs.hpp"
 #include "rows_rml.hpp"
-#include "translate.hpp" // (HolyPAL: tr() where a text is drawn)
+#include "translate.hpp" // (Lux Antiqua: tr() where a text is drawn)
 
 #include "port/hands.h"
 

@@ -1,4 +1,4 @@
-/* The European release's choice of language (HolyPAL, game/language_screen.c), for the game's code. */
+/* The European release's choice of language (Lux Antiqua, game/language_screen.c), for the game's code. */
 #ifndef PORT_LANGUAGE_SCREEN_H
 #define PORT_LANGUAGE_SCREEN_H
 

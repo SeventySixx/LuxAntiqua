@@ -2,8 +2,8 @@
 ; which sets every name below from packaging/package.env and stages the files; never iscc on its own.
 ;
 ; The installer does not ask for the disc: the launcher asks at the first start, builds the game into
-; %LOCALAPPDATA%\holypal\builds and keeps settings and saves in %APPDATA%\holypal (port/platform/data_dir.c), so the
-; install folder stays read-only and an upgrade keeps the builds. HolyPAL: an uninstall removes the builds
+; %LOCALAPPDATA%\luxantiqua\builds and keeps settings and saves in %APPDATA%\luxantiqua (port/platform/data_dir.c), so the
+; install folder stays read-only and an upgrade keeps the builds. Lux Antiqua: an uninstall removes the builds
 ; ([UninstallDelete]) and leaves settings and saves alone.
 #define AppVersion GetEnv("HOLYLAND_VERSION")
 #define FileName   GetEnv("HOLYLAND_NAME")
@@ -43,7 +43,7 @@ LicenseFile={#Stage}\LICENSE.txt
 DisableProgramGroupPage=yes
 ShowLanguageDialog=no
 
-; HolyPAL: as the launcher, Windows' language if it is one of these, with no question; English otherwise (the first)
+; Lux Antiqua: as the launcher, Windows' language if it is one of these, with no question; English otherwise (the first)
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
@@ -59,7 +59,7 @@ french.LauncherShortcut=disque, recompilation, mises à jour
 german.LauncherShortcut=Disc, Neukompilierung, Updates
 spanish.LauncherShortcut=disco, recompilación, actualizaciones
 
-; HolyPAL: the last page's text (Inno's two forms of it, with and without shortcuts)
+; Lux Antiqua: the last page's text (Inno's two forms of it, with and without shortcuts)
 [Messages]
 english.FinishedLabel=Setup has finished installing [name].%n%nNext: start [name] from its shortcut on the desktop or in the Start menu and follow the instructions. The first time, it asks for your European (PAL) disc image and builds the game.
 english.FinishedLabelNoIcons=Setup has finished installing [name].%n%nNext: start [name] from its shortcut on the desktop or in the Start menu and follow the instructions. The first time, it asks for your European (PAL) disc image and builds the game.
@@ -80,7 +80,7 @@ Name: desktopicon; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm
 [InstallDelete]
 Type: filesandordirs; Name: "{app}\content"
 
-; HolyPAL: the game the launcher built goes with the program (only its builds: settings and saves, in
+; Lux Antiqua: the game the launcher built goes with the program (only its builds: settings and saves, in
 ; %APPDATA%, stay). An upgrade does not uninstall, so it keeps them.
 [UninstallDelete]
 Type: filesandordirs; Name: "{localappdata}\{#GetEnv("HOLYLAND_APP_ID")}\builds"
@@ -95,7 +95,7 @@ Name: "{group}\{#AppName} ({cm:LauncherShortcut})"; Filename: "{app}\{#Exe}"; Pa
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#Exe}"; Tasks: desktopicon
 
 [Run]
-; HolyPAL: setup never offers to start the program (Avira quarantined an installer that did, as a dropper; with
+; Lux Antiqua: setup never offers to start the program (Avira quarantined an installer that did, as a dropper; with
 ; the program started from its shortcut it did not); the last page says what to do next ([Messages])
 ; The launcher's own update (launcher/platform/windows.cpp, InstallerInstallation) runs this installer silently with
 ; /HOLYLANDRELAUNCH: the new launcher starts when it is done

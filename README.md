@@ -1,12 +1,12 @@
 <p align="center">
-  <img width="700" alt="HolyPAL logo" src="port/ui/art/holypal.png" />
+  <img width="700" alt="Lux Antiqua logo" src="port/ui/art/luxantiqua.png" />
 </p>
 
-HolyPAL is a native PC port of the **European (PAL) release** of *King's Field IV* for the PlayStation 2, with all five languages of the disc: English, French, German, Italian and Spanish.
+Lux Antiqua is a native PC port of the **European (PAL) release** of *King's Field IV* for the PlayStation 2, with all five languages of the disc: English, French, German, Italian and Spanish.
 
-It is built on [Holyland](https://github.com/Voicedrew11/holyland), the PC port of the North American release (*King's Field: The Ancient City*), which in turn is built from the [kfiv-decomp](https://github.com/Voicedrew11/kfiv-decomp) decompilation. HolyPAL is a separate program: it has its own data folder, settings, saves and launcher. For the North American release, use Holyland.
+It is built on [Holyland](https://github.com/Voicedrew11/holyland), the PC port of the North American release (*King's Field: The Ancient City*), which in turn is built from the [kfiv-decomp](https://github.com/Voicedrew11/kfiv-decomp) decompilation. Lux Antiqua is a separate program: it has its own data folder, settings, saves and launcher. For the North American release, use Holyland.
 
-HolyPAL is an unofficial project made by enthusiasts. It is not affiliated with or endorsed by FromSoftware, Agetec, Metro3D or Sony Interactive Entertainment.
+Lux Antiqua is an unofficial project made by enthusiasts. It is not affiliated with or endorsed by FromSoftware, Agetec, Metro3D or Sony Interactive Entertainment.
 
 ## Status
 
@@ -14,7 +14,7 @@ HolyPAL is an unofficial project made by enthusiasts. It is not affiliated with 
 
 The game starts, runs and has been played in parts on Windows. The menus and the first-start setup in their translations, the opening movie and its subtitles have been tried in play. A full playthrough with the European disc has not been done yet, and these have not been tried in play: the screens that trade for materials, going back to the title menu from the brightness screen, the ending movie and the credits.
 
-## What HolyPAL adds for the European release
+## What Lux Antiqua adds for the European release
 
 **The game**
 - The disc's five languages: game text, menu words, movies and the language screen of the European release
@@ -57,18 +57,18 @@ The extended stats and the automap are in the menu's language too. The notices s
 - Launcher with update notices
 - Dozens of other little features
 
-Holyland has known z-fighting issues, which HolyPAL shares.
+Holyland has known z-fighting issues, which Lux Antiqua shares.
 
 ## Requirements
 
 - Your own dump of the **European** PlayStation 2 release (`SLES-50920`), as an `.iso` or `.chd` image or a folder with the disc's files. The North American and Japanese releases are not accepted by the launcher
 - 64-bit Windows and a graphics card with a Vulkan driver
 
-HolyPAL does not include the game's disc or its files, and does not help obtain them.
+Lux Antiqua does not include the game's disc or its files, and does not help obtain them.
 
 ## How it is distributed
 
-A package holds the launcher, the source and the tools to build it. On the first start the launcher checks your disc and builds the game on your computer; it builds it again when the package changes. HolyPAL's data (settings, saves, builds and logs) is in `%APPDATA%\holypal`.
+A package holds the launcher, the source and the tools to build it. On the first start the launcher checks your disc and builds the game on your computer; it builds it again when the package changes. Lux Antiqua's data (settings, saves, builds and logs) is in `%APPDATA%\luxantiqua`.
 
 ## Building from source
 
@@ -94,12 +94,12 @@ The launcher is its own CMake project in `launcher/`. The `decomp/` submodule is
 
 ## Documentation
 
-- [docs-eu/](docs-eu/): HolyPAL's own documentation, in Italian: the differences between the releases, architecture, decisions, roadmap and development log
-- [docs/](docs/): Holyland's documentation of the port. It describes Holyland; where HolyPAL differs, `docs-eu/` says so
+- [docs-eu/](docs-eu/): Lux Antiqua's own documentation, in Italian: the differences between the releases, architecture, decisions, roadmap and development log
+- [docs/](docs/): Holyland's documentation of the port. It describes Holyland; where Lux Antiqua differs, `docs-eu/` says so
 
 ## Credits and legal
 
-- [Holyland](https://github.com/Voicedrew11/holyland), the PC port HolyPAL is built on: Voicedrew11
+- [Holyland](https://github.com/Voicedrew11/holyland), the PC port Lux Antiqua is built on: Voicedrew11
 - [kfiv-decomp](https://github.com/Voicedrew11/kfiv-decomp), the decompilation of King's Field IV: its contributors
 
 The source is under the MIT licence ([LICENSE](LICENSE)). Third-party software, fonts and the rest of the credits are in [NOTICES.txt](NOTICES.txt).

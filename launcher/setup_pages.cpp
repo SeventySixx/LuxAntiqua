@@ -1,7 +1,7 @@
 // The setup's pages (setup_pages.h)
 #include "setup_pages.h"
 
-#include "launcher_text.h" // (HolyPAL)
+#include "launcher_text.h" // (Lux Antiqua)
 #include "window.h"
 
 namespace launcher {

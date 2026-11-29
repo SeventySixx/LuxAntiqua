@@ -1,4 +1,4 @@
-// The launcher's translations (HolyPAL, ../launcher_text.h): every text of the sources and the pages in every
+// The launcher's translations (Lux Antiqua, ../launcher_text.h): every text of the sources and the pages in every
 // language's table, no line of a table unused, and each format's conversions kept. A text of the sources is what is
 // written as tr("..."), trf("...", ...) or tr_mark("..."); the pages' are what translate_rml takes from res/*.rml and
 // from the disc page's RML in setup_pages.cpp.
@@ -85,7 +85,7 @@ int main() {
     for (const fs::path &folder : {root, root / "platform"}) {
         for (const fs::directory_entry &entry : fs::directory_iterator(folder)) {
             const std::string extension = entry.path().extension().string();
-            // (launcher_text: the functions themselves; linux.cpp is not translated, HolyPAL being for Windows)
+            // (launcher_text: the functions themselves; linux.cpp is not translated, Lux Antiqua being for Windows)
             if ((extension == ".cpp" || extension == ".h") && entry.path().stem() != "launcher_text" &&
                 entry.path().filename() != "linux.cpp")
                 source_texts(read(entry.path()), texts);

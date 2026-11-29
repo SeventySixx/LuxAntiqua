@@ -1,4 +1,4 @@
-/* language_screen.c: HolyPAL. The European release's choice of language, which the game asks for at each
+/* language_screen.c: Lux Antiqua. The European release's choice of language, which the game asks for at each
    start, before the first screen the USA release shows too.
 
    The European executable's screen (menu type 6 of Menu_Run), written again from its code, which the decomp

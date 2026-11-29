@@ -60,7 +60,7 @@ const char *const kFixed[] = {
     "Rebind keys and buttons in F1 > Key Bindings.",
     // the emulators' saves it imports (emulator_saves.cpp)
     "Save %d, Level %d",
-    "Imports save %d from %s: level %d, %s played. Goes into an empty slot; never replaces a HolyPAL save.",
+    "Imports save %d from %s: level %d, %s played. Goes into an empty slot; never replaces a Lux Antiqua save.",
     "Imported to slot %d", "Already in slot %d", "Import to slot %d", "No free slot", "No file chooser",
     "Already listed", "Cannot read the file", "Not a PS2 memory card", "No King's Field IV saves", "Saves damaged",
     "1 save found", "%d saves found",

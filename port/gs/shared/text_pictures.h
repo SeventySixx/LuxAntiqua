@@ -6,7 +6,7 @@
 // it from IPA P Mincho, its capitals on the game's rows, in the colour of the game's word.
 //
 // (The European buttons' glow is fitted another way: text_pictures.cpp, paint_product_glow.)
-// The European disc's pictures (HolyPAL) have their own table (text_pictures_eu_data.h, made by
+// The European disc's pictures (Lux Antiqua) have their own table (text_pictures_eu_data.h, made by
 // tools-eu/make_text_pictures_eu.py), each language's words; its sheets of hints are also known by their words.
 //
 // Where the game's word was is found in the picture each time (its whitish ink inside the word's region) and painted

@@ -32,7 +32,7 @@
 extern "C" {
 #include "port/host.h"
 #include "port/stats.h"
-#include "port/tr.h" // HolyPAL
+#include "port/tr.h" // Lux Antiqua
 }
 
 namespace {

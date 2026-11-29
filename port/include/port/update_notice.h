@@ -25,8 +25,8 @@
 extern "C" {
 #endif
 
-/* HolyPAL's own: the launcher's updates and the problem reports must never go to Holyland's */
-#define UPDATE_REPOSITORY "SeventySixx/HolyPAL"
+/* Lux Antiqua's own: the launcher's updates and the problem reports must never go to Holyland's */
+#define UPDATE_REPOSITORY "SeventySixx/LuxAntiqua"
 
 typedef struct {
     int64_t checked_s; /* 0: never */

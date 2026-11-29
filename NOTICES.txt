@@ -1,10 +1,10 @@
-HolyPAL: credits and notices
-============================
+Lux Antiqua: credits and notices
+================================
 
-HolyPAL is a PC port of the European release of King's Field IV for the PlayStation 2. It is built on
+Lux Antiqua is a PC port of the European release of King's Field IV for the PlayStation 2. It is built on
 Holyland, the PC port of the USA release.
 
-HolyPAL is an unofficial project made by enthusiasts. It is not made, endorsed, sponsored or supported by,
+Lux Antiqua is an unofficial project made by enthusiasts. It is not made, endorsed, sponsored or supported by,
 nor affiliated with, FromSoftware, Agetec, Metro3D or Sony Interactive Entertainment. The names of the
 game, of those companies and of the PlayStation, like the other product names used here, belong to their
 owners and are used only to say what this software works with.
@@ -13,7 +13,7 @@ owners and are used only to say what this software works with.
 The game
 --------
 
-HolyPAL does not include the game's disc or its files, and does not help obtain them. To play you need
+Lux Antiqua does not include the game's disc or its files, and does not help obtain them. To play you need
 your own copy of the European release (SLES-50920).
 
 It does include material that comes from the game:
@@ -31,8 +31,8 @@ world used by this program, belong to the game's rights holders. The licences be
 authors had the right to license; none of them gives any right over the game.
 
 
-HolyPAL's licence
------------------
+Lux Antiqua's licence
+---------------------
 
 MIT licence: LICENSE.txt (in the source: LICENSE). Its copyright notice names the kfiv-decomp
 contributors, and has to stay in every copy or substantial portion of the software.
@@ -41,10 +41,11 @@ contributors, and has to stay in every copy or substantial portion of the softwa
 Credits
 -------
 
-  - Holyland, the PC port HolyPAL is built on: Voicedrew11
+  - Holyland, the PC port Lux Antiqua is built on: Voicedrew11
     https://github.com/Voicedrew11/holyland
-    HolyPAL's logo (content/src/port/ui/art/holypal.png) was generated with ChatGPT (OpenAI) for
-    HolyPAL's author; like Holyland's, its lettering is inspired mainly by that of King's Field's title.
+    Lux Antiqua's logo (content/src/port/ui/art/luxantiqua.png) and its icon, a tower before the moon
+    (content/src/packaging/shared), were generated with ChatGPT (OpenAI) for Lux Antiqua's author; like
+    Holyland's, the logo's lettering is inspired mainly by that of King's Field's title.
   - kfiv-decomp, the decompilation of King's Field IV: the kfiv-decomp contributors
     https://github.com/Voicedrew11/kfiv-decomp
     Its binutils patches, its obstack shim and its toolchain recipe come from the ico decompilation
@@ -108,7 +109,7 @@ IPA fonts: (c) Information-technology Promotion Agency, Japan (IPA). IPA Font Li
   content/src/third_party/ipa-fonts/: the licence, and what comes from which font (README.md)
   - The sharper letters of the game's fonts, and the sharper words of its menu pictures, are pictures of
     text drawn from IPA Mincho and IPA P Mincho.
-  - HolylandMincho.ttf, the font of the menu and of the launcher (carried inside holypal.exe and the game),
+  - HolylandMincho.ttf, the font of the menu and of the launcher (carried inside luxantiqua.exe and the game),
     is a Derived Program of IPA P Mincho 003.03, under the same licence, made by Holyland with
     content/src/tools/make_menu_font.py: its Latin letters and punctuation only, embedded bitmaps dropped,
     renamed. A copy of the font and of the licence are in content/src/port/ui/res/fonts/. To put the

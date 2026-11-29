@@ -1,4 +1,4 @@
-/* eu-discread: reads a disc image (.iso or .chd) for the HolyPAL comparison tools, with the port's own
+/* eu-discread: reads a disc image (.iso or .chd) for the Lux Antiqua comparison tools, with the port's own
    readers (port/platform/disc_image.c and iso9660.c). Read only.
 
    eu-discread IMAGE

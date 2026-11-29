@@ -1,4 +1,4 @@
-/* The video fields a second (HolyPAL; port/platform/field_rate.c). The game runs at the NTSC rate,
+/* The video fields a second (Lux Antiqua; port/platform/field_rate.c). The game runs at the NTSC rate,
    59.94, as the USA release does, on either disc. A 25 pictures-a-second movie (the European disc's, which
    the game's player shows two fields each) is played at the PAL rate, 50, for as long as it is open.
 

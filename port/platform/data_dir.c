@@ -12,7 +12,7 @@
 #include <unistd.h>
 #endif
 
-/* HolyPAL is a program apart from Holyland: its folders are named holypal, and it never moves a folder of
+/* Lux Antiqua is a program apart from Holyland: its folders are named luxantiqua, and it never moves a folder of
    an earlier name into them, since those (holyland, darker-reality) are Holyland's to use. */
 #define MOVES_OLD_FOLDERS 0
 
@@ -33,10 +33,10 @@ typedef enum { NAME_NOW, NAME_BEFORE } FolderName;
    the local rules' to move: the same folder.) */
 static const Rule data_rules[] = {
     {ANY_SYSTEM, "KF4_DATA_DIR", "%s", NULL},
-    {WINDOWS_ONLY, "APPDATA", "%s\\holypal", NULL},
-    {POSIX_ONLY, "XDG_DATA_HOME", "%s/holypal", NULL},
-    {POSIX_ONLY, "HOME", "%s/.local/share/holypal", NULL},
-    {ANY_SYSTEM, NULL, "holypal", NULL},
+    {WINDOWS_ONLY, "APPDATA", "%s\\luxantiqua", NULL},
+    {POSIX_ONLY, "XDG_DATA_HOME", "%s/luxantiqua", NULL},
+    {POSIX_ONLY, "HOME", "%s/.local/share/luxantiqua", NULL},
+    {ANY_SYSTEM, NULL, "luxantiqua", NULL},
 };
 
 /* Linux's data folder until 2026-11-21: XDG's config folder, under either name. Its files are moved into the
@@ -48,9 +48,9 @@ static const Rule config_rules[] = {
 
 /* the local folder: it holds the builds folder, and on Linux the save states (port/platform/savestate.c) */
 static const Rule local_rules[] = {
-    {WINDOWS_ONLY, "LOCALAPPDATA", "%s\\holypal", NULL},
-    {POSIX_ONLY, "XDG_DATA_HOME", "%s/holypal", NULL},
-    {POSIX_ONLY, "HOME", "%s/.local/share/holypal", NULL},
+    {WINDOWS_ONLY, "LOCALAPPDATA", "%s\\luxantiqua", NULL},
+    {POSIX_ONLY, "XDG_DATA_HOME", "%s/luxantiqua", NULL},
+    {POSIX_ONLY, "HOME", "%s/.local/share/luxantiqua", NULL},
 };
 
 static int applies(RuleSystem rule, DataDirSystem system) {

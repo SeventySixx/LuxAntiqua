@@ -1,5 +1,5 @@
-/* HolyPAL: what the automap and the extended stats write over the game, in the interface's language, for their C and
-   C++ alike (port/ui/translate.cpp). The English in the code is the key, looked up in the mods' table
+/* Lux Antiqua: what the automap and the extended stats write over the game, in the interface's language, for their C
+   and C++ alike (port/ui/translate.cpp). The English in the code is the key, looked up in the mods' table
    (port/ui/res/lang/mods/<code>.json), then in the menu's; with neither, the English itself. The game's own names that
    go into these texts are already in the game's language. tests/mods_lang_test.cpp finds the texts by these names. */
 #ifndef PORT_TR_H

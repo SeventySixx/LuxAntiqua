@@ -1,4 +1,4 @@
-// The player menu's translations (port/ui/translate.hpp, HolyPAL): the language chosen, a table read and looked up,
+// The player menu's translations (port/ui/translate.hpp, Lux Antiqua): the language chosen, a table read and looked up,
 // and what the check finds. The real tables are checked against the real menu by kf4 --check-translations.
 #include "translate.hpp"
 

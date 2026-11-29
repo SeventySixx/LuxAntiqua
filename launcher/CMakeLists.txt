@@ -41,7 +41,7 @@ add_library(launcher_core STATIC
     crash_report.cpp
     build_local.cpp
     disc_check.cpp
-    launcher_text.cpp                      # HolyPAL: the launcher in other languages
+    launcher_text.cpp                      # Lux Antiqua: the launcher in other languages
     ${ROOT}/port/ui/translate.cpp
     launcher_files.cpp
     rml_text.cpp
@@ -111,7 +111,7 @@ if(LAUNCHER_WINDOW)
                    ${ROOT}/port/ui/ui_ties.cpp ${CMAKE_CURRENT_BINARY_DIR}/ui_assets.cpp
                    ${ROOT}/port/platform/window_icon.c ${CMAKE_CURRENT_BINARY_DIR}/window_icon_bmp.c)
     target_include_directories(launcher PRIVATE ${ROOT}/port/ui) # ui_render.hpp, ui_ties.hpp, ui_assets.hpp
-    set_target_properties(launcher PROPERTIES OUTPUT_NAME holypal) # launcher/product.h: kProductId
+    set_target_properties(launcher PROPERTIES OUTPUT_NAME luxantiqua) # launcher/product.h: kProductId
     target_compile_definitions(launcher PRIVATE HOLYLAND_VERSION="${HOLYLAND_VERSION}")
     target_compile_options(launcher PRIVATE ${LAUNCHER_WARNINGS})
     target_link_libraries(launcher PRIVATE launcher_platform kf4_rmlui SDL3::SDL3)
@@ -143,7 +143,7 @@ if(LAUNCHER_TESTS)
     target_compile_definitions(launcher_test PRIVATE TEST_DATA_DIR="${ROOT}/tests/data")
     target_compile_options(launcher_test PRIVATE ${LAUNCHER_WARNINGS})
     add_test(NAME launcher COMMAND launcher_test)
-    # the translations against every text of the sources and the pages (HolyPAL)
+    # the translations against every text of the sources and the pages (Lux Antiqua)
     add_executable(launcher_lang_test tests/launcher_lang_test.cpp)
     target_link_libraries(launcher_lang_test PRIVATE launcher_core)
     target_compile_definitions(launcher_lang_test PRIVATE LAUNCHER_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")

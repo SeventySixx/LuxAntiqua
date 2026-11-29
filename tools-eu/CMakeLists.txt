@@ -1,6 +1,6 @@
-# HolyPAL's comparison tools: a build of its own, apart from the game's (README.md).
+# Lux Antiqua's comparison tools: a build of its own, apart from the game's (README.md).
 cmake_minimum_required(VERSION 3.21)
-project(holypal_tools C)
+project(luxantiqua_tools C)
 
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_EXTENSIONS ON)

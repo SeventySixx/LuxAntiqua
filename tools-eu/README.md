@@ -1,4 +1,4 @@
-# tools-eu: strumenti di confronto di HolyPAL
+# tools-eu: strumenti di confronto di Lux Antiqua
 
 Confrontano i dischi USA e PAL di King's Field IV. **Leggono soltanto** le immagini. Hanno una build separata:
 non modificano quella del gioco.

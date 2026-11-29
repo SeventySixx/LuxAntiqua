@@ -15,7 +15,7 @@
 #include <stddef.h>
 
 #include "port/automap.h"
-#include "port/tr.h" /* HolyPAL: the texts in the interface's language */
+#include "port/tr.h" /* Lux Antiqua: the texts in the interface's language */
 
 typedef struct {
     int record;

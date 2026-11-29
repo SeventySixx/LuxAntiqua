@@ -1,6 +1,6 @@
 // Saves brought over from PCSX2 or RetroArch (port/ui/emulator_saves.hpp)
 #include "emulator_saves.hpp"
-#include "translate.hpp" // (HolyPAL: the composed texts)
+#include "translate.hpp" // (Lux Antiqua: the composed texts)
 
 #include <SDL3/SDL.h>
 
@@ -98,7 +98,7 @@ std::string utf8(const fs::path &path) {
     return std::string(text.begin(), text.end());
 }
 
-// HolyPAL: a text written with numbers, in the menu's language (translate.hpp: its format is the table's key)
+// Lux Antiqua: a text written with numbers, in the menu's language (translate.hpp: its format is the table's key)
 template <class... Values> std::string written(const char *format, Values... values) {
     char text[512];
     std::snprintf(text, sizeof(text), tr(format), values...);
@@ -297,7 +297,7 @@ private:
             listed->label = written("Save %d, Level %d", save.number + 1, port_card_save_level(&save));
             const std::string from = name + (emulator != nullptr ? std::string(" (") + emulator + ")" : std::string());
             listed->help = written("Imports save %d from %s: level %d, %s played. Goes into an empty slot; never "
-                                   "replaces a HolyPAL save.",
+                                   "replaces a Lux Antiqua save.",
                                    save.number + 1, from.c_str(), port_card_save_level(&save),
                                    played(port_card_save_minutes(&save)).c_str());
             listed->row.label = listed->label.c_str();

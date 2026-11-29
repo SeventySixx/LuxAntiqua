@@ -5,7 +5,7 @@
 #include <optional>
 
 #include "key_glyphs.hpp"
-#include "translate.hpp" // (HolyPAL: tr() where a text is drawn)
+#include "translate.hpp" // (Lux Antiqua: tr() where a text is drawn)
 
 extern "C" {
 #include "port/controls.h"

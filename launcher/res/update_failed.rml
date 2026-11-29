@@ -5,7 +5,7 @@
 </head>
 <body>
 	<div class="column">
-		<h1 class="error">HolyPAL could not update itself</h1>
+		<h1 class="error">Lux Antiqua could not update itself</h1>
 		<p id="message"></p>
 		<p class="dim">The release's page has its files, to install by hand.</p>
 		<div class="buttons">

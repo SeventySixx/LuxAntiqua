@@ -5,7 +5,7 @@
 
    Adapted from ico-pc's port/audio/libsd_irx.c (MIT, see third_party/ico-audio/LICENSE): KF4's
    LIBSD.IRX is the same build as ICO's (26285 bytes), with the tables at the same addresses. The
-   European disc has another build (HolyPAL), with the same tables 0x130 bytes lower. */
+   European disc has another build (Lux Antiqua), with the same tables 0x130 bytes lower. */
 #include <stdlib.h>
 #include <string.h>
 

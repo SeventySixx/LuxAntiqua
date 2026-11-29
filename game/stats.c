@@ -21,7 +21,7 @@
 #include "port/game_text.h"
 #include "port/platform.h"
 #include "port/stats.h"
-#include "port/tr.h" /* HolyPAL: the texts in the interface's language */
+#include "port/tr.h" /* Lux Antiqua: the texts in the interface's language */
 
 #define GAUGE_FULL 5000 /* Player_UpdateStatus */
 

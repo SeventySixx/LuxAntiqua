@@ -9,7 +9,7 @@
 
 #include "build_log.h"
 #include "build_strategy.h"
-#include "launcher_text.h" // (HolyPAL)
+#include "launcher_text.h" // (Lux Antiqua)
 #include "launcher_files.h"
 #include "platform.h"
 
@@ -80,7 +80,8 @@ BuildResult LocalCMakeBuild::build(const Platform &platform, const BuildRequest 
     auto tools = platform.toolchain(request.content, why);
     if (!tools)
         // (the release has them: the install lost some, an update cut short or an antivirus, as a player's 0.1.4 did)
-        return {false, trf("This install of HolyPAL is incomplete (%s). Install the release again from its download page.",
+        return {false, trf("This install of Lux Antiqua is incomplete (%s). Install the release again from its "
+                           "download page.",
                            why.c_str())};
     fs::path source = request.content / "src";
     fs::path obj = request.build_dir / "obj";

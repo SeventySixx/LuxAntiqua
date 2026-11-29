@@ -249,12 +249,12 @@ void port_region_init(void) {
     }
     sectors = (size + DISC_SECTOR_SIZE - 1) / DISC_SECTOR_SIZE;
     if (size != EUROPEAN_SIZE || (data = malloc((size_t)sectors * DISC_SECTOR_SIZE)) == NULL) {
-        fprintf(stderr, "[region] %s is not the executable HolyPAL knows (%u bytes): its tables are not used, and "
+        fprintf(stderr, "[region] %s is not the executable Lux Antiqua knows (%u bytes): its tables are not used, and "
                         "the game's text will not draw\n", EUROPEAN_EXECUTABLE, size);
         return;
     }
     if (!port_disc_read(lsn, sectors, data) || fnv1a(data, size) != EUROPEAN_HASH) {
-        fprintf(stderr, "[region] %s cannot be read, or is not the executable HolyPAL knows: its tables are not "
+        fprintf(stderr, "[region] %s cannot be read, or is not the executable Lux Antiqua knows: its tables are not "
                         "used, and the game's text will not draw\n", EUROPEAN_EXECUTABLE);
         free(data);
         return;

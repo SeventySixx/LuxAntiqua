@@ -1,7 +1,7 @@
 // The crash report: the "game stopped" page's Report the problem (session.cpp). The game cannot report its own crash,
 // so the launcher, which kept its log, makes the zip the game's Report an Issue would (port/report/,
-// docs/port/PROBLEM_REPORTS.md) from what is left: <data>/reports/holypal-crash-<time>.zip, and the issue form's link,
-// titled with how the game ended. No window here: tested in tests/launcher_test.cpp.
+// docs/port/PROBLEM_REPORTS.md) from what is left: <data>/reports/luxantiqua-crash-<time>.zip, and the issue form's
+// link, titled with how the game ended. No window here: tested in tests/launcher_test.cpp.
 //
 //   README.txt       what is in it
 //   crash.txt        how the game ended, the launcher's version, the game's command line

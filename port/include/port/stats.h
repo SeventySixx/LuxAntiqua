@@ -89,7 +89,7 @@ typedef struct {
 } PortStatsSpell;
 
 typedef struct {
-    char text[192];            /* what it does, with the numbers (HolyPAL: translated ones are longer) */
+    char text[192];            /* what it does, with the numbers (Lux Antiqua: translated ones are longer) */
     char item[PORT_STATS_NAME]; /* the item (from the game's own names), or "" */
 } PortStatsEffect;
 

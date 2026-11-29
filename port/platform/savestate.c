@@ -173,8 +173,8 @@ int port_state_wanted(void) {
 }
 
 /* ---- Where states go ------------------------------------------------------------------------------
-   <the user's data folder>/<the port's folder>/states/slot<N>.kf4state: %APPDATA%\holypal on Windows,
-   $XDG_DATA_HOME/holypal (or ~/.local/share/holypal) elsewhere: the folders of
+   <the user's data folder>/<the port's folder>/states/slot<N>.kf4state: %APPDATA%\luxantiqua on Windows,
+   $XDG_DATA_HOME/luxantiqua (or ~/.local/share/luxantiqua) elsewhere: the folders of
    port/platform/data_dir.c. */
 static void make_folder(const char *path) {
 #ifdef _WIN32
@@ -185,7 +185,7 @@ static void make_folder(const char *path) {
 }
 
 static void state_folder(char *out, size_t size, int create) {
-    const char *parts[] = {"holypal", "states"};
+    const char *parts[] = {"luxantiqua", "states"};
     const char *data_dir = getenv("KF4_DATA_DIR");
     const char *recomplauncher = getenv("RECOMPLAUNCHER_DATA");
     size_t i;

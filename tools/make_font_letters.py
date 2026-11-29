@@ -13,7 +13,7 @@ from cell row 3 to row 17 (the baseline under row 17) and a descender reaches ro
 cell SCALE times as large: its capitals as tall as the game's, on the same baseline, its advance centred in the cell
 and narrowed to fit where it is wider.
 
-The European font (HolyPAL) has Western European letters too, in its half-width cells and among its 20 x 20 ones:
+The European font (Lux Antiqua) has Western European letters too, in its half-width cells and among its 20 x 20 ones:
 they are written as a second table, known by their Latin-1 codes. Where a letter's accent would rise past the cell's
 top, the letter is pressed down from there to its baseline, which stays.
 """

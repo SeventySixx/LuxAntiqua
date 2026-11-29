@@ -19,7 +19,7 @@
 #include "build_strategy.h"
 #include "crash_report.h"
 #include "disc_check.h"
-#include "launcher_text.h" // (HolyPAL)
+#include "launcher_text.h" // (Lux Antiqua)
 #include "launcher_files.h"
 #include "platform.h"
 #include "product.h"
@@ -31,7 +31,7 @@
 #include "window.h"
 
 #include "report_bundle.hpp" // keep_link_instead (port/report/)
-#include "ui_assets.hpp"     // (HolyPAL: the tables)
+#include "ui_assets.hpp"     // (Lux Antiqua: the tables)
 
 #ifndef HOLYLAND_VERSION
 #define HOLYLAND_VERSION ""
@@ -48,12 +48,12 @@ namespace {
 constexpr std::size_t kLogLinesShown = 14;
 constexpr int kUpdateWaitMs = 3000;
 
-// "HolyPAL 0.2.0", or "HolyPAL (developer's build)"
+// "Lux Antiqua 0.2.0", or "Lux Antiqua (developer's build)"
 std::string version_line() {
     return std::string(kProductName) + " " + (launcher_version()[0] ? launcher_version() : tr("(developer's build)"));
 }
 
-// HolyPAL: the launcher in the system's first preferred language when it has a table for it, else English.
+// Lux Antiqua: the launcher in the system's first preferred language when it has a table for it, else English.
 // KF4_LAUNCHER_LANGUAGE=en|it|fr|de|es (tests, pictures of the pages) takes its place.
 void use_system_language() {
     std::string code;
@@ -277,7 +277,7 @@ std::string manifest_of(const fs::path &content) {
 }
 
 int Session::run() {
-    use_system_language(); // (HolyPAL: before anything is said in the window; not in --build-only)
+    use_system_language(); // (Lux Antiqua: before anything is said in the window; not in --build-only)
     choices_ = read_choices(paths_.choices());
     std::error_code error;
     fs::create_directories(paths_.data, error);
@@ -563,7 +563,7 @@ void Session::show_game_stopped(int code, const std::vector<std::string> &argv) 
     }
     while (window->begin_frame()) {
         window->show_page("stopped.rml");
-        // (HolyPAL: shown translated; the log and the report keep the English)
+        // (Lux Antiqua: shown translated; the log and the report keep the English)
         std::string how = platform_.describe_exit(code);
         if (std::size_t comma = how.find(", "); comma != std::string::npos)
             how = how.substr(0, comma + 2) + tr(how.substr(comma + 2).c_str());
@@ -719,7 +719,7 @@ void Session::start_update(std::string tag) {
     update_tag_ = std::move(tag);
     update_why_.clear();
     if (!installation_) {
-        update_why_ = trf("This copy of HolyPAL cannot update itself: %s.", no_update_why_.c_str());
+        update_why_ = trf("This copy of Lux Antiqua cannot update itself: %s.", no_update_why_.c_str());
         return;
     }
     std::fprintf(stderr, "[%s] updating to %s\n", kProductId, update_tag_.c_str());
@@ -758,7 +758,7 @@ Screen Session::draw_updating(Window &window) {
         return Screen::home;
     }
     window.show_page("updating.rml");
-    window.set_text("heading", trf("Updating to HolyPAL %s", update_tag_.c_str()));
+    window.set_text("heading", trf("Updating to Lux Antiqua %s", update_tag_.c_str()));
     if (view.total_bytes > 0) {
         window.set_text("stage", trf("%s: %s of %s", tr(view.stage.c_str()), megabytes(view.done_bytes).c_str(),
                                      megabytes(view.total_bytes).c_str()));

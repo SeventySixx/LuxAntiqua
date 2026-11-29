@@ -42,7 +42,7 @@ std::string format(const char *fmt, ...) {
 }
 
 std::string build_facts() {
-    std::string out = "HolyPAL: ";
+    std::string out = "Lux Antiqua: ";
     out += port_version[0] != 0 ? port_version : "a developer's build";
     out += format(" (%s)\n", KF4_BUILD_REV);
 #ifdef KF4_PLAYER_BUILD

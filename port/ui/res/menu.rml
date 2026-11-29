@@ -1,6 +1,6 @@
 <rml>
 <head>
-	<title>HolyPAL</title>
+	<title>Lux Antiqua</title>
 	<link type="text/rcss" href="kf4.rcss"/>
 </head>
 <!-- The player menu (port/ui/player_ui.cpp fills #tabs, #version, #heading, #rows, #help and #prompts) -->
@@ -12,7 +12,7 @@
 	<div id="notice"></div>
 	<!-- "Preparing shaders... N%" while the game waits for the pipelines made before play (player_ui.cpp: building_now) -->
 	<div id="building"></div>
-	<!-- HolyPAL: the opening movie's subtitle (player_ui.cpp: subtitle_now) -->
+	<!-- Lux Antiqua: the opening movie's subtitle (player_ui.cpp: subtitle_now) -->
 	<div id="movietext"></div>
 	<div id="shade"></div>
 	<div id="window">

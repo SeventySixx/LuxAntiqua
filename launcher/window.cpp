@@ -1,6 +1,6 @@
 // The launcher's window (window.h)
 #include "window.h"
-#include "launcher_text.h" // (HolyPAL)
+#include "launcher_text.h" // (Lux Antiqua)
 
 #include <SDL3/SDL.h>
 
@@ -213,7 +213,7 @@ bool Window::State::changed(const char *id, const char *kind, const std::string 
 std::unique_ptr<Window> Window::open(const std::string &title, std::string &why) {
     // the desktop entry's name (packaging/shared/holyland.desktop), as the game's window has it: Wayland
     // desktops take the icon from it
-    SDL_SetHint(SDL_HINT_APP_ID, "holypal");
+    SDL_SetHint(SDL_HINT_APP_ID, "luxantiqua");
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         why = SDL_GetError();
         return nullptr;
@@ -426,7 +426,7 @@ void Window::show_page(const char *document) {
         return;
     Rml::ElementDocument *&page = s.pages[document];
     if (page == nullptr) {
-        // (HolyPAL: the page's texts in the language in use, put in before RmlUi reads it)
+        // (Lux Antiqua: the page's texts in the language in use, put in before RmlUi reads it)
         if (const UiAsset *asset = ui_asset(document)) {
             const std::string rml = translate_rml(
                 std::string_view(reinterpret_cast<const char *>(asset->data), asset->size));

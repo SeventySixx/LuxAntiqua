@@ -29,8 +29,8 @@ struct LetterSet {
 constexpr std::string_view half_width_characters =
     " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz";
 
-// The European font's letters (HolyPAL), as Latin-1; \x01 a cell kept as the game has it. Its half-width page starts
-// at the sheet's top, with ASCII as the USA's cells have it, then at cell 0x86 and from 0x91 the letters
+// The European font's letters (Lux Antiqua), as Latin-1; \x01 a cell kept as the game has it. Its half-width page
+// starts at the sheet's top, with ASCII as the USA's cells have it, then at cell 0x86 and from 0x91 the letters
 // port/platform/game_text.c lists. (Cell 0x95, where that order has C cedilla, is drawn as an E: kept.)
 constexpr size_t european_half_width_cells = 0xBE;
 constexpr std::array<uint8_t, 22> european_capitals = {0xC1, 0xC0, 0xC4, 0xC2, 0x01, 0xC9, 0xC8, 0xCB,

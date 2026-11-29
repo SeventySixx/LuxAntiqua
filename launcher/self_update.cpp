@@ -1,6 +1,6 @@
 // Updating Holyland in place (self_update.h)
 #include "self_update.h"
-#include "launcher_text.h" // (HolyPAL)
+#include "launcher_text.h" // (Lux Antiqua)
 
 #include <cstdio>
 #include <cstdlib>
@@ -158,7 +158,8 @@ Installation::Made fetch_checked_update(const Platform &platform, const Installa
     if (!sums || !signature)
         return failed(tr("The release's list of checksums could not be downloaded."));
     if (!signed_by(source.key, *sums, *signature))
-        return failed(tr("The release's signature is not good: it was not made by HolyPAL's release key. Nothing was changed."));
+        return failed(tr("The release's signature is not good: it was not made by Lux Antiqua's release key. "
+                         "Nothing was changed."));
     char expected[65];
     if (!update_sums_lookup(sums->c_str(), asset->name.c_str(), expected))
         return failed(trf("The release's checksums do not list %s.", asset->name.c_str()));

@@ -196,7 +196,7 @@ add_library(kf4_port STATIC
     port/platform/screen_vblank.c
     port/platform/disc.c
     port/platform/region.c
-    port/ui/translate.cpp # HolyPAL: the interface in other languages
+    port/ui/translate.cpp # Lux Antiqua: the interface in other languages
     port/platform/game_text.c
     port/platform/ps2_elf.c
     port/platform/disc_image.c
@@ -492,7 +492,7 @@ if(KF4_USE_PARALLEL_GS AND EXISTS ${CMAKE_SOURCE_DIR}/third_party/parallel-gs/Gr
                     port/ui/setting_row.cpp port/ui/rows_rml.cpp port/ui/setup_pages.cpp port/ui/setup_model.cpp
                     port/ui/setup_view.cpp port/ui/ui_render.cpp port/ui/ui_ties.cpp port/ui/game_menu_art.cpp
                     port/ui/pad_glyphs.cpp port/ui/key_glyphs.cpp port/ui/emulator_saves.cpp
-                    port/ui/subtitles.cpp # the opening movie's subtitles (HolyPAL)
+                    port/ui/subtitles.cpp # the opening movie's subtitles (Lux Antiqua)
                     # the profiler (Shift+P, port/ui/profiler_overlay.hpp)
                     port/ui/profiler_overlay.cpp port/ui/profiler_charts.cpp port/ui/frame_snapshot.cpp
                     port/ui/run_snapshot.cpp
@@ -703,7 +703,7 @@ add_executable(kf4 port/platform/main_host.c $<TARGET_OBJECTS:kf4_state_begin> $
 target_compile_options(kf4 PRIVATE ${KF4_GAME_FLAGS})
 target_link_libraries(kf4 PRIVATE kf4_port)
 if(TARGET kf4_player_ui)
-    # main_host.c's --check-translations is the player menu's (HolyPAL), and a test of its tables, with no disc or window
+    # main_host.c's --check-translations is the player menu's (Lux Antiqua), and a test of its tables, with no disc or window
     target_compile_definitions(kf4 PRIVATE KF4_HAVE_PLAYER_UI)
     if(KF4_TESTS)
         add_test(NAME ui_translations COMMAND kf4 --check-translations)
@@ -829,7 +829,7 @@ if(KF4_TESTS)
     add_test(NAME file_replace COMMAND file_replace_test ${CMAKE_CURRENT_BINARY_DIR})
 endif()
 
-# A PS2 executable's bytes by their address, as HolyPAL reads the European disc's tables
+# A PS2 executable's bytes by their address, as Lux Antiqua reads the European disc's tables
 # (port/platform/ps2_elf.c)
 add_executable(ps2_elf_test tests/ps2_elf_test.c port/platform/ps2_elf.c)
 target_include_directories(ps2_elf_test PRIVATE port/include)
@@ -1139,7 +1139,7 @@ if(KF4_TESTS)
     add_test(NAME ui_menu COMMAND ui_menu_test)
 endif()
 
-# The player menu's translations (port/ui/translate.hpp, HolyPAL)
+# The player menu's translations (port/ui/translate.hpp, Lux Antiqua)
 add_executable(ui_translate_test tests/ui_translate_test.cpp port/ui/translate.cpp
                ${CMAKE_SOURCE_DIR}/third_party/cjson/cJSON.c)
 target_include_directories(ui_translate_test PRIVATE port/ui port/include ${CMAKE_SOURCE_DIR}/third_party/cjson)
@@ -1151,7 +1151,7 @@ if(KF4_TESTS)
     add_test(NAME ui_translate COMMAND ui_translate_test)
 endif()
 
-# The automap's and the extended stats' translations against every text of their sources (HolyPAL)
+# The automap's and the extended stats' translations against every text of their sources (Lux Antiqua)
 add_executable(mods_lang_test tests/mods_lang_test.cpp port/ui/translate.cpp
                ${CMAKE_SOURCE_DIR}/third_party/cjson/cJSON.c)
 target_include_directories(mods_lang_test PRIVATE port/ui port/include ${CMAKE_SOURCE_DIR}/third_party/cjson)
@@ -1164,7 +1164,7 @@ if(KF4_TESTS)
     add_test(NAME mods_lang COMMAND mods_lang_test)
 endif()
 
-# A movie's subtitles (port/ui/subtitles.hpp, HolyPAL)
+# A movie's subtitles (port/ui/subtitles.hpp, Lux Antiqua)
 add_executable(ui_subtitles_test tests/ui_subtitles_test.cpp port/ui/subtitles.cpp)
 target_include_directories(ui_subtitles_test PRIVATE port/ui)
 target_compile_definitions(ui_subtitles_test PRIVATE KF4_SUBTITLES_DIR="${CMAKE_SOURCE_DIR}/port/ui/res/subtitles")

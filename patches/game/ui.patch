@@ -448,7 +448,7 @@ index 02c6ee80fd8a424fd83c8e59cde4ced3ce4601c2..7a1680e2d0b857ac4e8c3e5f7db88c21
  #include "effect/effect.h"
  #include "input/pad.h"
 +#include "port/menu_pointer.h" /* PC: the mouse in the menus */
-+#include "port/region.h"    /* HolyPAL: where the half-width glyphs are */
++#include "port/region.h"    /* Lux Antiqua: where the half-width glyphs are */
 +#include "port/hint_keys.h"    /* PC: wide keys in the hints */
 +#include <stdlib.h> /* PC: getenv (KF4_MENU_POINTER_SHOW) */
 +#include <math.h>   /* PC: lroundf (the hints' parts) */
@@ -814,7 +814,7 @@ index 02c6ee80fd8a424fd83c8e59cde4ced3ce4601c2..7a1680e2d0b857ac4e8c3e5f7db88c21
 -    return ((s8 *)menu_word_starts)[index * 2]; // match: only the low byte of the 16-bit start is read
 +    const u16 *starts = menu_word_starts, *glyphs = menu_word_glyphs;
 +
-+    port_region_menu_words(&starts, &glyphs); /* HolyPAL: the language's, on the European disc */
++    port_region_menu_words(&starts, &glyphs); /* Lux Antiqua: the language's, on the European disc */
 +    return (s8)starts[index]; // match: only the low byte of the 16-bit start is read
  }
  
@@ -828,7 +828,7 @@ index 02c6ee80fd8a424fd83c8e59cde4ced3ce4601c2..7a1680e2d0b857ac4e8c3e5f7db88c21
      if (sprite == NULL) {
          return;
      }
-+    port_region_menu_words(&starts, &glyphs); /* HolyPAL: the language's, on the European disc */
++    port_region_menu_words(&starts, &glyphs); /* Lux Antiqua: the language's, on the European disc */
      packet = MenuDraw_NextPacket();
 -    count = menu_word_starts[sprite->word_index + 1] - menu_word_starts[sprite->word_index] - 1; // match: before `start`; 0 traps in the divisions below
 -    start = menu_word_starts[sprite->word_index];
@@ -2650,8 +2650,8 @@ index 20134d3592c5983cca603bd8a3a3a217a3eff6f5..e67ac80f223570cc0c545c361f98dd6f
 +#include <time.h>
 +#include "port/libc_ps2.h" /* PC: newlib's mktime on the game's struct tm */
 +#include "port/host.h"     /* PC: port_field_screen_begins */
-+#include "port/language_screen.h" /* HolyPAL: menu type 6 */
-+#include "port/region.h" /* HolyPAL */
++#include "port/language_screen.h" /* Lux Antiqua: menu type 6 */
++#include "port/region.h" /* Lux Antiqua */
 +/* PC: the hands mod on the equipment screen (game/hands.c, and its "Put in" box, game/hands_put.h) */
 +void Hands_BuildRings(void);
 +int Hands_Choose(MenuItemList *list, MenuItem *item);
@@ -2944,7 +2944,7 @@ index 20134d3592c5983cca603bd8a3a3a217a3eff6f5..e67ac80f223570cc0c545c361f98dd6f
  static void Menu_StepBlink(void);
  static void Menu_MoveItemAfter(MenuItem *item, MenuItem *after);
 -static f32 Menu_PulseValue(f32 value, s32 start, s32 target);
-+f32 Menu_PulseValue(f32 value, s32 start, s32 target); /* HolyPAL: game/language_screen.c's too */
++f32 Menu_PulseValue(f32 value, s32 start, s32 target); /* Lux Antiqua: game/language_screen.c's too */
  static void Menu_UpdateUseItem(HandlerContext *context);
 -static void Menu_UpdateCastSpell(s32 context);
 +static void Menu_UpdateUseCategory(HandlerContext *context); /* PC: the Use Item screen's first step */
@@ -3192,7 +3192,7 @@ index 20134d3592c5983cca603bd8a3a3a217a3eff6f5..e67ac80f223570cc0c545c361f98dd6f
      case 3:
      case 4:
      case 5:
-+    case 6: /* HolyPAL */
++    case 6: /* Lux Antiqua */
          card_screen_state.save_loaded = 0;
          sceGsSyncPath(0, 0);
          Menu_EndFrame(0);
@@ -3401,7 +3401,7 @@ index 20134d3592c5983cca603bd8a3a3a217a3eff6f5..e67ac80f223570cc0c545c361f98dd6f
          pulse_value_falling = 0;
          system_screen_state = 0;
          break;
-+    case 6: /* HolyPAL: the European release's choice of language */
++    case 6: /* Lux Antiqua: the European release's choice of language */
 +        menu_screen_handler = (void *)LanguageScreen_Open;
 +        break;
      }
@@ -3432,7 +3432,7 @@ index 20134d3592c5983cca603bd8a3a3a217a3eff6f5..e67ac80f223570cc0c545c361f98dd6f
      case 3:
      case 4:
      case 5:
-+    case 6: /* HolyPAL */
++    case 6: /* Lux Antiqua */
          menu_step = 0;
          return FALSE;
      }
@@ -4600,7 +4600,7 @@ index 20134d3592c5983cca603bd8a3a3a217a3eff6f5..e67ac80f223570cc0c545c361f98dd6f
          system_screen_state = 3;
          menu_input_enabled = 0;
 +        if (port_region_european()) {
-+            title_menu_resume = 1; /* HolyPAL: the title menu again, not a new game (ui/title_menu.c) */
++            title_menu_resume = 1; /* Lux Antiqua: the title menu again, not a new game (ui/title_menu.c) */
 +        }
      }
      brightness_slider = (game_options[10] - 32.0f) * 402.0f / 220.0f;
@@ -4646,7 +4646,7 @@ index b6f81dfc3ac840762c4812d748779b5ebca327da..8259ff16994c57bd45b8ba68425b62a4
  #include "ui/link.h"
  #include "core/state.h"
  
-+extern int title_menu_resume; /* HolyPAL: ui/title_menu.c */
++extern int title_menu_resume; /* Lux Antiqua: ui/title_menu.c */
 +
  /* Sets the menus up once: the frame buffers, the part files, the menu and font textures, the weapon motions, and
     every list of menu items. */
@@ -4687,7 +4687,7 @@ index 900c0bc7148f07247f3919bffcf126775bd08779..181afe26c0c52165afdd728e14ec5819
 -#define VA_START(ap, last, named_count) ((ap) = (char *)__builtin_next_arg(last) - 8 * (8 - (named_count)))
 -#define va_arg(ap, type) ((ap) += 8, *(type *)((ap) - 8))
 +#include "core/game.h"
-+#include "port/region.h" /* HolyPAL */
++#include "port/region.h" /* Lux Antiqua */
  
  #define NOTICE_COUNT 6
  #define DEBUG_LOG_LINES 0x80
@@ -4711,7 +4711,7 @@ index 900c0bc7148f07247f3919bffcf126775bd08779..181afe26c0c52165afdd728e14ec5819
      int file_handle;
      int i;
  
-+    /* HolyPAL: the European disc's font has its half-width glyphs elsewhere, as its executable's sheets say */
++    /* Lux Antiqua: the European disc's font has its half-width glyphs elsewhere, as its executable's sheets say */
 +    port_region_table(PORT_TABLE_MESSAGE_GLYPH_SHEETS, glyph_sheets, sizeof(glyph_sheets));
      file_handle = File_Open("font.tmr", 0, 1);
      File_Read(file_handle, (void *)Message_GetFontTexture(menu_heap), -1);
@@ -5209,12 +5209,12 @@ index cd2dcc4df93e39118ed42306e12844f72b8cf19d..03ee50f3beeefa7addc93cde522442e8
  #include <libgraph.h>
  #include "ui/menu_screens.h"
 +#include "port/menu_pointer.h" /* PC: the mouse in the menus */
-+#include "port/region.h"       /* HolyPAL */
-+void Movie_PlayEuropeanLogo(void); /* HolyPAL: core/system.c */
++#include "port/region.h"       /* Lux Antiqua */
++void Movie_PlayEuropeanLogo(void); /* Lux Antiqua: core/system.c */
 +void Vram_Clear(int, int);
  
  #define LOGO_FRAMES         300  /* each logo stays this long */
-+#define EUROPEAN_LOGO_FRAMES 250 /* HolyPAL: the European release's, the same time at its 50 fields a second */
++#define EUROPEAN_LOGO_FRAMES 250 /* Lux Antiqua: the European release's, the same time at its 50 fields a second */
  #define PRESS_START_FRAMES  3600 /* the PRESS START screen goes back to the logos after this long */
  #define TITLE_FADE_FRAMES   30
  
@@ -5285,7 +5285,7 @@ index cd2dcc4df93e39118ed42306e12844f72b8cf19d..03ee50f3beeefa7addc93cde522442e8
 -    screen_timer = LOGO_FRAMES;
 +    int european = port_region_european();
 +
-+    /* HolyPAL: the European release shows its publisher's logo as a movie in place of logo2, the first still,
++    /* Lux Antiqua: the European release shows its publisher's logo as a movie in place of logo2, the first still,
 +       then sets the title's display up again and starts at the second */
 +    if (european) {
 +        Movie_PlayEuropeanLogo();
@@ -5404,14 +5404,14 @@ index 2d93d8ffe6c19858a638f7e6f0beb307be469ea1..72c6c04082dd638a418fd92b93d0d94a
  extern u8 spell_levels[6][5];
  extern char fx_table[];
  
-+/* HolyPAL: set as the brightness screen is cancelled on the European disc, where the one before a new game then
++/* Lux Antiqua: set as the brightness screen is cancelled on the European disc, where the one before a new game then
 +   leads back to the title menu (main.c). As in that release, any cancel sets it, and TitleMenu_Run clears it. */
 +int title_menu_resume;
 +
  /* The title screen's loop: runs Title_Run and the menus it leads to; 0 for a new game, 1 once a game was loaded. */
  int TitleMenu_Run(void) {
 -    int screen = 0;
-+    int screen = title_menu_resume ? 2 : 0; /* HolyPAL: from the menu, without the logos */
++    int screen = title_menu_resume ? 2 : 0; /* Lux Antiqua: from the menu, without the logos */
 +
 +    title_menu_resume = 0;
  
@@ -5438,7 +5438,7 @@ index 1fa1e2e263be3170d4e7d5a334417a1db1053a38..d63a1e71d3100eb906d276ebeedf2529
  #include "save/save_card.h"
  #include "ui/menu_screens.h"
 +#include "ui/menu_point.h" /* PC: the mouse's pointing */
-+#include "port/region.h" /* HolyPAL */
++#include "port/region.h" /* Lux Antiqua */
 +#include <libvu0.h>
 +#include <stdio.h>
 +#include <string.h>
@@ -5744,7 +5744,7 @@ index 1fa1e2e263be3170d4e7d5a334417a1db1053a38..d63a1e71d3100eb906d276ebeedf2529
              break;
          }
 +        {
-+            /* HolyPAL: the European release's name and place, by language; without a material it names
++            /* Lux Antiqua: the European release's name and place, by language; without a material it names
 +               the second one in the first one's place */
 +            s32 material_kind = item_name_defs[trade_stock_list_cursor[0]->item_number].upgrade_material_kind & 3;
 +            PortTradeMaterial named;
@@ -5870,7 +5870,7 @@ index 1fa1e2e263be3170d4e7d5a334417a1db1053a38..d63a1e71d3100eb906d276ebeedf2529
          }
 -        MenuText_DrawWrapped(label, 10);
 +        {
-+            /* HolyPAL: as the stock list's; without a material, the third one's */
++            /* Lux Antiqua: as the stock list's; without a material, the third one's */
 +            s32 material_kind = item_name_defs[trade_stock_list_cursor[0]->item_number].upgrade_material_kind & 3;
 +            PortTradeMaterial material;
 +

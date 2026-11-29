@@ -1,4 +1,4 @@
-// The automap's and the extended stats' translations (HolyPAL, port/include/port/tr.h): every text of their sources
+// The automap's and the extended stats' translations (Lux Antiqua, port/include/port/tr.h): every text of their sources
 // in every language's table (port/ui/res/lang/mods/<code>.json), no line of a table unused, and each format's
 // conversions kept. A text is what is written as port_tr("..."), PORT_TR_MARK("..."), port_trc("context", "...") or
 // PORT_TRC_MARK("context", "..."); the last two are looked up as "context|text".

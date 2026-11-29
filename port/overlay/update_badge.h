@@ -8,11 +8,11 @@
 // starts). Returns true once, when a notice is newly due.
 bool update_badge_poll(unsigned now_ms);
 
-// "HolyPAL 0.2.0" or "HolyPAL (developer's build abc1234)"
+// "Lux Antiqua 0.2.0" or "Lux Antiqua (developer's build abc1234)"
 const char *update_badge_version_line();
 
-// For the player menu (port/ui/settings_rows.cpp): an update is due and not put off; what it says ("HolyPAL v0.3.0 is
-// out. You have 0.2.0."); its release page opened in the browser; this version skipped for good
+// For the player menu (port/ui/settings_rows.cpp): an update is due and not put off; what it says ("Lux Antiqua v0.3.0
+// is out. You have 0.2.0."); its release page opened in the browser; this version skipped for good
 bool update_badge_due();
 const char *update_badge_summary();
 void update_badge_open_page();

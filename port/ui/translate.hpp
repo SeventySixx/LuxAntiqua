@@ -1,4 +1,4 @@
-// The player menu in other languages (HolyPAL). The English text in the code is the key: it is looked up in the
+// The player menu in other languages (Lux Antiqua). The English text in the code is the key: it is looked up in the
 // language's table (port/ui/res/lang/<code>.json, an object of "English": "translation") only where it is drawn,
 // so the code keeps Holyland's words and a text without a translation shows in English. A text kept in English on
 // purpose (a technical term) is listed with itself, so that kf4 --check-translations can tell it from a missing one.

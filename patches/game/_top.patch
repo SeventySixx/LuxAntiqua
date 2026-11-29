@@ -40,7 +40,7 @@ index 3f0568a1aceb94838d92be7376359d6377be4c3a..31aeb2dce28be8a0d3ad7f11703560cb
  #include "ui/title.h"
  #include "ui/menu_screens.h"
  #include "core/timer.h"
-+#include "port/language_screen.h" /* HolyPAL */
++#include "port/language_screen.h" /* Lux Antiqua */
 +#include <stdlib.h>
 +#include <libgraph.h>
  
@@ -66,7 +66,7 @@ index 3f0568a1aceb94838d92be7376359d6377be4c3a..31aeb2dce28be8a0d3ad7f11703560cb
      Wobble_ResetOscillators();
      Hud_Load();
      Game_ProjectHazeLayers();
-+    LanguageScreen_Run(); /* HolyPAL: the European release asks for the language here */
++    LanguageScreen_Run(); /* Lux Antiqua: the European release asks for the language here */
      Menu_Run(4);
      sceGsSyncV(0);
      sceGsSyncV(0);
@@ -75,7 +75,7 @@ index 3f0568a1aceb94838d92be7376359d6377be4c3a..31aeb2dce28be8a0d3ad7f11703560cb
              sceGsSyncV(0);
              Vram_Clear(0, 0x4000);
 -            if (TitleMenu_Run() == 0) {
-+            /* HolyPAL: a loop, as the European release goes back to the title menu when the brightness
++            /* Lux Antiqua: a loop, as the European release goes back to the title menu when the brightness
 +               screen is cancelled; on the USA disc nothing sets title_menu_resume and it runs once */
 +            while (TitleMenu_Run() == 0) {
                  Menu_Run(5);

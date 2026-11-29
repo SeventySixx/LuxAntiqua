@@ -1,6 +1,6 @@
 // The disc check (disc_check.h)
 #include "disc_check.h"
-#include "launcher_text.h" // (HolyPAL)
+#include "launcher_text.h" // (Lux Antiqua)
 
 #include <cctype>
 #include <cstdio>
@@ -21,7 +21,7 @@ namespace fs = std::filesystem;
 
 namespace {
 
-constexpr std::string_view kBoot = "SLES_509.20"; // the European release (HolyPAL)
+constexpr std::string_view kBoot = "SLES_509.20"; // the European release (Lux Antiqua)
 // its data: an archive for each of its languages, in place of the USA's KF4.DAT (port/platform/disc.c)
 constexpr const char *kArchives[] = {"KF4_ENG.DAT", "KF4_FRA.DAT", "KF4_GER.DAT", "KF4_ITA.DAT", "KF4_SPA.DAT"};
 constexpr unsigned kAllArchives = (1u << (sizeof(kArchives) / sizeof(kArchives[0]))) - 1;
@@ -154,7 +154,7 @@ fs::path disc_meant(const fs::path &path) {
 
 namespace {
 
-constexpr const char *kNeeded = tr_mark("HolyPAL needs the European release, King's Field IV (SLES-50920).");
+constexpr const char *kNeeded = tr_mark("Lux Antiqua needs the European release, King's Field IV (SLES-50920).");
 
 // the region a PS2 product code's prefix names ("SLPS_250.57": "Japanese"), or "" when it is not one known
 std::string region_of(std::string_view boot) {
@@ -194,8 +194,8 @@ DiscCheck judge_disc(std::string_view system_cnf, bool has_archives, bool has_si
         std::string region = region_of(boot);
         std::string which =
             !region.empty() ? trf("This is the %s release of King's Field IV (%s).", tr(region.c_str()), boot.c_str())
-            : boot.empty()  ? std::string(tr("This is a release of King's Field IV HolyPAL does not know."))
-                            : trf("This is a release of King's Field IV HolyPAL does not know (%s).", boot.c_str());
+            : boot.empty()  ? std::string(tr("This is a release of King's Field IV Lux Antiqua does not know."))
+                            : trf("This is a release of King's Field IV Lux Antiqua does not know (%s).", boot.c_str());
         return {DiscVerdict::other_release, which + " " + tr(kNeeded), boot};
     }
     return {DiscVerdict::ok, {}, boot};

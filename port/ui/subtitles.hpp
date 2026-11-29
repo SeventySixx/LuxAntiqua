@@ -1,4 +1,4 @@
-// A movie's subtitles (HolyPAL): an SRT file read and asked for the line of a moment. The game carries the opening
+// A movie's subtitles (Lux Antiqua): an SRT file read and asked for the line of a moment. The game carries the opening
 // movie's in its five languages (port/ui/res/subtitles/opening.<language>.srt); a file of the same name in the data
 // folder's subtitles/ takes its place.
 //

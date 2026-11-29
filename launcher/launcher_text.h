@@ -1,7 +1,7 @@
-// The launcher in the system's language (HolyPAL), the player menu's way (port/ui/translate.hpp): the English in the
-// code and the pages is the key, looked up in launcher/res/lang/<code>.json where a text is shown. With no table loaded,
-// as in the tests and --build-only, every text is the English itself. tests/launcher_lang_test.cpp finds the texts in
-// the sources by these names, so a new one is written as tr("..."), trf("...", ...) or tr_mark("...").
+// The launcher in the system's language (Lux Antiqua), the player menu's way (port/ui/translate.hpp): the English in
+// the code and the pages is the key, looked up in launcher/res/lang/<code>.json where a text is shown. With no table
+// loaded, as in the tests and --build-only, every text is the English itself. tests/launcher_lang_test.cpp finds the
+// texts in the sources by these names, so a new one is written as tr("..."), trf("...", ...) or tr_mark("...").
 #pragma once
 
 #include <functional>

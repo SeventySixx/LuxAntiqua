@@ -93,18 +93,18 @@ typedef struct {
     int quick_slot;        /* the slot of the quick save and quick load keys (port/include/port/quicksave.h) */
     int cheats_shown;      /* the player menu shows its Cheats tab; clicking the Holyland logo five times shows or
                               hides it (port/ui/player_ui.cpp; off by default) */
-    int language;          /* HolyPAL: the game's and the player menu's language ("language"), a
+    int language;          /* Lux Antiqua: the game's and the player menu's language ("language"), a
                               PORT_LANGUAGE_SETTING_; AUTO, the system's, by default. The game takes it at its start
                               (port/platform/region.c), the menu at once (port/ui/translate.hpp) */
-    int movie_english;     /* HolyPAL: the opening movie speaks English whatever the language ("movie_voices" "en";
+    int movie_english;     /* Lux Antiqua: the opening movie speaks English whatever the language ("movie_voices" "en";
                               the language's, "game", by default; port_disc_set_english_voices) */
-    int movie_subtitles;   /* HolyPAL: subtitles over the opening movie (off by default; port/ui/subtitles.hpp) */
+    int movie_subtitles;   /* Lux Antiqua: subtitles over the opening movie (off by default; port/ui/subtitles.hpp) */
     int setup_version;     /* the first-start setup's version the player last went through (port/ui/setup_model.hpp's
                               SETUP_VERSION); below it, the setup shows at the next start. 0 (absent): never seen */
 } PortSettings;
 extern PortSettings port_settings;
 
-/* PortSettings.language (HolyPAL): the system's, one of the disc's five in port/region.h's order (that language
+/* PortSettings.language (Lux Antiqua): the system's, one of the disc's five in port/region.h's order (that language
    + PORT_LANGUAGE_SETTING_ENGLISH), or the European release's own screen at each start */
 enum {
     PORT_LANGUAGE_SETTING_AUTO,

@@ -1,4 +1,4 @@
-/* The player menu's look: King's Field IV's own, cold iron and ice. A sidebar with the HolyPAL logo and the sections,
+/* The player menu's look: King's Field IV's own, cold iron and ice. A sidebar with the Lux Antiqua logo and the sections,
    the section's rows, the focused row's help; the keys along the bottom. The window is the game's own (its black panel
    and wisps of ice, read from the disc: "The game's own window" at the end); every word in the game's own Mincho
    (fonts/HolylandMincho.ttf), titles in ice blue; the chosen line lit by a soft glow fading in from the left, no bars or
@@ -97,7 +97,7 @@ body.closed #building.shown {
 	display: block;
 }
 
-/* HolyPAL: the opening movie's subtitle, low in the picture, white with a dark edge */
+/* Lux Antiqua: the opening movie's subtitle, low in the picture, white with a dark edge */
 #movietext {
 	display: none;
 	position: absolute;
@@ -210,7 +210,7 @@ img.corner {
 
 #logo {
 	width: 214dp;
-	image-color: #ffffff; /* (HolyPAL: the logo's own stone, light and cracked) */
+	image-color: #ffffff; /* (Lux Antiqua: the logo's own stone, light and cracked) */
 }
 
 #subtitle {
@@ -383,7 +383,7 @@ note {
 
 /* ---- A binding's slots: two keys and a controller button ----------------------------------------------------------- */
 row.binding label {
-	min-width: 0; /* (HolyPAL: a long name is cut at the slots, never under them) */
+	min-width: 0; /* (Lux Antiqua: a long name is cut at the slots, never under them) */
 	white-space: nowrap;
 	overflow: hidden;
 }
@@ -394,7 +394,7 @@ row.binding.changed label {
 
 slot {
 	display: block;
-	width: 69dp; /* (HolyPAL: 3/4 of Holyland's 92dp, leaving the action's name more room) */
+	width: 69dp; /* (Lux Antiqua: 3/4 of Holyland's 92dp, leaving the action's name more room) */
 	margin-left: 4dp;
 	padding: 2dp 4dp;
 	text-align: center;
@@ -534,7 +534,7 @@ slot keycap {
 }
 
 slot keycap img {
-	height: 25dp; /* (HolyPAL: so that Space, 3 keys wide, fits the narrower slot) */
+	height: 25dp; /* (Lux Antiqua: so that Space, 3 keys wide, fits the narrower slot) */
 }
 
 /* A controller's button, as its picture (pad_glyphs.hpp): Kenney's fonts, one for each family of controllers */

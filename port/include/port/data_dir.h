@@ -21,17 +21,17 @@ typedef enum { DATA_DIR_WINDOWS, DATA_DIR_POSIX } DataDirSystem;
 
 typedef const char *(*DataDirEnv)(const char *name);
 
-/* KF4_DATA_DIR, else (started by RecompLauncher) RECOMPLAUNCHER_DATA, else %APPDATA%\holypal, else
-   $XDG_DATA_HOME/holypal, else ~/.local/share/holypal, else "holypal" (relative to the working folder).
+/* KF4_DATA_DIR, else (started by RecompLauncher) RECOMPLAUNCHER_DATA, else %APPDATA%\luxantiqua, else
+   $XDG_DATA_HOME/luxantiqua, else ~/.local/share/luxantiqua, else "luxantiqua" (relative to the working folder).
    Under RecompLauncher a player's usual folder is kept instead when it has a saves folder and RecompLauncher's has
    none (docs/port/LAUNCHER.md, "RecompLauncher"). */
 int data_dir_resolve(DataDirSystem system, DataDirEnv env, char *out, size_t out_size);
 
-/* KF4_BUILDS_DIR, else (KF4_DATA_DIR unset) RECOMPLAUNCHER_DATA/cache/builds, else %LOCALAPPDATA%\holypal\builds,
-   else $XDG_DATA_HOME/holypal/builds, else ~/.local/share/holypal/builds, else <data folder>/builds */
+/* KF4_BUILDS_DIR, else (KF4_DATA_DIR unset) RECOMPLAUNCHER_DATA/cache/builds, else %LOCALAPPDATA%\luxantiqua\builds,
+   else $XDG_DATA_HOME/luxantiqua/builds, else ~/.local/share/luxantiqua/builds, else <data folder>/builds */
 int data_dir_resolve_builds(DataDirSystem system, DataDirEnv env, char *out, size_t out_size);
 
-/* HolyPAL moves nothing: it has no folders of earlier names, and Holyland's (holyland, darker-reality) are
+/* Lux Antiqua moves nothing: it has no folders of earlier names, and Holyland's (holyland, darker-reality) are
    left alone (data_dir.c, MOVES_OLD_FOLDERS). The game's main and the launcher's still call it, as Holyland's do.
    Returns 0. */
 int data_dir_move_old_folders(DataDirSystem system, DataDirEnv env);

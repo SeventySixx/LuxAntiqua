@@ -1,7 +1,7 @@
 // The player menu's settings, as data (port/ui/settings_rows.hpp). Each row's get / set does what the settings
 // overlay's control did (port/overlay/overlay.cpp), so settings.json and the command line work as they did.
 #include "settings_rows.hpp"
-#include "translate.hpp" // (HolyPAL: the formats)
+#include "translate.hpp" // (Lux Antiqua: the formats)
 
 #include <algorithm>
 #include <array>
@@ -225,7 +225,7 @@ void set_fps(int on) {
     changed();
 }
 
-// The language of the game and this menu (HolyPAL). The languages' names stay as each calls itself
+// The language of the game and this menu (Lux Antiqua). The languages' names stay as each calls itself
 const Choice languages[] = {{"Auto", PORT_LANGUAGE_SETTING_AUTO},       {"English", PORT_LANGUAGE_SETTING_ENGLISH},
                             {"Français", PORT_LANGUAGE_SETTING_FRENCH}, {"Deutsch", PORT_LANGUAGE_SETTING_GERMAN},
                             {"Italiano", PORT_LANGUAGE_SETTING_ITALIAN}, {"Español", PORT_LANGUAGE_SETTING_SPANISH},
@@ -253,7 +253,7 @@ const char *language_note() {
     return note;
 }
 
-// The opening movie's voices and subtitles (HolyPAL; the European disc's)
+// The opening movie's voices and subtitles (Lux Antiqua; the European disc's)
 const Choice movie_voices[] = {{"Game's Language", 0}, {"English", 1}};
 int get_movie_english() {
     return port_settings.movie_english;
@@ -1509,7 +1509,7 @@ const SettingRow general_rows[] = {
      RowKind::choice, movie_voices, {}, get_movie_english, set_movie_english, nullptr, nullptr, european_disc},
     {"Movie Subtitles",
      "Subtitles over the opening movie, in the game's language. A file of your own in the subtitles folder of "
-     "HolyPAL's data folder takes their place.",
+     "Lux Antiqua's data folder takes their place.",
      RowKind::toggle, on_off, {}, get_movie_subtitles, set_movie_subtitles, nullptr, nullptr, european_disc},
     {"Update Available", "", RowKind::heading, {}, {}, nullptr, nullptr, nullptr, nullptr, update_due},
     {"Update Now", "Closes the game; the launcher downloads and installs the new release and starts again.",
@@ -1543,7 +1543,7 @@ const SettingRow general_rows[] = {
      set_pause},
 };
 
-// ---- Quit (HolyPAL: in place of Report an Issue) ---------------------------------------------------------------------
+// ---- Quit (Lux Antiqua: in place of Report an Issue) --------------------------------------------------------------
 // The game's own way out (port/sdk/libpad.c), the same as closing the window: the settings are saved as it exits
 void quit_to_desktop() {
     SDL_Event quit{};
@@ -1642,7 +1642,7 @@ bool cheats_shown() {
 }
 
 const SettingTab tabs[] = {
-    {"general", "General", general_rows}, // (HolyPAL: first, for its Language)
+    {"general", "General", general_rows}, // (Lux Antiqua: first, for its Language)
     {"display", "Display", display_rows},       {"graphics", "Graphics", graphics_rows},
     {"controls", "Controls", controls_rows},    {"keys", "Key Bindings", binding_rows},
     {"gameplay", "Gameplay", gameplay_rows},    {"interface", "Interface", interface_rows},
@@ -1768,7 +1768,7 @@ bool SettingsRows::listening(int tab, int index, int slot) const {
 
 std::string SettingsRows::slot_text(int tab, int index, int slot) const {
     if (listening(tab, index, slot)) {
-        return "Press..."; // (HolyPAL: short for the narrower slot; the prompts below say what to press)
+        return "Press..."; // (Lux Antiqua: short for the narrower slot; the prompts below say what to press)
     }
     int binding = port_controls_binding(row(tab, index).action, slot);
     if (binding == BINDING_NONE) {
