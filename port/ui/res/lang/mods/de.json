@@ -357,5 +357,6 @@
  "yours": "deinem",
  "your map": "deine Karte",
  "map %03d%s%s": "Karte %03d%s%s",
- " (browsing)": " (Ansicht)"
+ " (browsing)": " (Ansicht)",
+ "Stranger": "Unbekannter"
 }

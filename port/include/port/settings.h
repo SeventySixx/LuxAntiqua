@@ -100,6 +100,8 @@ typedef struct {
                               the default; "game", the language's; port_disc_set_english_voices) */
     int movie_subtitles;   /* Lux Antiqua: subtitles over the opening movie (port/ui/subtitles.hpp): 1 on, 0 off, -1
                               (the default) not chosen, as port_region_movie_subtitles then says */
+    int interact_prompt;   /* Lux Antiqua: the name of what the player faces, at the bottom of the screen
+                              ("interaction_prompt"; on by default; port/interact_prompt.h) */
     int setup_version;     /* the first-start setup's version the player last went through (port/ui/setup_model.hpp's
                               SETUP_VERSION); below it, the setup shows at the next start. 0 (absent): never seen */
 } PortSettings;

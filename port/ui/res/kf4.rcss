@@ -115,6 +115,23 @@ body.closed #movietext.shown {
 	display: block;
 }
 
+/* Lux Antiqua: the interaction prompt */
+#targetname {
+	display: none;
+	position: absolute;
+	bottom: 26dp;
+	left: 10%;
+	width: 80%;
+	text-align: center;
+	font-size: 24dp;
+	color: #e8e8e8;
+	font-effect: outline(2dp #000000e6);
+}
+
+body.closed #targetname.shown {
+	display: block;
+}
+
 #hint key {
 	margin-right: 0;
 }

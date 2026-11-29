@@ -99,6 +99,7 @@ PortSettings port_settings = {
     .volume = 100,
     .movie_english = 1,    /* (Lux Antiqua) */
     .movie_subtitles = -1, /* (Lux Antiqua: not chosen) */
+    .interact_prompt = 1,  /* (Lux Antiqua) */
     .ui_scale = 1.0f,
     .presenter = PORT_PRESENTER_VULKAN,
     .native_lod = 1, /* GSN_LOD_SCALE */
@@ -593,6 +594,7 @@ void port_settings_load(void) {
             }
         }
     }
+    s->interact_prompt = read_bool(overlay, "interaction_prompt", s->interact_prompt);
     s->cheats_shown = read_bool(overlay, "cheats_shown", s->cheats_shown);
     s->setup_version = (int)read_number(overlay, "setup_version", s->setup_version, 0, 1000000);
 
@@ -882,6 +884,7 @@ void port_settings_save(void) {
     if (s->movie_subtitles >= 0) { /* (not chosen: not written, so that it goes on following the language) */
         put(overlay, "movie_subtitles", cJSON_CreateBool(s->movie_subtitles));
     }
+    put(overlay, "interaction_prompt", cJSON_CreateBool(s->interact_prompt));
     put(overlay, "cheats_shown", cJSON_CreateBool(s->cheats_shown));
     put(overlay, "setup_version", cJSON_CreateNumber(s->setup_version));
 

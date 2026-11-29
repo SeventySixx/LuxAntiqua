@@ -671,6 +671,7 @@ static void teleport(void) {
 
 void Cheat_Poll(void);
 void Automap_Poll(void);
+void InteractPrompt_Poll(void); /* Lux Antiqua (port/interact_prompt.h) */
 void Hands_Poll(void);
 
 void Quick_PollGame(void) {
@@ -678,6 +679,7 @@ void Quick_PollGame(void) {
 
     Cheat_Poll(); /* the debug cheats (game/cheats.c) */
     Automap_Poll(); /* the automap mod (game/automap.c) */
+    InteractPrompt_Poll(); /* Lux Antiqua (game/interact_prompt.c) */
     Hands_Poll(); /* the hands mod (game/hands.c) */
 
     if (wanted == PORT_QUICK_SAVE) {

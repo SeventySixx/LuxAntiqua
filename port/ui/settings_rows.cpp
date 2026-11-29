@@ -1455,7 +1455,21 @@ const SettingRow gameplay_rows[] = {
      hands_on},
 };
 
+// Lux Antiqua: the interaction prompt (port/interact_prompt.h)
+int get_interact_prompt() {
+    return port_settings.interact_prompt;
+}
+void set_interact_prompt(int on) {
+    port_settings.interact_prompt = on;
+    changed();
+}
+
 const SettingRow interface_rows[] = {
+    {"Exploration", "", RowKind::heading},
+    {"Interaction Prompt",
+     "Names what you face, at the bottom of the screen, when you are close enough to use it. A person is a stranger "
+     "until you have met them.",
+     RowKind::toggle, on_off, {}, get_interact_prompt, set_interact_prompt},
     {"Menus", "", RowKind::heading},
     {"Item Categories", "The menu's Item screen lists categories first (Consumables, Maps, and so on), then the "
      "chosen category's items.", RowKind::toggle, on_off, {}, get_item_categories, set_item_categories},

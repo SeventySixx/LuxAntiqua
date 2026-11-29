@@ -229,6 +229,7 @@ add_library(kf4_port STATIC
     port/platform/cinematic.c
     port/platform/cinematic_math.c
     port/platform/automap.c
+    port/platform/interact_prompt.c # (Lux Antiqua)
     port/platform/lz4_block.c
     port/debug/debug.c
     port/platform/profile_run.c
@@ -642,7 +643,8 @@ list(APPEND KF4_GAME_TARGETS game_data)
 # image (below), since their globals hold the host's memory (malloc'd buffers), which a state cannot carry
 # from one run, or one moment, to another. A part that matters to a state writes it itself (the automap's
 # fog of war: Automap_State, port/platform/savestate.c).
-add_library(game_host OBJECT game/automap.c game/automap_guide.c game/automap_script.c)
+add_library(game_host OBJECT game/automap.c game/automap_guide.c game/automap_script.c
+    game/interact_prompt.c) # (Lux Antiqua: port/include/port/interact_prompt.h)
 # drawing over the HUD with the GS's own primitives (the hands mod's cross, the extended stats' enemy bar)
 target_sources(game_data PRIVATE game/hud_packet.c)
 # the extended stats mod (port/include/port/stats.h, docs/port/EXTENDED_STATS.md)

@@ -30,6 +30,9 @@ The game starts, runs and has been played in parts on Windows. The menus and the
 
 The ending movie needs neither: its sound is the same in every language, and its text is part of the picture.
 
+**In play**
+- An interaction prompt: the name of what you face, at the bottom of the screen, when you are close enough to use it. A person's name shows once you have met them. It can be turned off
+
 **The port's own interface**
 - The F1 menu and the first-start setup in all five languages
 - The launcher in your system's language, English otherwise

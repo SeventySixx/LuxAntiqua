@@ -56,6 +56,7 @@ extern "C" {
 #include "port/menu_sounds.h"
 #include "port/platform.h"
 #include "port/player_ui.h"
+#include "port/interact_prompt.h" // (Lux Antiqua)
 #include "port/region.h"
 #include "port/settings.h"
 }
@@ -163,7 +164,7 @@ struct Menu {
     Rml::Context *context = nullptr;
     Rml::ElementDocument *document = nullptr;
     // what each part of the page was last given, so RmlUi lays out again only what changed
-    std::string tabs_rml, heading_rml, version_rml, rows_rml, help_rml, prompts_rml, hint_rml, notice_rml, building_rml;
+    std::string tabs_rml, heading_rml, version_rml, rows_rml, help_rml, prompts_rml, hint_rml, notice_rml, building_rml, targetname_rml;
     std::string movietext_rml;
     // Lux Antiqua: the opening movie's subtitles, read when it starts (so a file edited meanwhile is read again)
     std::vector<ui::Subtitle> subtitles;
@@ -955,6 +956,17 @@ std::string subtitle_now() {
     return one != nullptr ? one->text : std::string();
 }
 
+// Lux Antiqua: the name of what the player faces (port/interact_prompt.h), with the menu closed and no notice over
+// the bottom of the screen
+std::string target_now() {
+    char name[PORT_INTERACT_PROMPT_BYTES];
+    if (menu.open || !port_settings.interact_prompt || !notice_now().empty() ||
+        !port_interact_prompt(name, sizeof(name))) {
+        return {};
+    }
+    return name;
+}
+
 // The document as the menu is now: closed, only the hint (or nothing); open, the window
 void show_state(float hint) {
     Rml::ElementDocument &document = *menu.document;
@@ -985,6 +997,13 @@ void show_state(float hint) {
             at = end + 1;
         }
         set_part("movietext", menu.movietext_rml, rml);
+        element->SetClass("shown", !text.empty());
+    }
+    if (Rml::Element *element = document.GetElementById("targetname")) {
+        const std::string text = target_now();
+        std::string rml;
+        escaped(rml, text);
+        set_part("targetname", menu.targetname_rml, rml);
         element->SetClass("shown", !text.empty());
     }
     if (Rml::Element *element = document.GetElementById("building")) {
@@ -1253,7 +1272,7 @@ extern "C" int port_player_ui_visible(void) {
     }
     // (a hint waiting for the start of play: port_player_ui_draw watches for it)
     return menu.ready && (menu.open || menu.hint.waiting || hint_opacity() > 0.0f || !notice_now().empty() ||
-                          !building_now().empty() || menu.profiler.shown() ||
+                          !building_now().empty() || menu.profiler.shown() || !target_now().empty() ||
                           (port_region_movie_subtitles() && port_movie_opening_seconds() >= 0.0));
 }
 

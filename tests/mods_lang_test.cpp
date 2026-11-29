@@ -80,7 +80,8 @@ void source_texts(const std::string &source, std::deque<std::string> &out) {
 int main() {
     const std::string root = SOURCE_DIR;
     std::deque<std::string> texts; // (a deque: its strings stay where they are for the pointers below)
-    for (const char *file : {"game/stats.c", "game/automap.c", "game/automap_guide.c", "port/overlay/stats_menus.cpp",
+    for (const char *file : {"game/stats.c", "game/automap.c", "game/automap_guide.c",
+                             "game/interact_prompt.c", "port/overlay/stats_menus.cpp",
                              "port/overlay/stats_panel.cpp", "port/overlay/stats_timers.cpp",
                              "port/overlay/automap_view.cpp"}) {
         const std::string source = read(root + "/" + file);

@@ -414,5 +414,8 @@
  "%lld h %lld min ago": "vor %lld Std. %lld Min.",
  "1 day ago": "vor 1 Tag",
  "%lld days ago": "vor %lld Tagen",
- "%s%sLevel %d, HP %d/%d. Played %u:%02u:%02u.": "%s%sStufe %d, HP %d/%d. Spielzeit %u:%02u:%02u."
+ "%s%sLevel %d, HP %d/%d. Played %u:%02u:%02u.": "%s%sStufe %d, HP %d/%d. Spielzeit %u:%02u:%02u.",
+ "Exploration": "Erkundung",
+ "Interaction Prompt": "Interaktionsanzeige",
+ "Names what you face, at the bottom of the screen, when you are close enough to use it. A person is a stranger until you have met them.": "Zeigt unten den Namen dessen, was vor dir liegt, wenn du nah genug bist, um es zu benutzen. Eine Person bleibt unbekannt, bis du sie kennengelernt hast."
 }
