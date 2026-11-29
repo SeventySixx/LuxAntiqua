@@ -3,6 +3,7 @@
 #include "settings_rows.hpp"
 #include "translate.hpp" // (Lux Antiqua: the formats)
 
+#include <atomic>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -12,8 +13,11 @@
 #include <string_view>
 
 #include <SDL3/SDL_events.h>
+#include <SDL3/SDL_dialog.h> // (Lux Antiqua)
 
 extern "C" {
+#include "port/us_text.h"      // (Lux Antiqua)
+#include "port/us_text_pack.h" // (Lux Antiqua)
 #include "port/antialias.h"
 #include "port/automap.h"
 #include "port/cheats.h"
@@ -272,6 +276,70 @@ void set_movie_subtitles(int on) {
 }
 bool european_disc() {
     return port_region_european() != 0;
+}
+
+// The USA release's English (Lux Antiqua, port/us_text.h): the choice, and its import from the player's own USA disc
+const Choice english_texts[] = {{"American", 0}, {"European", 1}};
+enum UsNote {
+    US_NOTE_NONE, US_NOTE_CHOOSING, US_NOTE_IMPORTED, US_NOTE_CANNOT_OPEN, US_NOTE_NOT_USA, US_NOTE_CANNOT_WRITE,
+    US_NOTE_NO_CHOOSER
+};
+std::atomic<int> us_note{US_NOTE_NONE}; // (the chooser may answer on another thread)
+std::atomic<int> us_imported{-1};       // (the data folder's file: looked at once, and after an import)
+
+bool us_text_there() {
+    if (us_imported < 0) {
+        us_imported = us_text_imported(port_data_dir());
+    }
+    return us_imported > 0;
+}
+bool english_text_shown() {
+    return european_disc() && us_text_there();
+}
+int get_english_text() {
+    return port_settings.english_european;
+}
+void set_english_text(int european) {
+    port_settings.english_european = european;
+    changed();
+}
+
+void SDLCALL us_disc_chosen(void *, const char *const *files, int) {
+    if (files == nullptr) {
+        us_note = US_NOTE_NO_CHOOSER;
+        return;
+    }
+    if (files[0] == nullptr) {
+        us_note = US_NOTE_NONE; // (cancelled)
+        return;
+    }
+    const UsTextImport done = us_text_import(files[0], port_data_dir());
+    std::fprintf(stderr, "[us-text] imported from the menu: %d\n", int(done));
+    us_note = done == US_TEXT_IMPORTED      ? US_NOTE_IMPORTED
+              : done == US_TEXT_CANNOT_OPEN ? US_NOTE_CANNOT_OPEN
+              : done == US_TEXT_NOT_USA     ? US_NOTE_NOT_USA
+                                            : US_NOTE_CANNOT_WRITE;
+    us_imported = -1;
+}
+void import_us_text() {
+    if (us_note == US_NOTE_CHOOSING) {
+        return;
+    }
+    us_note = US_NOTE_CHOOSING;
+    static const SDL_DialogFileFilter images[] = {{"PS2 disc image (.iso, .chd)", "iso;chd"}};
+    SDL_ShowOpenFileDialog(&us_disc_chosen, nullptr, static_cast<SDL_Window *>(port_video_window()), images, 1, nullptr,
+                           false);
+}
+const char *us_text_note() {
+    switch (us_note.load()) {
+    case US_NOTE_CHOOSING: return "Choose the image of the USA disc.";
+    case US_NOTE_IMPORTED: return "Imported. It takes effect at the next start.";
+    case US_NOTE_CANNOT_OPEN: return "That disc image cannot be read.";
+    case US_NOTE_NOT_USA: return "That is not the disc of the USA release (SLUS-20318).";
+    case US_NOTE_CANNOT_WRITE: return "The data folder cannot be written.";
+    case US_NOTE_NO_CHOOSER: return "The file chooser could not open.";
+    default: return us_text_there() ? "Imported." : "Not imported yet.";
+    }
 }
 
 void run_setup() {
@@ -1517,6 +1585,14 @@ const SettingRow general_rows[] = {
      "Auto: your system's, or English when the disc does not have it.\nAsk at Start: the game asks each time, as on "
      "the PS2.",
      RowKind::choice, languages, {}, get_language, set_language},
+    {"English Text",
+     "The English of the USA release, the game's original localization, in place of the European one while the game is in English: its dialogue, names, menu words and signs. Takes effect at the next start.",
+     RowKind::choice, english_texts, {}, get_english_text, set_english_text, nullptr, nullptr,
+     english_text_shown},
+    {"Import American Text",
+     "Reads the text from your own disc of the USA release (SLUS-20318, .iso or .chd) and keeps a copy in Lux Antiqua's data folder: the disc is not needed after. Takes effect at the next start.",
+     RowKind::action, {}, {}, nullptr, nullptr, import_us_text, nullptr, european_disc, nullptr, nullptr,
+     us_text_note},
     {"Movie Voices",
      "The voices of the opening movie, from the next time it plays. The ending has no voices to change: its sound is "
      "the same in every language, and its words are part of the picture.",

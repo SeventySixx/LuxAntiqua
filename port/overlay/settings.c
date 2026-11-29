@@ -595,6 +595,13 @@ void port_settings_load(void) {
         }
     }
     s->interact_prompt = read_bool(overlay, "interaction_prompt", s->interact_prompt);
+    {
+        const char *english = read_string(overlay, "english_text");
+
+        if (english != NULL) {
+            s->english_european = strcmp(english, "european") == 0;
+        }
+    }
     s->cheats_shown = read_bool(overlay, "cheats_shown", s->cheats_shown);
     s->setup_version = (int)read_number(overlay, "setup_version", s->setup_version, 0, 1000000);
 
@@ -885,6 +892,7 @@ void port_settings_save(void) {
         put(overlay, "movie_subtitles", cJSON_CreateBool(s->movie_subtitles));
     }
     put(overlay, "interaction_prompt", cJSON_CreateBool(s->interact_prompt));
+    put(overlay, "english_text", cJSON_CreateString(s->english_european ? "european" : "american"));
     put(overlay, "cheats_shown", cJSON_CreateBool(s->cheats_shown));
     put(overlay, "setup_version", cJSON_CreateNumber(s->setup_version));
 

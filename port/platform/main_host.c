@@ -244,6 +244,8 @@
 #include "port/save_files.h"
 #include "port/card_import.h"
 #include "port/teleport.h"
+#include "port/us_text.h" /* Lux Antiqua */
+#include "port/us_text_pack.h"
 #include "port/region.h"
 #include "port/cheats.h"
 #include "port/crash_note.h"
@@ -324,7 +326,7 @@ static void usage(const char *program) {
             "          [--clock YYYY-MM-DDTHH:MM:SS] [--headless] [--no-gs] [--ps2-scanout] [--host-dir DIR]\n"
             "          [--dump-frames N,N,...] [--dump-dir DIR] [--stats]\n"
             "          [--audio-dump FILE] [--no-audio] [--saves DIR|none] [--import-card FILE]\n"
-            "          [--language en|fr|de|it|es]\n"
+            "          [--language en|fr|de|it|es] [--import-us-text <the USA release's image.iso|.chd>]\n"
             "          [--record-input FILE] [--state-save-at VBLANK[:SLOT|:FILE],...]\n"
             "          [--state-load [VBLANK:]SLOT|FILE] [--quick-save-at VBLANK[:SLOT|:FILE],...]\n"
             "          [--quick-load [VBLANK:]SLOT|FILE,...] [--widescreen[=SHAPE]] [--widescreen-hud-centred] [--fov N]\n"
@@ -356,6 +358,7 @@ static void parse_clock(const char *text) {
 }
 
 static const char *gs_capture_at; /* --gs-capture-at (port/debug/gs_capture.c) */
+static const char *import_us_text; /* --import-us-text: a USA disc image whose text is imported (port/us_text_pack.h) */
 static const char *import_card;   /* --import-card: a memory card image whose saves are copied in (port/platform/card_import.c) */
 
 /* --flash-recorder off|on|SECONDS[,HEIGHT] */
@@ -830,6 +833,8 @@ static void parse_options(int argc, char **argv) {
                 usage(argv[0]);
             }
             port_options.language = value;
+        } else if (strcmp(option, "--import-us-text") == 0) {
+            import_us_text = value;
         } else if (strcmp(option, "--saves") == 0) {
             port_options.saves = value;
         } else if (strcmp(option, "--import-card") == 0) {
@@ -872,7 +877,7 @@ static void parse_options(int argc, char **argv) {
             usage(argv[0]);
         }
     }
-    if (port_options.disc == NULL && import_card == NULL) {
+    if (port_options.disc == NULL && import_card == NULL && import_us_text == NULL) {
         fprintf(stderr, "kf4 needs your own King's Field IV disc: --disc <image.iso, image.chd or folder> (or KF4_DISC)\n");
         usage(argv[0]);
     }
@@ -1180,6 +1185,15 @@ int main(int argc, char **argv) {
     port_int_divide_init(); /* INT_MIN / -1 as the EE gives it */
     data_dir_move_old_folders(data_dir_this_system(), read_env); /* from the old name, darker-reality, before any use */
     port_settings_load(); /* settings.json, where the command line left an option alone */
+    if (import_us_text != NULL) {
+        static const char *const results[] = {"imported", "the disc image cannot be read",
+                                              "not the USA release's disc (SLUS-20318)",
+                                              "the data folder cannot be written"};
+        UsTextImport done = us_text_import(import_us_text, port_data_dir());
+
+        fprintf(stderr, "[us-text] %s: %s\n", import_us_text, results[done]);
+        exit(done == US_TEXT_IMPORTED ? 0 : 1);
+    }
     if (import_card != NULL) {
         open_save_folder();
         exit(port_saves_import_card(import_card) > 0 ? 0 : 1);
@@ -1204,6 +1218,11 @@ int main(int argc, char **argv) {
     port_address_init();
     port_disc_open(port_options.disc);
     port_region_init(); /* before the game: it reads the disc's tables */
+    /* Lux Antiqua: the imported USA text (port/us_text.h), in a run that reads settings.json and does not ask for
+       the European one */
+    if (port_settings_active() && !port_settings.english_european && port_region_european()) {
+        port_us_text_load(port_data_dir());
+    }
     open_save_folder();
     port_kernel_init();
     port_dmac_start();

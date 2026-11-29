@@ -33,6 +33,7 @@
 #include "port/platform.h"
 #include "port/profile.h"
 #include "port/region.h"
+#include "port/us_text.h" /* Lux Antiqua */
 #include "port/zones.h"
 
 typedef struct {
@@ -499,6 +500,7 @@ int port_disc_read(uint32_t lsn, uint32_t sectors, void *buffer) {
     zoned = port_zone_begin(zone);
     READ_LOCK();
     result = disc_read(lsn, sectors, buffer);
+    port_us_text_sectors(lsn, sectors, buffer); /* Lux Antiqua (port/us_text.h) */
     log_unread(lsn, sectors, result);
     READ_UNLOCK();
     if (zoned) {

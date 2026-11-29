@@ -12,6 +12,8 @@
 		<span class="button" data-action="rebuild">Rebuild</span>
 		<span class="button" data-action="open-folder">Open data folder</span>
 	</div>
+	<span id="us-import" class="link" data-action="import-us-text">Import American text</span>
+	<p id="us-text" class="dim"></p>
 	<span id="updates-check" class="link" data-action="toggle-updates"></span>
 	<div id="foot"><span id="version"></span></div>
 </body>

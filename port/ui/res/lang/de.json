@@ -417,5 +417,19 @@
  "%s%sLevel %d, HP %d/%d. Played %u:%02u:%02u.": "%s%sStufe %d, HP %d/%d. Spielzeit %u:%02u:%02u.",
  "Exploration": "Erkundung",
  "Interaction Prompt": "Interaktionsanzeige",
- "Names what you face, at the bottom of the screen, when you are close enough to use it. A person is a stranger until you have met them.": "Zeigt unten den Namen dessen, was vor dir liegt, wenn du nah genug bist, um es zu benutzen. Eine Person bleibt unbekannt, bis du sie kennengelernt hast."
+ "Names what you face, at the bottom of the screen, when you are close enough to use it. A person is a stranger until you have met them.": "Zeigt unten den Namen dessen, was vor dir liegt, wenn du nah genug bist, um es zu benutzen. Eine Person bleibt unbekannt, bis du sie kennengelernt hast.",
+ "English Text": "Englischer Text",
+ "The English of the USA release, the game's original localization, in place of the European one while the game is in English: its dialogue, names, menu words and signs. Takes effect at the next start.": "Das Englisch der US-Fassung, die ursprüngliche Lokalisierung des Spiels, statt des europäischen, wenn das Spiel auf Englisch läuft: Dialoge, Namen, Menüwörter und Schilder. Gilt ab dem nächsten Start.",
+ "Import American Text": "US-Text importieren",
+ "Reads the text from your own disc of the USA release (SLUS-20318, .iso or .chd) and keeps a copy in Lux Antiqua's data folder: the disc is not needed after. Takes effect at the next start.": "Liest den Text von deiner Disc der US-Fassung (SLUS-20318, .iso oder .chd) und behält eine Kopie im Datenordner von Lux Antiqua: Danach wird die Disc nicht mehr gebraucht. Gilt ab dem nächsten Start.",
+ "American": "Amerikanisch",
+ "European": "Europäisch",
+ "Not imported yet.": "Noch nicht importiert.",
+ "Imported.": "Importiert.",
+ "Imported. It takes effect at the next start.": "Importiert. Gilt ab dem nächsten Start.",
+ "Choose the image of the USA disc.": "Wähle das Abbild der US-Disc.",
+ "That disc image cannot be read.": "Dieses Disc-Abbild kann nicht gelesen werden.",
+ "That is not the disc of the USA release (SLUS-20318).": "Das ist nicht die Disc der US-Fassung (SLUS-20318).",
+ "The data folder cannot be written.": "In den Datenordner kann nicht geschrieben werden.",
+ "The file chooser could not open.": "Die Dateiauswahl konnte nicht geöffnet werden."
 }

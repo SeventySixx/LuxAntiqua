@@ -91,5 +91,13 @@
  "Needs King's Field IV, European release (SLES-50920)": "Benötigt King's Field IV, europäische Version (SLES-50920)",
  "The North American and Japanese releases will not work.": "Die nordamerikanische und die japanische Version funktionieren nicht.",
  "Use this": "Verwenden",
- "Type the path instead": "Stattdessen Pfad eingeben"
+ "Type the path instead": "Stattdessen Pfad eingeben",
+ "Import American text": "US-Text importieren",
+ "King's Field IV, the USA disc (.iso, .chd)": "King's Field IV, US-Disc (.iso, .chd)",
+ "The file chooser could not open.": "Die Dateiauswahl konnte nicht geöffnet werden.",
+ "That disc image cannot be read.": "Dieses Disc-Abbild kann nicht gelesen werden.",
+ "That is not the disc of the USA release (SLUS-20318).": "Das ist nicht die Disc der US-Fassung (SLUS-20318).",
+ "The data folder cannot be written.": "In den Datenordner kann nicht geschrieben werden.",
+ "American text: imported, used when the game is in English": "US-Text: importiert, genutzt bei englischem Spiel",
+ "American text: not imported (optional, for English)": "US-Text: nicht importiert (optional, für Englisch)"
 }

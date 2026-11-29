@@ -295,6 +295,16 @@ input.text selection {
 	margin-top: 22dp;
 }
 
+/* (Lux Antiqua: the USA text's import) */
+#us-import {
+	margin-top: 26dp;
+}
+
+#us-text {
+	margin-top: 8dp;
+	font-size: 14dp;
+}
+
 /* ---- Scrollbars (the menu's) --------------------------------------------------------------------------------------- */
 scrollbarvertical {
 	width: 5dp;

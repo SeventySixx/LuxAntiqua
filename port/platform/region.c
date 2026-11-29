@@ -7,6 +7,7 @@
 #include "port/platform.h"
 #include "port/ps2_elf.h"
 #include "port/region.h"
+#include "port/us_text.h"
 #include "port/savestate.h"
 #include "port/settings.h"
 
@@ -132,7 +133,8 @@ void port_region_set_language(int language) {
 }
 
 void port_region_menu_words(const uint16_t **starts, const uint16_t **glyphs) {
-    if (executable != NULL) {
+    /* (with the USA's text, port/us_text.h, the words are the game code's own) */
+    if (executable != NULL && !port_us_text_active()) {
         *starts = word_starts[port_language];
         *glyphs = word_glyphs[port_language];
     }

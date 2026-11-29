@@ -32,6 +32,15 @@ constexpr std::string_view kTranslated[] = {"it", "fr", "de", "es"};
 
 // The menu's texts outside its catalogue of rows (port/ui/settings_rows.cpp), each drawn through tr()
 const char *const kFixed[] = {
+    // the notes of the USA text's import (Lux Antiqua; settings_rows.cpp)
+    "Not imported yet.",
+    "Imported.",
+    "Imported. It takes effect at the next start.",
+    "Choose the image of the USA disc.",
+    "That disc image cannot be read.",
+    "That is not the disc of the USA release (SLUS-20318).",
+    "The data folder cannot be written.",
+    "The file chooser could not open.",
     // the keys' prompts, under the page (player_ui.cpp)
     "Move", "Slot", "Change", "Clear", "Sections", "Close", "Choose", "Pick", "Cancel", "Select",
     "Press a controller button", "Press a key or mouse button",

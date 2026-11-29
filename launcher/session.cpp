@@ -1,4 +1,5 @@
 // One run of the launcher (session.h)
+#include "port/us_text_pack.h" // (Lux Antiqua)
 #include "session.h"
 
 #include <SDL3/SDL.h>
@@ -250,6 +251,7 @@ private:
     Screen draw_building(Window &window);
     Screen draw_build_failed(Window &window);
     Screen draw_home(Window &window);
+    void draw_us_text(Window &window); // (Lux Antiqua)
     Screen draw_updating(Window &window);
     Screen draw_update_failed(Window &window);
 
@@ -267,6 +269,8 @@ private:
     std::string update_tag_;
     std::unique_ptr<UpdateRun> update_;
     std::string update_why_; // update_failed: why
+    bool us_text_choosing_ = false;        // (Lux Antiqua: the file chooser asked for the USA disc)
+    const char *us_text_problem_ = nullptr; // why the last import failed (tr_mark)
     std::unique_ptr<BuildRun> build_;
     std::thread build_thread_;
 };
@@ -677,7 +681,33 @@ Screen Session::draw_build_failed(Window &window) {
     return Screen::build_failed;
 }
 
+// Lux Antiqua: the USA release's English from the player's own USA disc, kept in the data folder for the game
+// (port/us_text_pack.h)
+void Session::draw_us_text(Window &window) {
+    if (window.take_action("import-us-text")) {
+        us_text_choosing_ = true;
+        window.choose_file(tr("King's Field IV, the USA disc (.iso, .chd)"), "iso;chd");
+    }
+    if (us_text_choosing_) {
+        if (window.take_chooser_failure()) {
+            us_text_choosing_ = false;
+            us_text_problem_ = tr_mark("The file chooser could not open.");
+        } else if (auto given = window.take_file()) {
+            us_text_choosing_ = false;
+            switch (us_text_import(given->u8string().c_str(), paths_.data.u8string().c_str())) {
+            case US_TEXT_IMPORTED: us_text_problem_ = nullptr; break;
+            case US_TEXT_CANNOT_OPEN: us_text_problem_ = tr_mark("That disc image cannot be read."); break;
+            case US_TEXT_NOT_USA:
+                us_text_problem_ = tr_mark("That is not the disc of the USA release (SLUS-20318).");
+                break;
+            case US_TEXT_CANNOT_WRITE: us_text_problem_ = tr_mark("The data folder cannot be written."); break;
+            }
+        }
+    }
+}
+
 Screen Session::draw_home(Window &window) {
+    draw_us_text(window);
     if (window.take_action("play")) {
         if (build_ready())
             return Screen::play;
@@ -704,6 +734,11 @@ Screen Session::draw_home(Window &window) {
     }
     window.show_page("home.rml");
     window.set_text("disc", trf("Disc: %s", choices_.disc.c_str()));
+    window.set_text("us-text",
+                    us_text_problem_ != nullptr ? tr(us_text_problem_)
+                    : us_text_imported(paths_.data.u8string().c_str())
+                        ? tr("American text: imported, used when the game is in English")
+                        : tr("American text: not imported (optional, for English)"));
     window.set_text("updates-check", choices_.update_check ? tr("Check for updates: on") : tr("Check for updates: off"));
     window.set_text("version", version_line());
     return Screen::home;

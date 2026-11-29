@@ -426,7 +426,7 @@ index dc651861ba57f7abc0495d8b37d5b371669b79cc..7335eac362587a7748fd7ddda979019e
 +
  #endif
 diff --git a/src/game/ui/menu_draw.c b/src/game/ui/menu_draw.c
-index 02c6ee80fd8a424fd83c8e59cde4ced3ce4601c2..7a1680e2d0b857ac4e8c3e5f7db88c21312b4866 100644
+index 02c6ee80fd8a424fd83c8e59cde4ced3ce4601c2..e3b709cfed771ff06a914dad231b3e978b54fdc0 100644
 --- a/src/game/ui/menu_draw.c
 +++ b/src/game/ui/menu_draw.c
 @@ -2,9 +2,13 @@
@@ -2629,7 +2629,7 @@ index 0000000000000000000000000000000000000000..882f07b65bf6bab2936fe88998ef3f83
 +
 +#endif
 diff --git a/src/game/ui/menu_screens.c b/src/game/ui/menu_screens.c
-index 20134d3592c5983cca603bd8a3a3a217a3eff6f5..e67ac80f223570cc0c545c361f98dd6fd67c0a25 100644
+index 20134d3592c5983cca603bd8a3a3a217a3eff6f5..dd97830cbc0294b01133824d6a9781c97491f076 100644
 --- a/src/game/ui/menu_screens.c
 +++ b/src/game/ui/menu_screens.c
 @@ -4,6 +4,7 @@
@@ -4639,7 +4639,7 @@ index 20134d3592c5983cca603bd8a3a3a217a3eff6f5..e67ac80f223570cc0c545c361f98dd6f
  }
  
 diff --git a/src/game/ui/menu_screens.h b/src/game/ui/menu_screens.h
-index b6f81dfc3ac840762c4812d748779b5ebca327da..8259ff16994c57bd45b8ba68425b62a4b9303d0d 100644
+index b6f81dfc3ac840762c4812d748779b5ebca327da..0277721d13bdac108a6604b8fb3aa8845e23e2c6 100644
 --- a/src/game/ui/menu_screens.h
 +++ b/src/game/ui/menu_screens.h
 @@ -6,6 +6,8 @@
@@ -4670,10 +4670,10 @@ index b6f81dfc3ac840762c4812d748779b5ebca327da..8259ff16994c57bd45b8ba68425b62a4
  /* Puts every load buffer back on the free list, keeping a load still in progress. */
  void Menu_ResetLoadBuffers(void);
 diff --git a/src/game/ui/message.c b/src/game/ui/message.c
-index 900c0bc7148f07247f3919bffcf126775bd08779..181afe26c0c52165afdd728e14ec5819caf447f3 100644
+index 900c0bc7148f07247f3919bffcf126775bd08779..ba5626ee35f966eca82bacedc5707dd0c16c90f9 100644
 --- a/src/game/ui/message.c
 +++ b/src/game/ui/message.c
-@@ -1,13 +1,12 @@
+@@ -1,13 +1,13 @@
 +#include <stdarg.h>
 +#include <stdio.h>
  #include "ui/message.h"
@@ -4688,10 +4688,11 @@ index 900c0bc7148f07247f3919bffcf126775bd08779..181afe26c0c52165afdd728e14ec5819
 -#define va_arg(ap, type) ((ap) += 8, *(type *)((ap) - 8))
 +#include "core/game.h"
 +#include "port/region.h" /* Lux Antiqua */
++#include "port/us_text.h" /* Lux Antiqua */
  
  #define NOTICE_COUNT 6
  #define DEBUG_LOG_LINES 0x80
-@@ -29,11 +28,11 @@ void GsDraw_QueueTexFlush(void);
+@@ -29,11 +29,11 @@ void GsDraw_QueueTexFlush(void);
  u32 *Packet_Alloc(int);
  void Packet_AppendToChain(u32 *, u32 *);
  int Message_SplitDigits(int, u8 *);
@@ -4707,7 +4708,7 @@ index 900c0bc7148f07247f3919bffcf126775bd08779..181afe26c0c52165afdd728e14ec5819
  extern u16 action_button;
  
  static TextColor text_colours[10] = {     /* 0x420B40 */
-@@ -89,6 +88,8 @@ void Message_Init(void) {
+@@ -89,12 +89,15 @@ void Message_Init(void) {
      int file_handle;
      int i;
  
@@ -4716,7 +4717,14 @@ index 900c0bc7148f07247f3919bffcf126775bd08779..181afe26c0c52165afdd728e14ec5819
      file_handle = File_Open("font.tmr", 0, 1);
      File_Read(file_handle, (void *)Message_GetFontTexture(menu_heap), -1);
      File_Close(file_handle);
-@@ -109,9 +110,9 @@ void Message_Init(void) {
+     file_handle = File_Open("font.txc", 0, 1);
+     File_Read(file_handle, (void *)Message_GetFontText(menu_heap), -1);
+     File_Close(file_handle);
++    port_us_text_messages((void *)Message_GetFontText(menu_heap)); /* Lux Antiqua */
+     glyph_count = 0;
+     notice_free = notices;
+     notice_shown = notices;
+@@ -109,9 +112,9 @@ void Message_Init(void) {
      notices[NOTICE_COUNT - 1].next = notices;
      // match: the callee returns a value here; $2 is then taken when the table address is formed
      ((int (*)(void *, u32))Memory_ClearWords)(glyph_alphas, 0x200);
@@ -4728,7 +4736,7 @@ index 900c0bc7148f07247f3919bffcf126775bd08779..181afe26c0c52165afdd728e14ec5819
      font_tex0[1].second = GS_REG_TEX0_1;
  }
  
-@@ -199,6 +200,7 @@ static void Message_Draw(void) {
+@@ -199,6 +202,7 @@ static void Message_Draw(void) {
      if (box_open != 0 || notices_active != 0 || debug_line_count != 0) {
          TextureTable_QueueAll((TextureTableHeader *)Message_GetFontTexture(menu_heap));
          GsDraw_QueueTexFlush();
@@ -4736,7 +4744,7 @@ index 900c0bc7148f07247f3919bffcf126775bd08779..181afe26c0c52165afdd728e14ec5819
          if (box_open != 0) {
              glyph_count += message_box.typed;
          } else if (notices_active != 0) {
-@@ -242,7 +244,7 @@ static void Message_Draw(void) {
+@@ -242,7 +246,7 @@ static void Message_Draw(void) {
              texture = (u64 *)words;
              texture[0] = 0;
              texture[1] = 0; /* PRIM */
@@ -4745,7 +4753,7 @@ index 900c0bc7148f07247f3919bffcf126775bd08779..181afe26c0c52165afdd728e14ec5819
              texture[5] = GS_REG_TEX0_1;
              texture[2] = 0;
              texture[3] = GS_REG_TEX1_1;
-@@ -266,6 +268,7 @@ static void Message_Draw(void) {
+@@ -266,6 +270,7 @@ static void Message_Draw(void) {
              Message_DrawDebugLog();
          }
          Packet_AppendToChain(packet, glyph_packet);
@@ -4753,7 +4761,7 @@ index 900c0bc7148f07247f3919bffcf126775bd08779..181afe26c0c52165afdd728e14ec5819
          glyph_count = 0;
          debug_line_count = 0;
      }
-@@ -280,10 +283,10 @@ int Message_IsBoxOpen(void) {
+@@ -280,10 +285,10 @@ int Message_IsBoxOpen(void) {
     It types out a glyph every `delay` frames; `centred` centres each line. */
  void Message_OpenBox(int x, int y, int font, int centred, int delay, int message_id, ...) {
      va_list args;
@@ -4766,7 +4774,7 @@ index 900c0bc7148f07247f3919bffcf126775bd08779..181afe26c0c52165afdd728e14ec5819
      if (box_open == 0) {
          box_open = 1;
          Message_Format((u16 *)format, (u16 *)box_text, args);
-@@ -302,6 +305,7 @@ void Message_OpenBox(int x, int y, int font, int centred, int delay, int message
+@@ -302,6 +307,7 @@ void Message_OpenBox(int x, int y, int font, int centred, int delay, int message
          message_box.closing = 0;
          message_box.end = Message_LayoutPage(box_text, font);
      }
@@ -4774,7 +4782,7 @@ index 900c0bc7148f07247f3919bffcf126775bd08779..181afe26c0c52165afdd728e14ec5819
  }
  
  /* Formats message `message_id` into a notice of the ring for `frames` frames, centred on (x + 320, y + 400).
-@@ -309,7 +313,7 @@ void Message_OpenBox(int x, int y, int font, int centred, int delay, int message
+@@ -309,7 +315,7 @@ void Message_OpenBox(int x, int y, int font, int centred, int delay, int message
     ring is full. */
  void Message_ShowNotice(int x, int y, int font, int kind, int frames, int message_id, ...) {
      va_list args;
@@ -4783,7 +4791,7 @@ index 900c0bc7148f07247f3919bffcf126775bd08779..181afe26c0c52165afdd728e14ec5819
      int width;
  
      format = Message_GetText(message_id);
-@@ -317,8 +321,9 @@ void Message_ShowNotice(int x, int y, int font, int kind, int frames, int messag
+@@ -317,8 +323,9 @@ void Message_ShowNotice(int x, int y, int font, int kind, int frames, int messag
          int left; // match: the two branches have their own left and top
          int top;
  
@@ -4794,7 +4802,7 @@ index 900c0bc7148f07247f3919bffcf126775bd08779..181afe26c0c52165afdd728e14ec5819
          width = Message_GetTextWidth(notice_shown->text, font);
          left = x + 0x140;
          top = y + 0x190;
-@@ -335,8 +340,9 @@ void Message_ShowNotice(int x, int y, int font, int kind, int frames, int messag
+@@ -335,8 +342,9 @@ void Message_ShowNotice(int x, int y, int font, int kind, int frames, int messag
          if (notice_free->next == notice_shown) {
              return;
          }
@@ -4805,7 +4813,7 @@ index 900c0bc7148f07247f3919bffcf126775bd08779..181afe26c0c52165afdd728e14ec5819
          width = Message_GetTextWidth(notice_free->text, font);
          left = x + 0x140;
          top = y + 0x190;
-@@ -351,13 +357,113 @@ void Message_ShowNotice(int x, int y, int font, int kind, int frames, int messag
+@@ -351,13 +359,113 @@ void Message_ShowNotice(int x, int y, int font, int kind, int frames, int messag
      notices_active = 1;
  }
  
@@ -4920,7 +4928,7 @@ index 900c0bc7148f07247f3919bffcf126775bd08779..181afe26c0c52165afdd728e14ec5819
      glyph_count += length;
      debug_line_count++;
  }
-@@ -369,12 +475,12 @@ void Message_DebugSetColor(char colour) {
+@@ -369,12 +477,12 @@ void Message_DebugSetColor(char colour) {
  }
  
  /* Where font.tmr, the font texture, is loaded in the font buffer. */
@@ -4935,7 +4943,7 @@ index 900c0bc7148f07247f3919bffcf126775bd08779..181afe26c0c52165afdd728e14ec5819
      return font_base + 0x1A0400;
  }
  
-@@ -586,9 +692,11 @@ static void Message_DrawGlyph(int pos_x, int pos_y, int glyph, int colour, int a
+@@ -586,9 +694,11 @@ static void Message_DrawGlyph(int pos_x, int pos_y, int glyph, int colour, int a
      *glyph_packet++ = 0;
      *glyph_packet++ = 0;
      if (first_page && kind == 0) {
@@ -4949,7 +4957,7 @@ index 900c0bc7148f07247f3919bffcf126775bd08779..181afe26c0c52165afdd728e14ec5819
      }
      rgb = &text_colours[colour];
      *glyph_packet++ = rgb->red;
-@@ -682,7 +790,7 @@ int Message_SplitDigits(int value, u8 *digits) {
+@@ -682,7 +792,7 @@ int Message_SplitDigits(int value, u8 *digits) {
  }
  
  /* Address of message message_id: the offset table entry after the table's first word, then the text it points to. */
@@ -5201,7 +5209,7 @@ index 9158a8a2bd6b47784a7aaa33e7bd5e8787d6e157..a2f71653e166205babb740e9d138dab2
  /* the effect shown when item `kind` is used (files item_ms/...), item_effect_defs_by_kind[kind] (kinds 0x46 to 0x52 are used) */
  typedef struct {
 diff --git a/src/game/ui/title.c b/src/game/ui/title.c
-index cd2dcc4df93e39118ed42306e12844f72b8cf19d..03ee50f3beeefa7addc93cde522442e81aa18ee3 100644
+index cd2dcc4df93e39118ed42306e12844f72b8cf19d..efc81f0ff01c2d201e284470dda466ca1bc41c82 100644
 --- a/src/game/ui/title.c
 +++ b/src/game/ui/title.c
 @@ -7,8 +7,13 @@
@@ -5397,7 +5405,7 @@ index d2f5e8400d6b90650eee3a9655e84c6329a51bd7..2d741d35a5e232d8215604a8882257f3
  int Title_Run(int screen);
  int Title_Init(void);
 diff --git a/src/game/ui/title_menu.c b/src/game/ui/title_menu.c
-index 2d93d8ffe6c19858a638f7e6f0beb307be469ea1..72c6c04082dd638a418fd92b93d0d94a2bbc3031 100644
+index 2d93d8ffe6c19858a638f7e6f0beb307be469ea1..3b781f98f9b39e9778586106eb50fbe882263c1f 100644
 --- a/src/game/ui/title_menu.c
 +++ b/src/game/ui/title_menu.c
 @@ -6,9 +6,15 @@ extern u8 item_counts[];
@@ -5430,7 +5438,7 @@ index 2d93d8ffe6c19858a638f7e6f0beb307be469ea1..72c6c04082dd638a418fd92b93d0d94a
  
  /* Whether the player has any item other than the keys and the "none" items (the main menu's item screen). */
 diff --git a/src/game/ui/trade.c b/src/game/ui/trade.c
-index 1fa1e2e263be3170d4e7d5a334417a1db1053a38..d63a1e71d3100eb906d276ebeedf2529e94cd513 100644
+index 1fa1e2e263be3170d4e7d5a334417a1db1053a38..9c3138f037be8607cefee3a0c1f490469684f15d 100644
 --- a/src/game/ui/trade.c
 +++ b/src/game/ui/trade.c
 @@ -17,6 +17,11 @@

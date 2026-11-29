@@ -23,6 +23,9 @@ The game starts, runs and has been played in parts on Windows. The menus and the
 - Importing saves from European PS2 memory cards
 - Sharper versions of the European disc's font, accented letters included, and of its menu words; button prompts for keyboard and controller
 
+**The original English, optional**
+- The European English is a different translation from the North American one. With your own disc of the North American release, the launcher or the F1 menu imports its dialogue, names, menu words and signs into your data folder; the disc is not needed after. Nothing of that text comes with Lux Antiqua
+
 **The opening movie**
 - On a first start it speaks English, with subtitles if the game's language isn't English; both can be changed
 - Optional **English voices** in any game language
