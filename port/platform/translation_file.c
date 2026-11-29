@@ -85,7 +85,9 @@ uint16_t translation_menu_code(unsigned c) {
         unsigned character;
         uint16_t code;
     } signs[] = {{'(', 0x0A}, {')', 0x0B}, {'.', 0x0D}, {'-', 0x12}, {'!', 0xEC}, {'?', 0xED},
-                 {'/', 0xF3},  {'\'', 0xFC}, {' ', 0x48}};
+                 {'/', 0xF3},  {'\'', 0xFC}, {' ', 0x48},
+                 /* the only capitals with a mark the menus' font was given, and Spanish's turned exclamation mark */
+                 {0xC4, 0x9D}, {0xC9, 0xA0}, {0xDC, 0xAF}, {0xA1, 0xE3}};
     size_t i;
 
     if (c >= '0' && c <= '9') {
