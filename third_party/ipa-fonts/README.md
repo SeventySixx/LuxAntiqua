@@ -18,9 +18,9 @@ game shows them in place of its own words (`port/gs/shared/text_pictures.h`). Pi
 dropped, renamed (Article 3, Paragraph 1: under this agreement, a copy beside it, a name without the original's). To
 put the original back, copy IPA P Mincho's `ipamp.ttf` over it under that name.
 
-## HolyPAL: the European release
+## Lux Antiqua: the European release
 
-HolyPAL adds pictures of text drawn from the same two fonts, used as above (Article 2, Paragraphs 2 and 3):
+Lux Antiqua adds pictures of text drawn from the same two fonts, used as above (Article 2, Paragraphs 2 and 3):
 
 - `port/gs/shared/font_letters_data.h` also holds the Western European letters of the European disc's fonts, in a
   second table, drawn from IPA Mincho (`ipam.ttf`, version 003.03, from https://moji.or.jp/ipafont/) by the same
