@@ -942,7 +942,7 @@ void read_subtitles() {
 }
 
 std::string subtitle_now() {
-    const double seconds = port_settings.movie_subtitles ? port_movie_opening_seconds() : -1.0;
+    const double seconds = port_region_movie_subtitles() ? port_movie_opening_seconds() : -1.0;
     if (seconds < 0.0) {
         menu.subtitles_read = false;
         return {};
@@ -1254,7 +1254,7 @@ extern "C" int port_player_ui_visible(void) {
     // (a hint waiting for the start of play: port_player_ui_draw watches for it)
     return menu.ready && (menu.open || menu.hint.waiting || hint_opacity() > 0.0f || !notice_now().empty() ||
                           !building_now().empty() || menu.profiler.shown() ||
-                          (port_settings.movie_subtitles && port_movie_opening_seconds() >= 0.0));
+                          (port_region_movie_subtitles() && port_movie_opening_seconds() >= 0.0));
 }
 
 extern "C" int port_player_ui_show(const char *tab_id) {

@@ -96,9 +96,10 @@ typedef struct {
     int language;          /* Lux Antiqua: the game's and the player menu's language ("language"), a
                               PORT_LANGUAGE_SETTING_; AUTO, the system's, by default. The game takes it at its start
                               (port/platform/region.c), the menu at once (port/ui/translate.hpp) */
-    int movie_english;     /* Lux Antiqua: the opening movie speaks English whatever the language ("movie_voices" "en";
-                              the language's, "game", by default; port_disc_set_english_voices) */
-    int movie_subtitles;   /* Lux Antiqua: subtitles over the opening movie (off by default; port/ui/subtitles.hpp) */
+    int movie_english;     /* Lux Antiqua: the opening movie speaks English whatever the language ("movie_voices" "en",
+                              the default; "game", the language's; port_disc_set_english_voices) */
+    int movie_subtitles;   /* Lux Antiqua: subtitles over the opening movie (port/ui/subtitles.hpp): 1 on, 0 off, -1
+                              (the default) not chosen, as port_region_movie_subtitles then says */
     int setup_version;     /* the first-start setup's version the player last went through (port/ui/setup_model.hpp's
                               SETUP_VERSION); below it, the setup shows at the next start. 0 (absent): never seen */
 } PortSettings;

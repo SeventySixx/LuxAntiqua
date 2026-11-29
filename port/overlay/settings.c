@@ -97,6 +97,8 @@ PortSettings port_settings = {
     .fov = 64,
     .game_speed = 1.f,
     .volume = 100,
+    .movie_english = 1,    /* (Lux Antiqua) */
+    .movie_subtitles = -1, /* (Lux Antiqua: not chosen) */
     .ui_scale = 1.0f,
     .presenter = PORT_PRESENTER_VULKAN,
     .native_lod = 1, /* GSN_LOD_SCALE */
@@ -877,7 +879,9 @@ void port_settings_save(void) {
     put(overlay, "quick_slot", cJSON_CreateNumber(s->quick_slot));
     put(overlay, "language", cJSON_CreateString(language_names[s->language]));
     put(overlay, "movie_voices", cJSON_CreateString(s->movie_english ? "en" : "game"));
-    put(overlay, "movie_subtitles", cJSON_CreateBool(s->movie_subtitles));
+    if (s->movie_subtitles >= 0) { /* (not chosen: not written, so that it goes on following the language) */
+        put(overlay, "movie_subtitles", cJSON_CreateBool(s->movie_subtitles));
+    }
     put(overlay, "cheats_shown", cJSON_CreateBool(s->cheats_shown));
     put(overlay, "setup_version", cJSON_CreateNumber(s->setup_version));
 

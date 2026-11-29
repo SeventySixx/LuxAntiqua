@@ -47,6 +47,10 @@ int port_region_language_for(int setting);
 /* whether the game is to ask for the language: a European disc, and none chosen at the start */
 int port_region_asks_language(void);
 
+/* whether the opening movie has subtitles: the "movie_subtitles" setting's; while the player has not chosen, on when
+   the game's language is not English, in a run that reads settings.json */
+int port_region_movie_subtitles(void);
+
 /* The disc's files from here on are that language's (port_disc_set_language), and its menu words below. The
    game then loads again what it had loaded (game/language_screen.c). */
 void port_region_set_language(int language);

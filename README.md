@@ -24,6 +24,7 @@ The game starts, runs and has been played in parts on Windows. The menus and the
 - Sharper versions of the European disc's font, accented letters included, and of its menu words; button prompts for keyboard and controller
 
 **The opening movie**
+- On a first start it speaks English, with subtitles if the game's language isn't English; both can be changed
 - Optional **English voices** in any game language
 - Optional **subtitles** in English, French, German, Italian and Spanish. A file of your own in the `subtitles` folder of the data folder replaces the built-in one
 

@@ -264,7 +264,7 @@ void set_movie_english(int english) {
     changed();
 }
 int get_movie_subtitles() {
-    return port_settings.movie_subtitles;
+    return port_region_movie_subtitles();
 }
 void set_movie_subtitles(int on) {
     port_settings.movie_subtitles = on;
