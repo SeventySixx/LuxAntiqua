@@ -1,8 +1,9 @@
 /* A new translation of the game's text in place of the European disc's (Lux Antiqua, developers': --translation FILE),
-   for trying one in play. The file is JSON: "language" ("en", "fr", "de", "it" or "es"), "messages" and "items",
-   each an object from a number (a message's, an item's) to its text in UTF-8: '\n' ends a line, and {XXXX} is a code
-   of the game's own, in hexadecimal. It replaces those messages and items' names, by number, while the game is in that
-   language; the rest stays the disc's. A translation is made of the game's text: no such file is part of the port. */
+   for trying one in play. The file is JSON: "language" ("en", "fr", "de", "it" or "es"), and "messages", "items" and
+   "spells", each an object from a number (a message's, an item's, a spell's record) to its text in UTF-8: a new line
+   ends a line, and {XXXX} is a code of the game's own, in hexadecimal. They replace those messages and names, by
+   number, while the game is in that language; the rest stays the disc's. A translation is made of the game's text: no
+   such file is part of the port. */
 #ifndef PORT_TRANSLATION_H
 #define PORT_TRANSLATION_H
 

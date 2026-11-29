@@ -11,11 +11,14 @@
 
 #define SECTOR 2048u
 #define MESSAGE_IDS 0x2000
-/* what the game has room for at the messages' place: the USA game's file, in sectors (port/platform/us_text.c) */
-#define MESSAGES_ROOM (84u * SECTOR)
+/* the room at the messages' place: they are loaded 0x1A0400 into the menus' heap's 0x200000 bytes (ui/message.c:
+   Message_GetFontText, core/display.c: menu_heap_area), and nothing lies past them there */
+#define MESSAGES_ROOM 0x40000u
 #define ITEM_COUNT 380
 #define ITEM_RECORD 64
 #define NAME_CODES 24 /* a record's name: 0x30 bytes, its end among them */
+#define SPELL_COUNT 256
+#define SPELL_RECORD 0x110
 #define TEXT_CODES 512
 #define TEXT_END 0xFFFF
 #define NEW_LINE 0x8000
@@ -28,10 +31,23 @@ typedef struct {
 
 static Message *messages;
 static int message_count;
-static uint16_t item_names[ITEM_COUNT][NAME_CODES];
-static unsigned char item_named[ITEM_COUNT];
+/* the new names of the records of one of the parameter files */
+typedef struct {
+    const char *list, *member; /* the translation's object, and the disc's file */
+    int count, record;
+    uint16_t (*names)[NAME_CODES];
+    unsigned char *named;
+    uint32_t lsn, size; /* the file in the language's list; size 0: not looked for yet */
+} Records;
+
+static uint16_t item_names[ITEM_COUNT][NAME_CODES], spell_names[SPELL_COUNT][NAME_CODES];
+static unsigned char item_named[ITEM_COUNT], spell_named[SPELL_COUNT];
+static Records records[] = {
+    {"items", "param/item_nam.prm", ITEM_COUNT, ITEM_RECORD, item_names, item_named, 0, 0},
+    {"spells", "param/magic.prm", SPELL_COUNT, SPELL_RECORD, spell_names, spell_named, 0, 0},
+};
+#define RECORDS_COUNT (sizeof(records) / sizeof(records[0]))
 static int language = -1; /* -1: nothing loaded */
-static uint32_t items_lsn, items_size; /* the language's param/item_nam.prm; size 0: not looked for yet */
 
 static uint32_t le32(const uint8_t *p) {
     return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
@@ -119,6 +135,7 @@ int port_translation_load(const char *path) {
     uint16_t codes[TEXT_CODES];
     unsigned unknown = 0;
     int wanted, id;
+    size_t r;
     const char *why = NULL;
 
     free(text);
@@ -143,21 +160,25 @@ int port_translation_load(const char *path) {
             message_count++;
         }
     }
-    list = cJSON_GetObjectItemCaseSensitive(document, "items");
-    for (entry = why == NULL && list != NULL ? list->child : NULL; entry != NULL && why == NULL; entry = entry->next) {
-        int n, i;
+    for (r = 0; r < RECORDS_COUNT && why == NULL; r++) {
+        Records *file = &records[r];
 
-        id = number_below(entry->string, ITEM_COUNT);
-        n = id >= 0 && cJSON_IsString(entry) ? encode(entry->valuestring, codes, NAME_CODES, &unknown) : 0;
-        if (n == 0) {
-            fprintf(stderr, "[translation] item %s: not a name the game can show (character U+%04X, at most %d)\n",
-                    entry->string, unknown, NAME_CODES - 1);
-            why = "an item's name cannot be taken";
-        } else {
-            for (i = 0; i < NAME_CODES; i++) {
-                item_names[id][i] = i < n ? codes[i] : TEXT_END;
+        list = cJSON_GetObjectItemCaseSensitive(document, file->list);
+        for (entry = list != NULL ? list->child : NULL; entry != NULL && why == NULL; entry = entry->next) {
+            int n, i;
+
+            id = number_below(entry->string, file->count);
+            n = id >= 0 && cJSON_IsString(entry) ? encode(entry->valuestring, codes, NAME_CODES, &unknown) : 0;
+            if (n == 0) {
+                fprintf(stderr, "[translation] %s %s: not a name the game can show (character U+%04X, at most %d)\n",
+                        file->list, entry->string, unknown, NAME_CODES - 1);
+                why = "a name cannot be taken";
+            } else {
+                for (i = 0; i < NAME_CODES; i++) {
+                    file->names[id][i] = i < n ? codes[i] : TEXT_END;
+                }
+                file->named[id] = 1;
             }
-            item_named[id] = 1;
         }
     }
     cJSON_Delete(document);
@@ -176,78 +197,121 @@ static int active(void) {
     return language >= 0 && port_region_european() && port_region_language_chosen() && port_language == language;
 }
 
+/* the bytes of the string at `at` with its end, 0 if it has no end in the room */
+static uint32_t string_bytes(const uint8_t *data, uint32_t at) {
+    uint32_t n;
+
+    for (n = 0; at + n + 2 <= MESSAGES_ROOM; n += 2) {
+        if ((data[at + n] | data[at + n + 1] << 8) == TEXT_END) {
+            return n + 2;
+        }
+    }
+    return 0;
+}
+
+static void put_le32(uint8_t *p, uint32_t v) {
+    p[0] = (uint8_t)v;
+    p[1] = (uint8_t)(v >> 8);
+    p[2] = (uint8_t)(v >> 16);
+    p[3] = (uint8_t)(v >> 24);
+}
+
 void port_translation_messages(void *loaded) {
-    uint8_t *file = loaded;
+    uint8_t *file = loaded, *packed;
+    const Message **of; /* by the table's entry: the translation's message, or NULL */
     uint32_t end = 4 * MESSAGE_IDS;
-    int i, put = 0;
+    int i, put = 0, left = 0;
 
     if (!active()) {
         return;
     }
-    /* past the disc's last string */
+    packed = calloc(1, MESSAGES_ROOM);
+    of = calloc(MESSAGE_IDS, sizeof(*of));
+    if (packed == NULL || of == NULL) {
+        free(packed);
+        free((void *)of);
+        return;
+    }
+    for (i = 0; i < message_count; i++) {
+        of[messages[i].id + 1] = &messages[i]; /* (message id is the table's entry id + 1) */
+    }
+    put_le32(packed, le32(file)); /* (entry 0: the table's size) */
     for (i = 1; i < MESSAGE_IDS; i++) {
-        uint32_t at = le32(file + 4 * i);
+        uint32_t at = le32(file + 4 * i), bytes;
+        const Message *m = of[i];
+        int j;
 
-        if (at == 0 || at >= MESSAGES_ROOM) {
+        bytes = m != NULL ? 2u * (uint32_t)m->count : at != 0 && at < MESSAGES_ROOM ? string_bytes(file, at) : 0;
+        if (bytes == 0) {
             continue;
         }
-        while (at + 2 <= MESSAGES_ROOM && (file[at] | file[at + 1] << 8) != TEXT_END) {
-            at += 2;
+        if (end + bytes > MESSAGES_ROOM) {
+            left++;
+            continue;
         }
-        if (at + 2 > end) {
-            end = at + 2;
+        if (m != NULL) {
+            for (j = 0; j < m->count; j++) {
+                packed[end + 2 * j] = (uint8_t)m->codes[j];
+                packed[end + 2 * j + 1] = (uint8_t)(m->codes[j] >> 8);
+            }
+            put++;
+        } else {
+            memcpy(packed + end, file + at, bytes);
         }
+        put_le32(packed + 4 * i, end);
+        end += bytes;
     }
-    /* (a sample's few go after the disc's; a whole translation would need the table packed anew) */
-    for (i = 0; i < message_count; i++) {
-        const Message *m = &messages[i];
-        int entry = m->id + 1, j; /* (message id is the table's entry id + 1) */
-
-        if (end + 2u * (uint32_t)m->count > MESSAGES_ROOM) {
-            fprintf(stderr, "[translation] no room for message %d and those after it\n", m->id);
-            break;
-        }
-        for (j = 0; j < m->count; j++) {
-            file[end + 2 * j] = (uint8_t)m->codes[j];
-            file[end + 2 * j + 1] = (uint8_t)(m->codes[j] >> 8);
-        }
-        file[4 * entry] = (uint8_t)end;
-        file[4 * entry + 1] = (uint8_t)(end >> 8);
-        file[4 * entry + 2] = (uint8_t)(end >> 16);
-        file[4 * entry + 3] = (uint8_t)(end >> 24);
-        end += 2u * (uint32_t)m->count;
-        put++;
+    if (left != 0) {
+        /* (the disc's stay, rather than a table with messages missing) */
+        fprintf(stderr, "[translation] no room for %d messages: the disc's are used\n", left);
+    } else {
+        memcpy(file, packed, MESSAGES_ROOM);
+        fprintf(stderr, "[translation] %d of the messages are the translation's (%u of %u bytes used)\n", put, end,
+                MESSAGES_ROOM);
     }
-    fprintf(stderr, "[translation] %d of the messages are the translation's\n", put);
+    free(packed);
+    free((void *)of);
 }
 
 void port_translation_sectors(uint32_t lsn, uint32_t sectors, void *buffer) {
     uint8_t *out = buffer;
-    uint32_t sector;
+    size_t r;
 
     if (!active()) {
         return;
     }
-    if (items_size == 0 && !port_disc_find_member("param/item_nam.prm", &items_lsn, &items_size)) {
-        return;
-    }
-    for (sector = lsn; sector < lsn + sectors; sector++) {
-        uint32_t at, first;
+    for (r = 0; r < RECORDS_COUNT; r++) {
+        Records *file = &records[r];
+        uint32_t file_sectors, first, end_sector;
+        uint64_t from, to, at;
+        int id;
 
-        if (sector < items_lsn || (sector - items_lsn) * SECTOR >= items_size) {
+        if (file->size == 0 && !port_disc_find_member(file->member, &file->lsn, &file->size)) {
             continue;
         }
-        first = (sector - items_lsn) * SECTOR / ITEM_RECORD; /* (records do not cross sectors) */
-        for (at = 0; at < SECTOR / ITEM_RECORD && first + at < ITEM_COUNT; at++) {
-            uint8_t *record = out + (size_t)(sector - lsn) * SECTOR + at * ITEM_RECORD;
-            int i;
+        file_sectors = (file->size + SECTOR - 1) / SECTOR;
+        if (lsn >= file->lsn + file_sectors || lsn + sectors <= file->lsn) {
+            continue;
+        }
+        /* the file's bytes the read holds, and the names among them, byte by byte (a record may cross sectors) */
+        first = lsn > file->lsn ? lsn : file->lsn;
+        end_sector = lsn + sectors < file->lsn + file_sectors ? lsn + sectors : file->lsn + file_sectors;
+        from = (uint64_t)(first - file->lsn) * SECTOR;
+        to = (uint64_t)(end_sector - file->lsn) * SECTOR;
+        for (id = (int)(from / (uint32_t)file->record); id < file->count; id++) {
+            uint64_t name = (uint64_t)id * (uint32_t)file->record;
 
-            if (!item_named[first + at]) {
+            if (name >= to) {
+                break;
+            }
+            if (!file->named[id]) {
                 continue;
             }
-            for (i = 0; i < NAME_CODES; i++) {
-                record[2 * i] = (uint8_t)item_names[first + at][i];
-                record[2 * i + 1] = (uint8_t)(item_names[first + at][i] >> 8);
+            for (at = name < from ? from : name; at < name + 2 * NAME_CODES && at < to; at++) {
+                uint32_t k = (uint32_t)(at - name);
+                uint16_t code = file->names[id][k / 2];
+
+                out[(uint64_t)(first - lsn) * SECTOR + (at - from)] = (uint8_t)(k % 2 ? code >> 8 : code);
             }
         }
     }
