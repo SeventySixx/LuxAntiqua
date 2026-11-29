@@ -31,6 +31,11 @@ constexpr uint32_t text_picture_scale = 4;
 // Whether a decoded texture has a word picture's shape (one level of indices, a size one of them has)
 bool may_be_text_picture(const DecodedTexture &texture);
 
+// The words to draw instead of the disc's (Lux Antiqua, an imported translation): given a table's word (Latin-1), the
+// one to draw, or nullptr to draw it. Set before the menus are drawn; nullptr: none.
+using TextPictureWords = const char *(*)(const char *word);
+void set_text_picture_words(TextPictureWords words);
+
 // A word picture's colours made text_picture_scale times as fine, rows top down: colours is the picture's own (width x
 // height, the sampler's RGBA8). Empty when the texture is not one of the game's word pictures.
 std::vector<uint32_t> sharper_text_picture(const DecodedTexture &texture, std::span<const uint32_t> colours);

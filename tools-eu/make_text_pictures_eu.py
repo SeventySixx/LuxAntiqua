@@ -159,6 +159,9 @@ def main() -> int:
 
     characters = {c for word, _, _ in buttons.values() for c in word}
     characters |= {c for sheet in sheets for w in sheet[3] for c in w[0]}
+    # every Latin letter and the accented small ones, for a translation's words (port/translation.h)
+    characters |= set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,:;!?'()-/")
+    characters |= set("\xe0\xe8\xe9\xec\xf2\xf9\xe1\xed\xf3\xfa\xf1\xe7\xe4\xf6\xfc\xdf\xe2\xea\xee\xf4\xfb")
     added = characters - usa_characters()
     glyphs = usa.letters(str(usa.FONT), added)
 

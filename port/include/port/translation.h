@@ -28,6 +28,16 @@ void port_translation_messages(void *loaded);
    in their records */
 void port_translation_sectors(uint32_t lsn, uint32_t sectors, void *buffer);
 
+/* The menus' words with the translation's among them: the tables given are replaced while it is in use
+   (port/region.h: port_region_menu_words) */
+void port_translation_menu_words(const uint16_t **starts, const uint16_t **glyphs);
+
+/* a trade material's name (0 to 2) while the translation is in use and has one, or NULL */
+const uint16_t *port_translation_material(int material);
+
+/* the translation's word for one the menus show as a picture (Latin-1), or NULL (port/gs/shared/text_pictures.h) */
+const char *port_translation_picture_word(const char *disc_word);
+
 #ifdef __cplusplus
 }
 #endif

@@ -76,6 +76,149 @@ static int encode(const char *text, uint16_t *out, int room, unsigned *unknown) 
     return n;
 }
 
+/* The menus' font (as the executable's words use it): digits, a few signs, a to z, A to Z, a space, and the accented
+   small letters in the dialogue font's order */
+uint16_t translation_menu_code(unsigned c) {
+    static const uint8_t accented[] = {0xE1, 0xE0, 0xE4, 0xE2, 0xE7, 0xE9, 0xE8, 0xEB, 0xEA, 0xED, 0xEC,
+                                       0xEF, 0xEE, 0xF1, 0xF3, 0xF2, 0xF6, 0xF4, 0xFA, 0xF9, 0xFC, 0xFB}; /* from 0xB1 */
+    static const struct {
+        unsigned character;
+        uint16_t code;
+    } signs[] = {{'(', 0x0A}, {')', 0x0B}, {'.', 0x0D}, {'-', 0x12}, {'!', 0xEC}, {'?', 0xED},
+                 {'/', 0xF3},  {'\'', 0xFC}, {' ', 0x48}};
+    size_t i;
+
+    if (c >= '0' && c <= '9') {
+        return (uint16_t)(c - '0');
+    }
+    if (c >= 'a' && c <= 'z') {
+        return (uint16_t)(0x14 + c - 'a');
+    }
+    if (c >= 'A' && c <= 'Z') {
+        return (uint16_t)(0x2E + c - 'A');
+    }
+    for (i = 0; i < sizeof(accented); i++) {
+        if (c == accented[i]) {
+            return (uint16_t)(0xB1 + i);
+        }
+    }
+    for (i = 0; i < sizeof(signs) / sizeof(signs[0]); i++) {
+        if (c == signs[i].character) {
+            return signs[i].code;
+        }
+    }
+    return TRANSLATION_TEXT_END;
+}
+
+/* a menu word as the menus' font's codes, ended ({XXXX}: a code as it is): their number with the end, 0 as encode */
+static int encode_word(const char *text, uint16_t *out, int room, unsigned *unknown) {
+    const unsigned char *p = (const unsigned char *)text;
+    int n = 0;
+
+    while (*p != 0) {
+        unsigned c = *p;
+        uint16_t code;
+
+        if (n + 1 >= room) {
+            *unknown = 0;
+            return 0;
+        }
+        if (c == '{' && strlen((const char *)p) >= 6 && p[5] == '}') {
+            char digits[5];
+            char *end;
+            unsigned long value;
+
+            memcpy(digits, p + 1, 4);
+            digits[4] = 0;
+            value = strtoul(digits, &end, 16);
+            if (*end == 0 && value < 0x800) { /* (past the pages of the menus' font) */
+                out[n++] = (uint16_t)value;
+                p += 6;
+                continue;
+            }
+        }
+        if (c >= 0xC0 && c < 0xE0 && (p[1] & 0xC0) == 0x80) {
+            c = (c & 0x1F) << 6 | (p[1] & 0x3F);
+            p += 2;
+        } else {
+            p++;
+        }
+        code = translation_menu_code(c);
+        if (code == TRANSLATION_TEXT_END) {
+            *unknown = c;
+            return 0;
+        }
+        out[n++] = code;
+    }
+    if (n == 0) {
+        *unknown = 0;
+        return 0;
+    }
+    out[n++] = TRANSLATION_TEXT_END;
+    return n;
+}
+
+/* a drawn word as Latin-1: 1, or 0 when it is empty, too long or has a character past Latin-1 */
+static int latin1(const char *text, char *out, size_t room) {
+    const unsigned char *p = (const unsigned char *)text;
+    size_t n = 0;
+
+    while (*p != 0) {
+        unsigned c = *p;
+
+        if (c >= 0xC0 && c < 0xE0 && (p[1] & 0xC0) == 0x80) {
+            c = (c & 0x1F) << 6 | (p[1] & 0x3F);
+            p += 2;
+        } else {
+            p++;
+        }
+        if (c < 0x20 || c > 0xFF || (c >= 0x7F && c < 0xA0) || n + 1 >= room) {
+            return 0;
+        }
+        out[n++] = (char)c;
+    }
+    out[n] = 0;
+    return n != 0;
+}
+
+static int base64_value(unsigned c) {
+    if (c >= 'A' && c <= 'Z') {
+        return (int)(c - 'A');
+    }
+    if (c >= 'a' && c <= 'z') {
+        return (int)(c - 'a') + 26;
+    }
+    if (c >= '0' && c <= '9') {
+        return (int)(c - '0') + 52;
+    }
+    return c == '+' ? 62 : c == '/' ? 63 : -1;
+}
+
+/* exactly `bytes` bytes from the base64 text into `out`: 1, or 0 */
+static int from_base64(const char *text, uint8_t *out, size_t bytes) {
+    uint32_t held = 0;
+    int bits = 0;
+    size_t n = 0;
+
+    for (; *text != 0 && *text != '='; text++) {
+        int v = base64_value((unsigned char)*text);
+
+        if (v < 0) {
+            return 0;
+        }
+        held = held << 6 | (uint32_t)v;
+        bits += 6;
+        if (bits >= 8) {
+            bits -= 8;
+            if (n >= bytes) {
+                return 0;
+            }
+            out[n++] = (uint8_t)(held >> bits);
+        }
+    }
+    return n == bytes;
+}
+
 static char *read_bytes(const char *path, size_t *size) {
     FILE *file = fopen(path, "rb");
     long bytes;
@@ -115,6 +258,9 @@ void translation_file_free(TranslationFile *file) {
         free(file->messages[i].codes);
     }
     free(file->messages);
+    for (i = 0; i < file->sign_count; i++) {
+        free(file->signs[i].pixels);
+    }
     free(file);
 }
 
@@ -172,6 +318,97 @@ static int take_names(const cJSON *list, const char *kind, int count, uint16_t (
     return 1;
 }
 
+/* "words" and "materials": 0 with the reason */
+static int take_menu_texts(TranslationFile *file, const cJSON *document, char *why, size_t why_size) {
+    const cJSON *list, *entry;
+    uint16_t text[TRANSLATION_WORD_CODES];
+    int i;
+
+    for (i = 0; i < TRANSLATION_WORDS; i++) {
+        file->words[i][0] = TRANSLATION_TEXT_END;
+    }
+    for (i = 0; i < TRANSLATION_MATERIALS; i++) {
+        file->materials[i][0] = TRANSLATION_TEXT_END;
+    }
+    list = cJSON_GetObjectItemCaseSensitive(document, "words");
+    for (entry = list != NULL ? list->child : NULL; entry != NULL; entry = entry->next) {
+        unsigned unknown = 0;
+        int id = number_below(entry->string, TRANSLATION_WORDS), n;
+
+        n = id >= 0 && cJSON_IsString(entry)
+                ? encode_word(entry->valuestring, text, TRANSLATION_WORD_CODES, &unknown)
+                : 0;
+        if (n == 0) {
+            snprintf(why, why_size, "word %.16s: not one the menus can show (character U+%04X)", entry->string, unknown);
+            return 0;
+        }
+        memcpy(file->words[id], text, (size_t)n * 2);
+    }
+    list = cJSON_GetObjectItemCaseSensitive(document, "materials");
+    for (entry = list != NULL ? list->child : NULL; entry != NULL; entry = entry->next) {
+        unsigned unknown = 0;
+        int id = number_below(entry->string, TRANSLATION_MATERIALS), n;
+
+        n = id >= 0 && cJSON_IsString(entry)
+                ? encode(entry->valuestring, text, TRANSLATION_MATERIAL_CODES, &unknown)
+                : 0;
+        if (n < 2) {
+            snprintf(why, why_size, "material %.16s: not a name the game can show (character U+%04X)", entry->string,
+                     unknown);
+            return 0;
+        }
+        memcpy(file->materials[id], text, (size_t)n * 2);
+    }
+    return 1;
+}
+
+/* "pictures" and "signs": 0 with the reason */
+static int take_drawn(TranslationFile *file, const cJSON *document, char *why, size_t why_size) {
+    const cJSON *list, *entry;
+
+    list = cJSON_GetObjectItemCaseSensitive(document, "pictures");
+    for (entry = list != NULL ? list->child : NULL; entry != NULL; entry = entry->next) {
+        TranslationPicture *p;
+
+        if (file->picture_count >= TRANSLATION_PICTURES) {
+            snprintf(why, why_size, "too many pictures' words");
+            return 0;
+        }
+        p = &file->pictures[file->picture_count];
+        if (!cJSON_IsString(entry) || !latin1(entry->string, p->disc, sizeof(p->disc)) ||
+            !latin1(entry->valuestring, p->word, sizeof(p->word))) {
+            snprintf(why, why_size, "picture %.16s: not a word that can be drawn", entry->string);
+            return 0;
+        }
+        file->picture_count++;
+    }
+    list = cJSON_GetObjectItemCaseSensitive(document, "signs");
+    for (entry = list != NULL ? list->child : NULL; entry != NULL; entry = entry->next) {
+        int number = number_below(entry->string, 10000);
+        size_t length = cJSON_IsString(entry) ? strlen(entry->valuestring) : 0;
+        TranslationSign *sign;
+        uint32_t bytes;
+
+        if (file->sign_count >= TRANSLATION_SIGNS) {
+            snprintf(why, why_size, "too many signs");
+            return 0;
+        }
+        sign = &file->signs[file->sign_count];
+        bytes = length > (TRANSLATION_SIGN_BYTES * 3 / 2) ? 2 * TRANSLATION_SIGN_BYTES : TRANSLATION_SIGN_BYTES;
+        sign->pixels = number >= 0 && length != 0 ? malloc(bytes) : NULL;
+        if (sign->pixels == NULL || !from_base64(entry->valuestring, sign->pixels, bytes)) {
+            free(sign->pixels);
+            sign->pixels = NULL;
+            snprintf(why, why_size, "sign %.16s: not a sign's pixels", entry->string);
+            return 0;
+        }
+        sign->number = number;
+        sign->bytes = bytes;
+        file->sign_count++;
+    }
+    return 1;
+}
+
 TranslationFile *translation_file_read(const char *path, char *why, size_t why_size) {
     size_t size = 0;
     char *data = read_bytes(path, &size);
@@ -196,7 +433,8 @@ TranslationFile *translation_file_read(const char *path, char *why, size_t why_s
              take_names(cJSON_GetObjectItemCaseSensitive(document, "items"), "item", TRANSLATION_ITEMS,
                         file->item_names, file->item_named, why, why_size) &&
              take_names(cJSON_GetObjectItemCaseSensitive(document, "spells"), "spell", TRANSLATION_SPELLS,
-                        file->spell_names, file->spell_named, why, why_size);
+                        file->spell_names, file->spell_named, why, why_size) &&
+             take_menu_texts(file, document, why, why_size) && take_drawn(file, document, why, why_size);
         if (ok && file->message_count == 0) {
             snprintf(why, why_size, "it has no messages");
             ok = 0;

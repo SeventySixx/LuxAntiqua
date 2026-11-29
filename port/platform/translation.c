@@ -16,6 +16,7 @@
 #define MESSAGES_ROOM 0x40000u
 #define NAME_CODES TRANSLATION_NAME_CODES
 #define TEXT_END TRANSLATION_TEXT_END
+#define MENU_SPACE 0x48 /* the menus' font's (port/translation_file.h) */
 
 /* the one in use, or NULL. One put aside by another language's stays in memory (a run chooses its language once, or a
    few times at the game's own screen): the disc's thread may be reading it */
@@ -32,6 +33,18 @@ typedef struct {
 
 static Records records[] = {{"param/item_nam.prm", 64, 0, 0}, {"param/magic.prm", 0x110, 0, 0}};
 #define RECORDS_COUNT (sizeof(records) / sizeof(records[0]))
+
+/* each sign's place in the language's list; size 0: not looked for yet, or not there */
+static struct {
+    uint32_t lsn, size;
+    int looked;
+} sign_places[TRANSLATION_SIGNS];
+
+/* the menus' words with the translation's among them (port/region.h's tables: where each starts, and each ended) */
+#define WORD_GLYPHS_MOST 16384
+static uint16_t menu_starts[TRANSLATION_WORDS + 1], menu_glyphs[WORD_GLYPHS_MOST];
+static const TranslationFile *menu_made_of;
+static const uint16_t *menu_made_from;
 
 static uint32_t le32(const uint8_t *p) {
     return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
@@ -81,6 +94,7 @@ void port_translation_language_chosen(int language) {
     for (r = 0; r < RECORDS_COUNT; r++) {
         records[r].size = 0; /* (another language's list has its files elsewhere) */
     }
+    memset(sign_places, 0, sizeof(sign_places));
     if (forced || folder == NULL || (current() != NULL && current()->language == language)) {
         return;
     }
@@ -178,6 +192,56 @@ void port_translation_messages(void *loaded) {
     free((void *)of);
 }
 
+/* The signs' new pixels into the sectors read: after a sign's 32-byte header, before its colour table, which are the
+   disc's. A sign whose file is not that size with those pixels stays the disc's. */
+#define SIGN_HEADER 32u
+
+static void signs_into(const TranslationFile *translation, uint32_t lsn, uint32_t sectors, uint8_t *out) {
+    int i;
+
+    for (i = 0; i < translation->sign_count; i++) {
+        const TranslationSign *sign = &translation->signs[i];
+        uint32_t file_sectors, first, end_sector;
+        uint64_t from, to, at, last;
+
+        if (!sign_places[i].looked) {
+            char name[24];
+            uint32_t place, size, rest;
+
+            snprintf(name, sizeof(name), "msg/m%04d.tm2", sign->number);
+            sign_places[i].looked = 1;
+            if (port_disc_find_member(name, &place, &size) && size > SIGN_HEADER + sign->bytes) {
+                rest = size - SIGN_HEADER - sign->bytes;
+                if (rest == (sign->bytes == TRANSLATION_SIGN_BYTES ? 16u * 4 : 256u * 4)) {
+                    sign_places[i].lsn = place;
+                    sign_places[i].size = size;
+                }
+            }
+        }
+        if (sign_places[i].size == 0) {
+            continue;
+        }
+        file_sectors = (sign_places[i].size + SECTOR - 1) / SECTOR;
+        if (lsn >= sign_places[i].lsn + file_sectors || lsn + sectors <= sign_places[i].lsn) {
+            continue;
+        }
+        first = lsn > sign_places[i].lsn ? lsn : sign_places[i].lsn;
+        end_sector = lsn + sectors < sign_places[i].lsn + file_sectors ? lsn + sectors
+                                                                       : sign_places[i].lsn + file_sectors;
+        from = (uint64_t)(first - sign_places[i].lsn) * SECTOR;
+        to = (uint64_t)(end_sector - sign_places[i].lsn) * SECTOR;
+        at = from < SIGN_HEADER ? SIGN_HEADER : from;
+        last = to < SIGN_HEADER + sign->bytes ? to : SIGN_HEADER + sign->bytes;
+        if (at == SIGN_HEADER) { /* (its first bytes: once a time the game reads the sign) */
+            fprintf(stderr, "[translation] sign m%04d: the translation's picture\n", sign->number);
+        }
+        if (at < last) {
+            memcpy(out + (uint64_t)(first - lsn) * SECTOR + (at - from), sign->pixels + (at - SIGN_HEADER),
+                   (size_t)(last - at));
+        }
+    }
+}
+
 void port_translation_sectors(uint32_t lsn, uint32_t sectors, void *buffer) {
     const TranslationFile *translation = active();
     uint8_t *out = buffer;
@@ -186,6 +250,7 @@ void port_translation_sectors(uint32_t lsn, uint32_t sectors, void *buffer) {
     if (translation == NULL) {
         return;
     }
+    signs_into(translation, lsn, sectors, out);
     for (r = 0; r < RECORDS_COUNT; r++) {
         Records *file = &records[r];
         const uint16_t(*names)[NAME_CODES] = r == 0 ? translation->item_names : translation->spell_names;
@@ -224,4 +289,71 @@ void port_translation_sectors(uint32_t lsn, uint32_t sectors, void *buffer) {
             }
         }
     }
+}
+
+void port_translation_menu_words(const uint16_t **starts, const uint16_t **glyphs) {
+    const TranslationFile *translation = active();
+    const uint16_t *from_starts = *starts, *from_glyphs = *glyphs;
+    uint32_t at = 0;
+    int i;
+
+    if (translation == NULL) {
+        return;
+    }
+    if (menu_made_of != translation || menu_made_from != from_glyphs) {
+        for (i = 0; i < TRANSLATION_WORDS; i++) {
+            /* (a word's glyphs and their end: the entry past the last word's start is the table's end) */
+            int disc = i + 1 < TRANSLATION_WORDS ? from_starts[i + 1] - from_starts[i] - 1 : 0;
+            const uint16_t *word = translation->words[i];
+            int n = 0, k;
+
+            while (word[n] != TEXT_END) {
+                n++;
+            }
+            menu_starts[i] = (uint16_t)at;
+            if (n == 0) { /* the disc's, its end included */
+                if (i + 1 < TRANSLATION_WORDS) {
+                    for (k = 0; k <= disc && at < WORD_GLYPHS_MOST; k++) {
+                        menu_glyphs[at++] = from_glyphs[from_starts[i] + k];
+                    }
+                }
+                continue;
+            }
+            for (k = 0; k < n && at < WORD_GLYPHS_MOST - 1; k++) {
+                menu_glyphs[at++] = word[k];
+            }
+            /* a shorter word padded with spaces to the disc's length: its letters keep the spacing its place was made
+               for (the menus spread a word over its box) */
+            for (; k < disc && at < WORD_GLYPHS_MOST - 1; k++) {
+                menu_glyphs[at++] = MENU_SPACE;
+            }
+            menu_glyphs[at++] = TEXT_END;
+        }
+        menu_starts[TRANSLATION_WORDS] = (uint16_t)at;
+        menu_made_of = translation;
+        menu_made_from = from_glyphs;
+    }
+    *starts = menu_starts;
+    *glyphs = menu_glyphs;
+}
+
+const uint16_t *port_translation_material(int material) {
+    const TranslationFile *translation = active();
+
+    return translation != NULL && material >= 0 && material < TRANSLATION_MATERIALS &&
+                   translation->materials[material][0] != TEXT_END
+               ? translation->materials[material]
+               : NULL;
+}
+
+const char *port_translation_picture_word(const char *disc_word) {
+    const TranslationFile *translation = active();
+    int i;
+
+    for (i = 0; translation != NULL && i < translation->picture_count; i++) {
+        if (strcmp(translation->pictures[i].disc, disc_word) == 0) {
+            return translation->pictures[i].word;
+        }
+    }
+    return NULL;
 }

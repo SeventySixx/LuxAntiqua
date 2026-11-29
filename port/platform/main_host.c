@@ -246,6 +246,9 @@
 #include "port/teleport.h"
 #include "port/translation.h" /* Lux Antiqua */
 #include "port/translation_file.h"
+
+/* port/gs/shared/text_pictures.cpp (Lux Antiqua) */
+void pcr_set_text_picture_words(const char *(*words)(const char *word));
 #include "port/us_text.h" /* Lux Antiqua */
 #include "port/us_text_pack.h"
 #include "port/region.h"
@@ -1239,6 +1242,7 @@ int main(int argc, char **argv) {
     if (port_settings_active() && !port_settings.translation_off) {
         port_translation_use_folder(port_data_dir());
     }
+    pcr_set_text_picture_words(port_translation_picture_word); /* (its words on the drawn buttons) */
     port_region_init(); /* before the game: it reads the disc's tables */
     /* Lux Antiqua: the imported USA text (port/us_text.h), in a run that reads settings.json and does not ask for
        the European one */

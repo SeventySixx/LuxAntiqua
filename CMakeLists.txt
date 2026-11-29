@@ -1012,6 +1012,11 @@ add_executable(translation_file_test tests/translation_file_test.c port/platform
                port/platform/game_text.c third_party/cjson/cJSON.c)
 target_include_directories(translation_file_test PRIVATE port/include third_party/cjson)
 add_test(NAME translation_file COMMAND translation_file_test)
+# and what it replaces in the game, on a made-up disc (port/include/port/translation.h)
+add_executable(translation_apply_test tests/translation_apply_test.c port/platform/translation.c
+               port/platform/translation_file.c port/platform/game_text.c third_party/cjson/cJSON.c)
+target_include_directories(translation_apply_test PRIVATE port/include third_party/cjson)
+add_test(NAME translation_apply COMMAND translation_apply_test)
 target_include_directories(game_text_test PRIVATE port/include)
 if(NOT WIN32)
     target_compile_options(game_text_test PRIVATE -Wall -Wextra -Wshadow)

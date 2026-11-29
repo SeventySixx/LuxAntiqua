@@ -435,8 +435,11 @@ void draw_word(const Canvas &fine, const WordImage &w, double left, double basel
 // A word drawn again where the game's was: its capitals from cap_top to the baseline, narrowed to fit. A centred word
 // fits its region; a word from the left (a hint, its sprite cut from the sheet about the game's word) fits the game's
 // word's width, or it would show in the next hint's sprite.
+TextPictureWords other_words = nullptr; // (set_text_picture_words)
+
 void draw_new_word(const Canvas &fine, const data::Word &w, const OldWord &old) {
-    WordImage image = word_image(w.text);
+    const char *other = other_words ? other_words(w.text) : nullptr;
+    WordImage image = word_image(other ? other : w.text);
     if (image.width == 0) {
         return;
     }
@@ -556,6 +559,10 @@ std::optional<Listed> listed_picture(const DecodedTexture &texture) {
 
 } // namespace
 
+void set_text_picture_words(TextPictureWords words) {
+    other_words = words;
+}
+
 bool may_be_text_picture(const DecodedTexture &texture) {
     if (texture.kind != TexelKind::Index8 || texture.levels != 1 ||
         texture.indices.size() < size_t(texture.width_px) * texture.height_px) {
@@ -588,3 +595,8 @@ std::vector<uint32_t> redrawn_text_picture(size_t picture, std::span<const uint3
 }
 
 } // namespace pcr
+
+// (for the C that sets it: port/platform/main_host.c)
+extern "C" void pcr_set_text_picture_words(const char *(*words)(const char *word)) {
+    pcr::set_text_picture_words(words);
+}

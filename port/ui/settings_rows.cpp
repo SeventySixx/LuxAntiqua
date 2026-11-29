@@ -1681,9 +1681,7 @@ const SettingRow general_rows[] = {
      RowKind::action, {}, {}, nullptr, nullptr, import_us_text, nullptr, european_disc, nullptr, nullptr,
      us_text_note},
     {"Translation",
-     "An imported translation of the game's text for the language the game is in, in place of the disc's: its dialogue "
-     "and the names of items and spells. The menu words and the signs stay the disc's. Not used with the American "
-     "English text. Takes effect at the next start.",
+     "An imported translation of the game's text for the language the game is in, in place of the disc's, in what its file has: dialogue and names, and it may have menu words and signs. Its words on the buttons show only with the sharper font. Not used with the American English text. Takes effect at the next start.",
      RowKind::choice, translation_texts, {}, get_translation_off, set_translation_off, nullptr, nullptr,
      translation_shown},
     {"Import Translation",

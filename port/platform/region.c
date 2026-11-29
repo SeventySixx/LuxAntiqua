@@ -139,6 +139,7 @@ void port_region_menu_words(const uint16_t **starts, const uint16_t **glyphs) {
     if (executable != NULL && !port_us_text_active()) {
         *starts = word_starts[port_language];
         *glyphs = word_glyphs[port_language];
+        port_translation_menu_words(starts, glyphs); /* (an imported translation's words, port/translation.h) */
     }
 }
 
@@ -245,6 +246,9 @@ int port_region_trade_material(int kind, PortTradeMaterial *out) {
         PORT_FATAL("region: there is no trade material %d", kind);
     }
     *out = trade_materials[port_language][kind - 1];
+    if (port_translation_material(kind - 1) != NULL) {
+        out->name = port_translation_material(kind - 1);
+    }
     return 1;
 }
 
