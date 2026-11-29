@@ -244,6 +244,7 @@
 #include "port/save_files.h"
 #include "port/card_import.h"
 #include "port/teleport.h"
+#include "port/translation.h" /* Lux Antiqua */
 #include "port/us_text.h" /* Lux Antiqua */
 #include "port/us_text_pack.h"
 #include "port/region.h"
@@ -358,6 +359,7 @@ static void parse_clock(const char *text) {
 }
 
 static const char *gs_capture_at; /* --gs-capture-at (port/debug/gs_capture.c) */
+static const char *translation_file; /* --translation: a new translation tried in play (port/translation.h) */
 static const char *import_us_text; /* --import-us-text: a USA disc image whose text is imported (port/us_text_pack.h) */
 static const char *import_card;   /* --import-card: a memory card image whose saves are copied in (port/platform/card_import.c) */
 
@@ -833,6 +835,8 @@ static void parse_options(int argc, char **argv) {
                 usage(argv[0]);
             }
             port_options.language = value;
+        } else if (strcmp(option, "--translation") == 0) {
+            translation_file = value;
         } else if (strcmp(option, "--import-us-text") == 0) {
             import_us_text = value;
         } else if (strcmp(option, "--saves") == 0) {
@@ -1222,6 +1226,9 @@ int main(int argc, char **argv) {
        the European one */
     if (port_settings_active() && !port_settings.english_european && port_region_european()) {
         port_us_text_load(port_data_dir());
+    }
+    if (translation_file != NULL && port_region_european()) {
+        port_translation_load(translation_file); /* before the game: it reads the names as it starts */
     }
     open_save_folder();
     port_kernel_init();

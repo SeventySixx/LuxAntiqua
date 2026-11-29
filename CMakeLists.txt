@@ -198,6 +198,7 @@ add_library(kf4_port STATIC
     port/platform/region.c
     port/platform/us_text.c      # (Lux Antiqua)
     port/platform/us_text_pack.c # (Lux Antiqua)
+    port/platform/translation.c  # (Lux Antiqua)
     port/ui/translate.cpp # Lux Antiqua: the interface in other languages
     port/platform/game_text.c
     port/platform/ps2_elf.c

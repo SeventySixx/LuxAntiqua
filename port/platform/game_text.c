@@ -59,6 +59,18 @@ int port_game_text_char(uint16_t code, char utf8[PORT_GAME_CHAR_BYTES]) {
     return 2;
 }
 
+/* (Lux Antiqua: for a translation, port/translation.h) */
+uint16_t port_game_text_code(unsigned codepoint) {
+    unsigned cell;
+
+    for (cell = 0; cell <= 0xFF; cell++) {
+        if (codepoint != 0 && character_of(cell) == codepoint) {
+            return (uint16_t)(LATIN_PAGE << 8 | cell);
+        }
+    }
+    return 0;
+}
+
 void port_game_text_trim(char *text) {
     size_t length = strlen(text), start = length;
     unsigned char lead;

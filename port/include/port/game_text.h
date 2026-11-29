@@ -23,6 +23,9 @@ int port_game_text_char(uint16_t code, char utf8[PORT_GAME_CHAR_BYTES]);
 /* Cuts off a UTF-8 character that `text` ends in the middle of, as a string truncated by size may */
 void port_game_text_trim(char *text);
 
+/* the game's code of a character of the European font (Unicode, within Latin-1), or 0 when it has none */
+uint16_t port_game_text_code(unsigned codepoint);
+
 #ifdef __cplusplus
 }
 #endif

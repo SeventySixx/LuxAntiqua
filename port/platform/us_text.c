@@ -5,6 +5,7 @@
 
 #include "port/platform.h"
 #include "port/region.h"
+#include "port/translation.h"
 #include "port/us_text.h"
 #include "port/us_text_pack.h"
 
@@ -164,7 +165,11 @@ void port_us_text_messages(void *loaded) {
     size_t end = MESSAGES_BYTES;
     int id, kept = 0;
 
-    if (!port_us_text_active() || (merged = calloc(1, MESSAGES_ROOM)) == NULL) {
+    if (!port_us_text_active()) {
+        port_translation_messages(loaded); /* (a translation being tried, port/translation.h) */
+        return;
+    }
+    if ((merged = calloc(1, MESSAGES_ROOM)) == NULL) {
         return;
     }
     memcpy(merged, messages->data, MESSAGES_BYTES);

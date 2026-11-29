@@ -33,6 +33,7 @@
 #include "port/platform.h"
 #include "port/profile.h"
 #include "port/region.h"
+#include "port/translation.h"
 #include "port/us_text.h" /* Lux Antiqua */
 #include "port/zones.h"
 
@@ -501,6 +502,7 @@ int port_disc_read(uint32_t lsn, uint32_t sectors, void *buffer) {
     READ_LOCK();
     result = disc_read(lsn, sectors, buffer);
     port_us_text_sectors(lsn, sectors, buffer); /* Lux Antiqua (port/us_text.h) */
+    port_translation_sectors(lsn, sectors, buffer);
     log_unread(lsn, sectors, result);
     READ_UNLOCK();
     if (zoned) {
