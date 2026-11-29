@@ -199,6 +199,7 @@ add_library(kf4_port STATIC
     port/platform/us_text.c      # (Lux Antiqua)
     port/platform/us_text_pack.c # (Lux Antiqua)
     port/platform/translation.c  # (Lux Antiqua)
+    port/platform/translation_file.c
     port/ui/translate.cpp # Lux Antiqua: the interface in other languages
     port/platform/game_text.c
     port/platform/ps2_elf.c
@@ -1006,6 +1007,11 @@ endif()
 
 # The game's text codes as host text (port/platform/game_text.c)
 add_executable(game_text_test tests/game_text_test.c port/platform/game_text.c)
+# A translation's file read, checked and imported (port/include/port/translation_file.h, Lux Antiqua)
+add_executable(translation_file_test tests/translation_file_test.c port/platform/translation_file.c
+               port/platform/game_text.c third_party/cjson/cJSON.c)
+target_include_directories(translation_file_test PRIVATE port/include third_party/cjson)
+add_test(NAME translation_file COMMAND translation_file_test)
 target_include_directories(game_text_test PRIVATE port/include)
 if(NOT WIN32)
     target_compile_options(game_text_test PRIVATE -Wall -Wextra -Wshadow)

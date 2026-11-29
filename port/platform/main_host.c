@@ -245,6 +245,7 @@
 #include "port/card_import.h"
 #include "port/teleport.h"
 #include "port/translation.h" /* Lux Antiqua */
+#include "port/translation_file.h"
 #include "port/us_text.h" /* Lux Antiqua */
 #include "port/us_text_pack.h"
 #include "port/region.h"
@@ -328,6 +329,7 @@ static void usage(const char *program) {
             "          [--dump-frames N,N,...] [--dump-dir DIR] [--stats]\n"
             "          [--audio-dump FILE] [--no-audio] [--saves DIR|none] [--import-card FILE]\n"
             "          [--language en|fr|de|it|es] [--import-us-text <the USA release's image.iso|.chd>]\n"
+            "          [--import-translation <translation.json>] [--translation <translation.json>]\n"
             "          [--record-input FILE] [--state-save-at VBLANK[:SLOT|:FILE],...]\n"
             "          [--state-load [VBLANK:]SLOT|FILE] [--quick-save-at VBLANK[:SLOT|:FILE],...]\n"
             "          [--quick-load [VBLANK:]SLOT|FILE,...] [--widescreen[=SHAPE]] [--widescreen-hud-centred] [--fov N]\n"
@@ -360,6 +362,7 @@ static void parse_clock(const char *text) {
 
 static const char *gs_capture_at; /* --gs-capture-at (port/debug/gs_capture.c) */
 static const char *translation_file; /* --translation: a new translation tried in play (port/translation.h) */
+static const char *import_translation; /* --import-translation: a translation's file (port/translation_file.h) */
 static const char *import_us_text; /* --import-us-text: a USA disc image whose text is imported (port/us_text_pack.h) */
 static const char *import_card;   /* --import-card: a memory card image whose saves are copied in (port/platform/card_import.c) */
 
@@ -837,6 +840,8 @@ static void parse_options(int argc, char **argv) {
             port_options.language = value;
         } else if (strcmp(option, "--translation") == 0) {
             translation_file = value;
+        } else if (strcmp(option, "--import-translation") == 0) {
+            import_translation = value;
         } else if (strcmp(option, "--import-us-text") == 0) {
             import_us_text = value;
         } else if (strcmp(option, "--saves") == 0) {
@@ -881,7 +886,7 @@ static void parse_options(int argc, char **argv) {
             usage(argv[0]);
         }
     }
-    if (port_options.disc == NULL && import_card == NULL && import_us_text == NULL) {
+    if (port_options.disc == NULL && import_card == NULL && import_us_text == NULL && import_translation == NULL) {
         fprintf(stderr, "kf4 needs your own King's Field IV disc: --disc <image.iso, image.chd or folder> (or KF4_DISC)\n");
         usage(argv[0]);
     }
@@ -1189,6 +1194,14 @@ int main(int argc, char **argv) {
     port_int_divide_init(); /* INT_MIN / -1 as the EE gives it */
     data_dir_move_old_folders(data_dir_this_system(), read_env); /* from the old name, darker-reality, before any use */
     port_settings_load(); /* settings.json, where the command line left an option alone */
+    if (import_translation != NULL) {
+        static const char *const results[] = {"imported", "not a translation the game can show",
+                                              "the data folder cannot be written"};
+        TranslationImport done = translation_import(import_translation, port_data_dir(), NULL);
+
+        fprintf(stderr, "[translation] %s: %s\n", import_translation, results[done]);
+        exit(done == TRANSLATION_IMPORTED ? 0 : 1);
+    }
     if (import_us_text != NULL) {
         static const char *const results[] = {"imported", "the disc image cannot be read",
                                               "not the USA release's disc (SLUS-20318)",
@@ -1221,6 +1234,11 @@ int main(int argc, char **argv) {
     port_memory_init();
     port_address_init();
     port_disc_open(port_options.disc);
+    /* Lux Antiqua: the translation imported for the language to be chosen, in a run that reads settings.json and does
+       not ask for the disc's text (port/translation.h) */
+    if (port_settings_active() && !port_settings.translation_off) {
+        port_translation_use_folder(port_data_dir());
+    }
     port_region_init(); /* before the game: it reads the disc's tables */
     /* Lux Antiqua: the imported USA text (port/us_text.h), in a run that reads settings.json and does not ask for
        the European one */

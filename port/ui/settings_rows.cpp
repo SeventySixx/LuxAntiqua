@@ -10,12 +10,14 @@
 #include <cstdio>
 #include <ctime>
 #include <iterator>
+#include <cstring>
 #include <string_view>
 
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_dialog.h> // (Lux Antiqua)
 
 extern "C" {
+#include "port/translation_file.h" // (Lux Antiqua)
 #include "port/us_text.h"      // (Lux Antiqua)
 #include "port/us_text_pack.h" // (Lux Antiqua)
 #include "port/antialias.h"
@@ -340,6 +342,91 @@ const char *us_text_note() {
     case US_NOTE_NO_CHOOSER: return "The file chooser could not open.";
     default: return us_text_there() ? "Imported." : "Not imported yet.";
     }
+}
+
+// An optional translation's file (Lux Antiqua, port/translation_file.h): its import into the data folder, and whether
+// the one imported for the game's language is used
+const Choice translation_texts[] = {{"Imported", 0}, {"Disc's", 1}};
+enum TranslationNote {
+    TRANSLATION_NOTE_NONE, TRANSLATION_NOTE_CHOOSING, TRANSLATION_NOTE_IMPORTED, TRANSLATION_NOTE_NOT_ONE,
+    TRANSLATION_NOTE_CANNOT_WRITE, TRANSLATION_NOTE_NO_CHOOSER
+};
+std::atomic<int> translation_note{TRANSLATION_NOTE_NONE}; // (the chooser may answer on another thread)
+std::atomic<int> translation_language{-1};                // the last import's
+std::atomic<int> translations_there{-1};                  // (the data folder: looked at once, and after an import)
+
+unsigned translations_imported() {
+    if (translations_there < 0) {
+        translations_there = int(translation_imported_languages(port_data_dir()));
+    }
+    return unsigned(translations_there.load());
+}
+bool translation_shown() {
+    return european_disc() && (translations_imported() >> port_language & 1u) != 0;
+}
+int get_translation_off() {
+    return port_settings.translation_off;
+}
+void set_translation_off(int off) {
+    port_settings.translation_off = off;
+    changed();
+}
+
+void SDLCALL translation_chosen(void *, const char *const *files, int) {
+    if (files == nullptr) {
+        translation_note = TRANSLATION_NOTE_NO_CHOOSER;
+        return;
+    }
+    if (files[0] == nullptr) {
+        translation_note = TRANSLATION_NOTE_NONE; // (cancelled)
+        return;
+    }
+    int language = -1;
+    const TranslationImport done = translation_import(files[0], port_data_dir(), &language);
+    std::fprintf(stderr, "[translation] imported from the menu: %d\n", int(done));
+    translation_language = language;
+    translation_note = done == TRANSLATION_IMPORTED  ? TRANSLATION_NOTE_IMPORTED
+                       : done == TRANSLATION_NOT_ONE ? TRANSLATION_NOTE_NOT_ONE
+                                                     : TRANSLATION_NOTE_CANNOT_WRITE;
+    translations_there = -1;
+}
+void import_translation_file() {
+    if (translation_note == TRANSLATION_NOTE_CHOOSING) {
+        return;
+    }
+    translation_note = TRANSLATION_NOTE_CHOOSING;
+    static const SDL_DialogFileFilter filters[] = {{"Translation (.json)", "json"}};
+    SDL_ShowOpenFileDialog(&translation_chosen, nullptr, static_cast<SDL_Window *>(port_video_window()), filters, 1,
+                           nullptr, false);
+}
+// the languages named in their own, as the Language row names them
+const char *translation_note_text() {
+    static char note[256];
+    switch (translation_note.load()) {
+    case TRANSLATION_NOTE_CHOOSING: return "Choose the translation's file.";
+    case TRANSLATION_NOTE_IMPORTED:
+        std::snprintf(note, sizeof(note), tr("Imported: %s. It takes effect at the next start."),
+                      translation_language_name(translation_language));
+        return note;
+    case TRANSLATION_NOTE_NOT_ONE: return "That file is not a translation the game can show.";
+    case TRANSLATION_NOTE_CANNOT_WRITE: return "The data folder cannot be written.";
+    case TRANSLATION_NOTE_NO_CHOOSER: return "The file chooser could not open.";
+    default: break;
+    }
+    const unsigned there = translations_imported();
+    if (there == 0) {
+        return "No translation imported.";
+    }
+    char names[128] = "";
+    for (int i = 0; i < TRANSLATION_LANGUAGES; i++) {
+        if ((there >> i & 1u) != 0) {
+            const size_t used = std::strlen(names);
+            std::snprintf(names + used, sizeof(names) - used, "%s%s", used != 0 ? ", " : "",
+                          translation_language_name(i));
+        }
+    }
+    std::snprintf(note, sizeof(note), tr("Imported: %s."), names);
+    return note;
 }
 
 void run_setup() {
@@ -1593,6 +1680,17 @@ const SettingRow general_rows[] = {
      "Reads the text from your own disc of the USA release (SLUS-20318, .iso or .chd) and keeps a copy in Lux Antiqua's data folder: the disc is not needed after. Takes effect at the next start.",
      RowKind::action, {}, {}, nullptr, nullptr, import_us_text, nullptr, european_disc, nullptr, nullptr,
      us_text_note},
+    {"Translation",
+     "An imported translation of the game's text for the language the game is in, in place of the disc's: its dialogue "
+     "and the names of items and spells. The menu words and the signs stay the disc's. Not used with the American "
+     "English text. Takes effect at the next start.",
+     RowKind::choice, translation_texts, {}, get_translation_off, set_translation_off, nullptr, nullptr,
+     translation_shown},
+    {"Import Translation",
+     "Takes an optional translation's file (.json) and keeps a copy in Lux Antiqua's data folder, one for each "
+     "language. Lux Antiqua does not come with one. Takes effect at the next start.",
+     RowKind::action, {}, {}, nullptr, nullptr, import_translation_file, nullptr, european_disc, nullptr, nullptr,
+     translation_note_text},
     {"Movie Voices",
      "The voices of the opening movie, from the next time it plays. The ending has no voices to change: its sound is "
      "the same in every language, and its words are part of the picture.",

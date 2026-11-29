@@ -1,4 +1,5 @@
 // One run of the launcher (session.h)
+#include "port/translation_file.h" // (Lux Antiqua)
 #include "port/us_text_pack.h" // (Lux Antiqua)
 #include "session.h"
 
@@ -252,6 +253,8 @@ private:
     Screen draw_build_failed(Window &window);
     Screen draw_home(Window &window);
     void draw_us_text(Window &window); // (Lux Antiqua)
+    void take_translation(Window &window);
+    std::string translation_line() const;
     Screen draw_updating(Window &window);
     Screen draw_update_failed(Window &window);
 
@@ -271,6 +274,8 @@ private:
     std::string update_why_; // update_failed: why
     bool us_text_choosing_ = false;        // (Lux Antiqua: the file chooser asked for the USA disc)
     const char *us_text_problem_ = nullptr; // why the last import failed (tr_mark)
+    bool translation_choosing_ = false;     // (Lux Antiqua: the file chooser asked for a translation)
+    const char *translation_problem_ = nullptr;
     std::unique_ptr<BuildRun> build_;
     std::thread build_thread_;
 };
@@ -706,8 +711,46 @@ void Session::draw_us_text(Window &window) {
     }
 }
 
+// Lux Antiqua: an optional translation's file, kept in the data folder for the game (port/translation_file.h)
+void Session::take_translation(Window &window) {
+    if (window.take_action("import-translation") && !us_text_choosing_) {
+        translation_choosing_ = true;
+        window.choose_file(tr("A translation of the game's text (.json)"), "json");
+    }
+    if (translation_choosing_) {
+        if (window.take_chooser_failure()) {
+            translation_choosing_ = false;
+            translation_problem_ = tr_mark("The file chooser could not open.");
+        } else if (auto given = window.take_file()) {
+            translation_choosing_ = false;
+            switch (translation_import(given->u8string().c_str(), paths_.data.u8string().c_str(), nullptr)) {
+            case TRANSLATION_IMPORTED: translation_problem_ = nullptr; break;
+            case TRANSLATION_NOT_ONE:
+                translation_problem_ = tr_mark("That file is not a translation the game can show.");
+                break;
+            case TRANSLATION_CANNOT_WRITE: translation_problem_ = tr_mark("The data folder cannot be written."); break;
+            }
+        }
+    }
+}
+
+std::string Session::translation_line() const {
+    if (translation_problem_ != nullptr)
+        return tr(translation_problem_);
+    const unsigned there = translation_imported_languages(paths_.data.u8string().c_str());
+    std::string names;
+    for (int i = 0; i < TRANSLATION_LANGUAGES; i++)
+        if ((there >> i & 1u) != 0)
+            names += (names.empty() ? "" : ", ") + std::string(translation_language_name(i));
+    return names.empty() ? std::string(tr("Translation: none imported (optional)"))
+                         : trf("Translation: imported for %s, used when the game is in that language", names.c_str());
+}
+
 Screen Session::draw_home(Window &window) {
-    draw_us_text(window);
+    // (one chooser at a time: its file is for whichever asked)
+    if (!translation_choosing_)
+        draw_us_text(window);
+    take_translation(window);
     if (window.take_action("play")) {
         if (build_ready())
             return Screen::play;
@@ -739,6 +782,7 @@ Screen Session::draw_home(Window &window) {
                     : us_text_imported(paths_.data.u8string().c_str())
                         ? tr("American text: imported, used when the game is in English")
                         : tr("American text: not imported (optional, for English)"));
+    window.set_text("translation-text", translation_line());
     window.set_text("updates-check", choices_.update_check ? tr("Check for updates: on") : tr("Check for updates: off"));
     window.set_text("version", version_line());
     return Screen::home;

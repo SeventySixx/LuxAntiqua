@@ -29,6 +29,8 @@ add_library(launcher_core STATIC
     ${ROOT}/port/platform/disc_image.c
     ${ROOT}/port/platform/iso9660.c
     ${ROOT}/port/platform/us_text_pack.c # Lux Antiqua: the USA text's import
+    ${ROOT}/port/platform/translation_file.c # Lux Antiqua: an optional translation's import
+    ${ROOT}/port/platform/game_text.c
     ${ROOT}/port/platform/update_notice.c
     ${ROOT}/third_party/cjson/cJSON.c
     ${ROOT}/third_party/monocypher/monocypher.c

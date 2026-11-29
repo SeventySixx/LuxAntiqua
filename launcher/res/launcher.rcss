@@ -305,6 +305,16 @@ input.text selection {
 	font-size: 14dp;
 }
 
+/* (Lux Antiqua: an optional translation's import) */
+#translation-import {
+	margin-top: 16dp;
+}
+
+#translation-text {
+	margin-top: 8dp;
+	font-size: 14dp;
+}
+
 /* ---- Scrollbars (the menu's) --------------------------------------------------------------------------------------- */
 scrollbarvertical {
 	width: 5dp;

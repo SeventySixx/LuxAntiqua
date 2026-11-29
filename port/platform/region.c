@@ -7,6 +7,7 @@
 #include "port/platform.h"
 #include "port/ps2_elf.h"
 #include "port/region.h"
+#include "port/translation.h"
 #include "port/us_text.h"
 #include "port/savestate.h"
 #include "port/settings.h"
@@ -129,6 +130,7 @@ void port_region_set_language(int language) {
     port_language = language;
     language_chosen = 1;
     port_disc_set_language(language);
+    port_translation_language_chosen(language); /* (Lux Antiqua: before the game reads that language's files) */
     fprintf(stderr, "[region] language: %s\n", language_codes[language]);
 }
 

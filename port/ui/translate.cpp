@@ -41,6 +41,12 @@ const char *const kFixed[] = {
     "That is not the disc of the USA release (SLUS-20318).",
     "The data folder cannot be written.",
     "The file chooser could not open.",
+    // the notes of an optional translation's import (Lux Antiqua; settings_rows.cpp)
+    "No translation imported.",
+    "Imported: %s.",
+    "Imported: %s. It takes effect at the next start.",
+    "Choose the translation's file.",
+    "That file is not a translation the game can show.",
     // the keys' prompts, under the page (player_ui.cpp)
     "Move", "Slot", "Change", "Clear", "Sections", "Close", "Choose", "Pick", "Cancel", "Select",
     "Press a controller button", "Press a key or mouse button",

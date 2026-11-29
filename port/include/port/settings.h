@@ -104,6 +104,8 @@ typedef struct {
                               ("interaction_prompt"; on by default; port/interact_prompt.h) */
     int english_european;  /* Lux Antiqua: the European disc's own English even with the USA's imported
                               ("english_text": "european"; "american", the default, port/us_text.h) */
+    int translation_off;   /* Lux Antiqua: the disc's text even with a translation imported for the language
+                              ("translation": "disc"; "imported", the default, port/translation.h) */
     int setup_version;     /* the first-start setup's version the player last went through (port/ui/setup_model.hpp's
                               SETUP_VERSION); below it, the setup shows at the next start. 0 (absent): never seen */
 } PortSettings;
