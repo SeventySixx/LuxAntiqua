@@ -90,7 +90,8 @@ const SetupPage pages[] = {
 
 // ---- The presets: Original, Balanced, Modern ----------------------------------------------------------------------
 const PresetValue presets[] = {
-    {"display", "Frame Rate", {30, PORT_FRAME_RATE_MONITOR, PORT_FRAME_RATE_MONITOR}},
+    // (Lux Antiqua: 60, not the screen's rate, which an adaptive-sync screen would not need)
+    {"display", "Frame Rate", {30, 60, 60}},
     {"display", "Widescreen", {PORT_SHAPE_4_3, PORT_SHAPE_4_3, PORT_SHAPE_FILL}},
     {"graphics", "Anti-Aliasing", {PORT_AA_FXAA, PORT_AA_SMAA, PORT_AA_SMAA_T2X}},
     {"graphics", "Font", {0, 1, 1}}, // (gsn.h's GSN_FONT_: the PS2's, IPA Mincho)
@@ -107,7 +108,9 @@ const PresetValue presets[] = {
 // ---- Every player's, never asked ----------------------------------------------------------------------------------
 const GrantedValue granted[] = {
     {"display", "Fullscreen", 1, false},         // (at the screen's own size)
-    {"display", "Vertical Sync", 1, false},      // (On)
+    // (Lux Antiqua: off, Holyland's on: with it on, an NVIDIA card was lost (a G-Sync screen), at 60 FPS too. Without
+    // adaptive sync the picture can tear: the player may turn it on)
+    {"display", "Vertical Sync", 0, false},
     {"display", "Scaling Filter", PORT_SCALING_BEST, false},
     {"display", "Stretch to Window", ASPECT_4_3, false}, // (Off: the picture keeps its shape)
     {"graphics", "Internal Resolution", 0, false}, // (Auto: from the screen's height)
@@ -123,7 +126,7 @@ const GrantedValue granted[] = {
 
 // ---- The setup's own rows -----------------------------------------------------------------------------------------
 const char ps2_text[] = "30 FPS, 4:3, original controls and font. Resolution matches your display.";
-const char balanced_text[] = "Refresh-rate FPS, 4:3, twin-stick controls, sharp font and SMAA.";
+const char balanced_text[] = "60 FPS, 4:3, twin-stick controls, sharp font and SMAA.";
 const char modern_text[] = "Balanced with widescreen, quick slots, auto-loot gold and SMAA T2x.";
 const Choice devices[] = {{"Keyboard & Mouse", 0}, {"Controller", 1}};
 
