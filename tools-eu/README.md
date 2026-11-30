@@ -44,6 +44,11 @@ funzioni, indirizzi, dimensioni, hash, conteggi e singoli valori immediati; **no
 - Confrontando l'eseguibile USA con se stesso, tutte le 3.780 funzioni risultano "exact" al proprio posto
   (prova del 2026-11-27, fatta chiamando direttamente le funzioni del modulo).
 
+## make_release.sh
+
+Non è un confronto: prepara in locale la versione firmata per Windows (zip, installer, `SHA256SUMS` e firma). Uso e
+passi su GitHub in `docs-eu/LAUNCHER_LUXANTIQUA.md`, "Versione firmata".
+
 ## movie_audio.py
 
 I filmati di apertura e finale del disco europeo: sonoro in WAV e confronto dei flussi video tra le lingue (serve
