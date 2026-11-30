@@ -7,6 +7,9 @@
 # It runs on pull requests and on main, not on every branch push and tag as well (a merged change was built four
 # times); a newer push to a pull request cancels its older run. The game's builds go through ccache, kept in a cache
 # that only main's runs save, so every pull request starts from main's compiled files.
+#
+# Lux Antiqua: not used here, so every job runs in Holyland's own repository alone
+# (docs-eu/LAUNCHER_LUXANTIQUA.md).
 name: ci
 
 on:
@@ -27,6 +30,7 @@ env:
 
 jobs:
   build:
+    if: github.repository == 'Voicedrew11/holyland' # (Lux Antiqua)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -68,6 +72,7 @@ jobs:
           grep -q '^0 error(s) in' census.txt
 
   windows:
+    if: github.repository == 'Voicedrew11/holyland' # (Lux Antiqua)
     runs-on: windows-latest
     strategy:
       fail-fast: false
@@ -149,6 +154,7 @@ jobs:
   # The launcher (launcher/, docs/port/LAUNCHER.md): its tests, and Granite's edits making no change to a
   # read-only checkout that has them (a release's source on the player's computer)
   launcher:
+    if: github.repository == 'Voicedrew11/holyland' # (Lux Antiqua)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

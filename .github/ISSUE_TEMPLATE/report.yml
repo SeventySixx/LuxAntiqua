@@ -1,17 +1,21 @@
-# The problem report. The game's Report an Issue (the F1 menu's tab) and the launcher's Report the problem (when the game
-# stops) open this form with "Where in the game" and "Details" filled in (port/report/report_text.cpp issue_url, by the
-# boxes' ids) and show the folder that holds the report's .zip. GitHub cannot attach a file from a link, so the zip box
-# is required: the issue cannot be sent without something in it. A box's id is the link's name for it: change one only
-# with the code.
+# The problem report (Lux Antiqua's text). The launcher's Report the problem (when the game stops) opens this form with
+# its title and "Details" filled in (port/report/report_text.cpp issue_url, by the boxes' ids) and shows the folder
+# that holds the report's .zip. The F1 menu has no Report an Issue in Lux Antiqua, so a problem with no crash has no
+# .zip: the zip box is not required. The code also names the boxes "what" and "where". A box's id is the link's name
+# for it: change one only with the code.
 name: Problem report
 description: Something went wrong in the game or the launcher.
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting. The quickest way is from the game: press **F1**, open **Report an Issue** and choose **Make a Report**. When the game crashes, the launcher's **Report the problem** does the same. Either fills in parts of this form and saves a report file (.zip) with the game's log, your PC's details, your settings and your saves.
+        Thanks for reporting. Lux Antiqua is the port of the European (PAL) version of King's Field IV.
 
-        One problem per issue, please. Search the [open issues](https://github.com/Voicedrew11/holyland/issues) first: if yours is there, add to it instead.
+        **When the game stops unexpectedly**, use the launcher's **Report the problem**: it opens this form, fills in parts of it and saves a report file (.zip) with the game's logs, your PC's details, your settings and your saves. **For any other problem**, fill in the form yourself.
+
+        **What you post here can be seen by anyone who can see this repository, attachments too.** The launcher takes your home folder, your user and computer names and e-mail addresses out of the report's texts. Files you attach by hand are sent as they are.
+
+        One problem per issue, please. Search the [open issues](https://github.com/SeventySixx/LuxAntiqua/issues) first: if yours is there, add to it instead. Please do not attach disc images or files taken from the game's disc.
   - type: textarea
     id: what
     attributes:
@@ -41,9 +45,10 @@ body:
         - Sound or music
         - Controls (keyboard, mouse or controller)
         - Gameplay (something the game does wrong)
+        - Text, translations or subtitles
         - Saves or quick saves
         - The menu or settings
-        - The launcher, building or updates
+        - The launcher, installer, building or updates
         - Something else
     validations:
       required: true
@@ -62,38 +67,38 @@ body:
     id: where
     attributes:
       label: Where in the game
-      description: The map and place. Filled in by the game when it can; add the area's name if you know it.
-      placeholder: "Example: Map 06 (The King's Throne, Upper), by the save point"
+      description: The area and the place, as well as you can tell.
+      placeholder: "Example: the Catacombs, by the save point"
   - type: input
     id: since
     attributes:
-      label: Since when
-      description: Did it start after an update or a settings change? Which version worked, if one did?
-      placeholder: "Example: since 0.1.4; 0.1.3 was fine"
+      label: Version, and since when
+      description: >-
+        Which version of Lux Antiqua do you have? Did the problem start after an update or a settings change? Which
+        version worked, if one did? Say the game's language too if the problem is in the text.
+      placeholder: "Example: 0.5.0, in Italian; it did not happen with the version before"
   - type: textarea
     id: screenshots
     attributes:
       label: Screenshots or video
       description: >-
-        Drag a screenshot or a short video of the problem into this box. The report has the game's last picture, but
-        yours shows what you saw, when you saw it. For a flicker or a stutter a video helps most.
+        Drag a screenshot or a short video of the problem into this box. For a flicker or a stutter a video helps most.
       placeholder: Drag pictures or a video here.
   - type: textarea
     id: zip
     attributes:
-      label: Report file (.zip)
+      label: Report file (.zip) or log
       description: >-
-        Drag the report's .zip into this box. When you report from the game or the launcher, the folder that holds it
-        opens on its own (the "reports" folder in Holyland's data folder). It has the logs we need to find the problem:
-        without it we usually can't.
-      placeholder: Drag the .zip here.
-    validations:
-      required: true
+        After a crash, drag the report's .zip here: its folder opens on its own (%APPDATA%\luxantiqua\reports), and
+        without it we usually can't find the problem. With no report, you can drag game.log from %APPDATA%\luxantiqua
+        (before you start the game again). Open it first: it is sent as it is, and its folder names may show your user
+        name.
+      placeholder: Drag the .zip or the log here.
   - type: textarea
     id: details
     attributes:
       label: Details
-      description: Filled in by the game or the launcher (your PC, the build and the settings that matter). Leave it as it is.
+      description: Filled in by the launcher's report (how the game stopped, your PC, the log's last lines). Leave it as it is.
       render: text
   - type: textarea
     id: more
