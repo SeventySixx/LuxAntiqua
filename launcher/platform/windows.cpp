@@ -179,7 +179,7 @@ struct ExitMeaning {
 constexpr ExitMeaning kExitMeanings[] = {
     {0xC0000005, tr_mark("an access violation (a read or write of memory it does not have)")},
     {0xC00000FD, tr_mark("a stack overflow")},
-    {0xC0000409, tr_mark("a fast fail (a failed security check or a corrupted heap: no crash report is possible)")},
+    {0xC0000409, tr_mark("a fast fail (a failed security check or a corrupted heap)")},
     {0xC0000374, tr_mark("a corrupted heap")},
     {0xC000001D, tr_mark("an illegal instruction (one this CPU does not have)")},
     {0xC0000094, tr_mark("an integer divided by zero")},

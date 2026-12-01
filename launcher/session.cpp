@@ -19,7 +19,6 @@
 
 #include "build_key.h"
 #include "build_strategy.h"
-#include "crash_report.h"
 #include "disc_check.h"
 #include "launcher_text.h" // (Lux Antiqua)
 #include "launcher_files.h"
@@ -32,7 +31,6 @@
 #include "update_check.h"
 #include "window.h"
 
-#include "report_bundle.hpp" // keep_link_instead (port/report/)
 #include "ui_assets.hpp"     // (Lux Antiqua: the tables)
 
 #ifndef HOLYLAND_VERSION
@@ -527,32 +525,9 @@ int Session::play() {
     return code;
 }
 
-// The game's command line as one line, for a report
-std::string command_line_of(const std::vector<std::string> &argv) {
-    std::string line;
-    for (const std::string &arg : argv) {
-        if (!line.empty())
-            line += ' ';
-        line += arg.find(' ') != std::string::npos ? "\"" + arg + "\"" : arg;
-    }
-    return line;
-}
-
-// Report the problem: the crash report made, the issue form and the report's folder opened; what the page says
-std::string report_crash(const DataPaths &paths, const CrashFacts &facts) {
-    const std::optional<CrashReport> made = make_crash_report(paths, facts);
-    if (!made)
-        return trf("The report could not be saved in %s.", (paths.data / "reports").u8string().c_str());
-    std::fprintf(stderr, "[%s] crash report saved: %s\n", kProductId, made->zip.u8string().c_str());
-    if (!report::keep_link_instead(made->zip, made->url)) {
-        if (!SDL_OpenURL(made->url.c_str()))
-            std::fprintf(stderr, "[%s] the browser did not open: %s\n", kProductId, SDL_GetError());
-        open_folder(made->zip.parent_path());
-    }
-    return trf("Saved %s. Drag it into the issue form your browser opened.", made->zip.u8string().c_str());
-}
-
-void Session::show_game_stopped(int code, const std::vector<std::string> &argv) {
+// (Lux Antiqua: no problem report here: the page has the log and its folder only, and the game's command line, which
+// the report held, is not used)
+void Session::show_game_stopped(int code, const std::vector<std::string> &) {
     std::string why;
     auto window = Window::open(kProductName, why);
     if (!window)
@@ -581,9 +556,6 @@ void Session::show_game_stopped(int code, const std::vector<std::string> &argv) 
         window->scroll_to_end("log");
         if (window->take_action("open-folder"))
             open_folder(paths_.data);
-        if (window->take_action("report"))
-            window->set_text("report-note", report_crash(paths_, {platform_.describe_exit(code), command_line_of(argv),
-                                                                   launcher_version()}));
         if (window->take_action("close"))
             break;
         window->end_frame();

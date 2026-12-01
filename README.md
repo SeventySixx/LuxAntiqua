@@ -49,7 +49,7 @@ The ending movie needs neither: its sound is the same in every language, and its
 - The launcher in your system's language, English otherwise. It also imports the North American text and translation files
 - *Quit to Desktop* in the F1 menu
 
-The extended stats and the automap are in the menu's language too. The notices shown over the game, compiler output and crash reports are in English. The French, German and Spanish texts (menu, launcher, automap, stats and subtitles) have not been reviewed by people who know those languages.
+The extended stats and the automap are in the menu's language too. The notices shown over the game and compiler output are in English. The French, German and Spanish texts (menu, launcher, automap, stats and subtitles) have not been reviewed by people who know those languages.
 
 **Game speed.** The game runs at the speed of the North American release, 30 game frames a second. The game's code suggests that the original European release runs at five sixths of that speed; this has not been confirmed by watching it run.
 
@@ -106,6 +106,10 @@ VERSION=<version> OUT="$PWD/out/dist" bash packaging/windows/build-windows.sh
 ```
 
 The launcher is its own CMake project in `launcher/`. The `decomp/` submodule is read-only: changes to the game's code are patches in `patches/` (see [CLAUDE.md](CLAUDE.md)).
+
+## Reporting a problem
+
+Open an [issue](https://github.com/SeventySixx/LuxAntiqua/issues): say what happened, the version of Lux Antiqua and the game's language, and attach `game.log` from the data folder (`%APPDATA%\luxantiqua`; the launcher's *Open the log's folder* button opens it). Issues are public and the log can show folder names, your user name among them: look at it first, and never attach disc images or files taken from the game's disc.
 
 ## Documentation
 
