@@ -346,6 +346,25 @@ const uint16_t *port_translation_material(int material) {
                : NULL;
 }
 
+/* (Lux Antiqua) Hints the European disc words badly or leaves in English, put right: the language (port/region.h's
+   order), the disc's word (Latin-1) and the one drawn. Some words are on several languages' sheets, English's too. */
+static const struct {
+    int language;
+    const char *disc, *word;
+} better_hints[] = {
+    {0, ":Verify", ":Confirm"},
+    {1, ":V\xe9" "rifie", ":Valider"},
+    {1, ":Arri\xe8" "re", ":Retour"},
+    {1, ":S\xe9" "lectione", ":S\xe9" "lection"},
+    {2, ":Hide/Show", ":Ein/Aus"},
+    {2, ":Next Page", ":Bl\xe4" "ttern"},
+    {2, ":Schl\xfc" "sselStatut", ":Schl\xfc" "ssel"},
+    {3, ":Verifica", ":Conferma"},
+    {3, ":Hide/Show", ":Nascondi/Mostra"},
+    {4, ":Verificar", ":Confirmar"},
+    {4, ":Select", ":Elegir"},
+};
+
 const char *port_translation_picture_word(const char *disc_word) {
     const TranslationFile *translation = active();
     int i;
@@ -353,6 +372,11 @@ const char *port_translation_picture_word(const char *disc_word) {
     for (i = 0; translation != NULL && i < translation->picture_count; i++) {
         if (strcmp(translation->pictures[i].disc, disc_word) == 0) {
             return translation->pictures[i].word;
+        }
+    }
+    for (i = 0; i < (int)(sizeof(better_hints) / sizeof(better_hints[0])); i++) {
+        if (better_hints[i].language == port_language && strcmp(better_hints[i].disc, disc_word) == 0) {
+            return better_hints[i].word;
         }
     }
     return NULL;

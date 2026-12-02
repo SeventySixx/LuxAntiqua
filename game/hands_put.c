@@ -14,6 +14,7 @@
 #include "ui/menu_point.h"
 #include "port/hands.h"
 #include "port/platform.h"
+#include "port/tr.h" /* Lux Antiqua: the title */
 #include "hands_put.h"
 
 extern ColorBytes menu_draw_color;
@@ -266,7 +267,8 @@ void HandsPut_Draw(void) {
     bar(BOX_LEFT, top, BOX_LEFT + BOX_WIDTH, top + 2, faded(0x70, 0x70, 0x68, box.alpha * 0.35f));
     bar(BOX_LEFT, top + box_height(lines) - 2, BOX_LEFT + BOX_WIDTH, top + box_height(lines),
         faded(0x70, 0x70, 0x68, box.alpha * 0.35f));
-    ascii_at(BOX_LEFT + NUMBER_X, top + BOX_PAD, faded(0x80, 0x80, 0x80, box.alpha), "Put in");
+    ascii_at(BOX_LEFT + NUMBER_X, top + BOX_PAD, faded(0x80, 0x80, 0x80, box.alpha),
+             port_tr("Put in")); /* Lux Antiqua: translated, plain Latin characters only (encode) */
     /* the cursor bar under the chosen line, then the lines */
     bar(BOX_LEFT + 6, line_top(lines, box.cursor), BOX_LEFT + BOX_WIDTH - 6, line_top(lines, box.cursor) + LINE_HEIGHT,
         faded(0xFF, 0xFF, 0x78, box.alpha * pulse() / 128.0f));

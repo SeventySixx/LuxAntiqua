@@ -94,8 +94,9 @@ typedef struct {
     int cheats_shown;      /* the player menu shows its Cheats tab; clicking the Holyland logo five times shows or
                               hides it (port/ui/player_ui.cpp; off by default) */
     int language;          /* Lux Antiqua: the game's and the player menu's language ("language"), a
-                              PORT_LANGUAGE_SETTING_; AUTO, the system's, by default. The game takes it at its start
-                              (port/platform/region.c), the menu at once (port/ui/translate.hpp) */
+                              PORT_LANGUAGE_SETTING_. The game takes it at its start (port/platform/region.c), the
+                              menu at once (port/ui/translate.hpp). AUTO, the default, is the system's: but only
+                              until settings.json is read, which makes it that language (the menu has no Auto) */
     int movie_english;     /* Lux Antiqua: the opening movie speaks English whatever the language ("movie_voices" "en",
                               the default; "game", the language's; port_disc_set_english_voices) */
     int movie_subtitles;   /* Lux Antiqua: subtitles over the opening movie (port/ui/subtitles.hpp): 1 on, 0 off, -1

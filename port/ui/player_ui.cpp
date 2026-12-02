@@ -166,6 +166,10 @@ struct Menu {
     // what each part of the page was last given, so RmlUi lays out again only what changed
     std::string tabs_rml, heading_rml, version_rml, rows_rml, help_rml, prompts_rml, hint_rml, notice_rml, building_rml, targetname_rml;
     std::string movietext_rml;
+    // Lux Antiqua: "Restart the game to apply the changes", over the window; and the room the screen leaves above the
+    // window, in dp (the line goes inside the window's top when there is not enough)
+    std::string restart_rml;
+    float room_above_dp = 0.0f;
     // Lux Antiqua: the opening movie's subtitles, read when it starts (so a file edited meanwhile is read again)
     std::vector<ui::Subtitle> subtitles;
     bool subtitles_read = false;
@@ -980,6 +984,17 @@ void show_state(float hint) {
         std::snprintf(opacity, sizeof(opacity), "%.3f", double(hint));
         element->SetProperty("opacity", opacity);
     }
+    if (Rml::Element *element = document.GetElementById("restart")) {
+        // (Lux Antiqua: not in the first-start setup, which is not the settings)
+        const bool needed = menu.open && !menu.in_setup && ui::restart_needed();
+        std::string rml;
+        if (needed) {
+            escaped(rml, ui::tr("Restart the game to apply the changes."));
+        }
+        set_part("restart", menu.restart_rml, rml);
+        element->SetClass("shown", needed);
+        element->SetClass("inside", menu.room_above_dp < 34.0f);
+    }
     if (Rml::Element *element = document.GetElementById("notice")) {
         const std::string text = notice_now();
         std::string rml;
@@ -1113,6 +1128,7 @@ extern "C" void port_player_ui_init(void *sdl_window) {
     menu.profiler.load(*menu.context); // (without it, no profiler; the menu all the same)
     menu.model.open_at(0);
     menu.ready = true;
+    ui::restart_needed_begin(); // (Lux Antiqua: the settings the game starts with, which "restart needed" compares with)
     // the setup's tables against the menu's rows (setup_pages.hpp)
     std::string problems = ui::setup_problems(ui::find_setting_row);
     if (!problems.empty()) {
@@ -1408,6 +1424,7 @@ extern "C" void port_player_ui_draw(int width, int height) {
     menu.pixels_per_unit = units_w > 0 ? float(width) / float(units_w) : 1.0f;
     // the menu's 1200 x 740 dp window fitted to the game's window, with a margin
     float dp = std::max(std::min(float(width) / 1260.0f, float(height) / 780.0f), 0.4f);
+    menu.room_above_dp = (float(height) / dp - 740.0f) / 2.0f; // (what is left above the window, for the restart line)
 
     menu.recorder.begin_frame(width, height);
     menu.context->SetDimensions(Rml::Vector2i(width, height));

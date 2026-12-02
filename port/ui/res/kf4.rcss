@@ -97,6 +97,38 @@ body.closed #building.shown {
 	display: block;
 }
 
+/* Lux Antiqua: "Restart the game to apply the changes", in orange, above the window's top edge (player_ui.cpp: the
+   settings the game takes at its start only); inside its top (.inside) when the screen leaves too little room above */
+#restart {
+	display: none;
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 1200dp;
+	height: 26dp;
+	margin-left: -600dp;
+	margin-top: -400dp;
+	z-index: 10; /* (over the window, whose frame it can overlap when the screen leaves no room above) */
+	text-align: center;
+	font-size: 18dp;
+	line-height: 26dp;
+	letter-spacing: 1dp;
+	color: #ff9a2e;
+	font-effect: outline(1dp #000000d8);
+}
+
+#restart.shown {
+	display: block;
+}
+
+#restart.inside {
+	margin-top: -372dp;
+}
+
+body.closed #restart, body.setup #restart {
+	display: none;
+}
+
 /* Lux Antiqua: the opening movie's subtitle, low in the picture, white with a dark edge */
 #movietext {
 	display: none;
@@ -400,8 +432,10 @@ note {
 
 /* ---- A binding's slots: two keys and a controller button ----------------------------------------------------------- */
 row.binding label {
-	min-width: 0; /* (Lux Antiqua: a long name is cut at the slots, never under them) */
-	white-space: nowrap;
+	min-width: 0; /* (Lux Antiqua: a long name takes two lines in the row's height, never under the slots) */
+	font-size: 14dp;
+	line-height: 15dp;
+	max-height: 30dp;
 	overflow: hidden;
 }
 

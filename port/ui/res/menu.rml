@@ -17,6 +17,8 @@
 	<!-- Lux Antiqua: the name of what the player faces (player_ui.cpp: target_now) -->
 	<div id="targetname"></div>
 	<div id="shade"></div>
+	<!-- Lux Antiqua: over the window, in orange, while a restart is needed (player_ui.cpp: restart_rml) -->
+	<div id="restart"></div>
 	<div id="window">
 		<!-- the game's own panel and frame, from the disc's menu/menu.tmx (body.game-art; port/ui/game_menu_art.hpp) -->
 		<div id="game-frame">

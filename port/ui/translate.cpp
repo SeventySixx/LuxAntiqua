@@ -32,6 +32,26 @@ constexpr std::string_view kTranslated[] = {"it", "fr", "de", "es"};
 
 // The menu's texts outside its catalogue of rows (port/ui/settings_rows.cpp), each drawn through tr()
 const char *const kFixed[] = {
+    // the key bindings' rows named after the game's actions (Lux Antiqua; controls.c, rows_rml.cpp)
+    "Forward / menu up",
+    "Back / menu down",
+    "Turn left / menu left",
+    "Turn right / menu right",
+    "Step left / previous page",
+    "Step right / next page",
+    "Look up",
+    "Look down",
+    "Attack",
+    "Magic",
+    "Action / confirm",
+    "Menu / back",
+    "Shortcut",
+    "Pause",
+    "Menu up",
+    "Menu down",
+    "Menu left",
+    "Menu right",
+    "PS2 button: %s.",
     // the notes of the USA text's import (Lux Antiqua; settings_rows.cpp)
     "Not imported yet.",
     "Imported.",
@@ -42,11 +62,13 @@ const char *const kFixed[] = {
     "The data folder cannot be written.",
     "The file chooser could not open.",
     // the notes of an optional translation's import (Lux Antiqua; settings_rows.cpp)
-    "No translation imported.",
-    "Imported: %s.",
+    "A translation is imported for this language.",
+    "No translation is imported for this language.",
     "Imported: %s. It takes effect at the next start.",
     "Choose the translation's file.",
     "That file is not a translation the game can show.",
+    // the line over the window while a setting the game takes at its start only has changed (Lux Antiqua; player_ui.cpp)
+    "Restart the game to apply the changes.",
     // the keys' prompts, under the page (player_ui.cpp)
     "Move", "Slot", "Change", "Clear", "Sections", "Close", "Choose", "Pick", "Cancel", "Select",
     "Press a controller button", "Press a key or mouse button",

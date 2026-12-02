@@ -53,6 +53,12 @@ struct SettingTab {
 
 std::span<const SettingTab> setting_tabs();
 
+// (Lux Antiqua) whether a setting the game takes at its start only (the language, the text's source, Depth) is not
+// what the game started with: the player menu says so over its window
+bool restart_needed();
+// (once, as the menu starts) takes what the game started with, which restart_needed compares with
+void restart_needed_begin();
+
 // The row of that label in the tab of that id, headings left out (shown or not), or nullptr: how the first-start
 // setup (setup_pages.hpp) names the rows it uses
 const SettingRow *find_setting_row(std::string_view tab_id, std::string_view label);

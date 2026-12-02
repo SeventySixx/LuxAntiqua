@@ -105,6 +105,9 @@ typedef enum {
 
 const char *port_controls_action_label(int action); /* "Cross", "Left stick up", "Quick save" */
 const char *port_controls_action_id(int action);    /* "cross", "left_stick_up": settings.json's names */
+/* (Lux Antiqua) What the row is called in the menu: for a pad button, what the game does with it now (its own
+   controls can be changed in its options); the action's label when it does nothing named, and for the rest */
+const char *port_controls_action_title(int action);
 int port_controls_action_used(int action); /* the action means something (its mod is on) */
 /* An action's binding slots: all of them, or for Run (keys and mouse buttons only: a controller has no Run) those
    before the controller's */

@@ -108,6 +108,11 @@ void value_rml(std::string &out, const RowSource &rows, int tab, int row, const 
     out += "</value>";
 }
 
+// (Lux Antiqua) a key binding's row is named after what the game does with the button
+const char *row_title(const SettingRow &r) {
+    return r.kind == RowKind::binding ? port_controls_action_title(r.action) : r.label;
+}
+
 } // namespace
 
 std::string rows_rml(const RowSource &rows, const MenuModel &model, PadFamily family) {
@@ -133,7 +138,7 @@ std::string rows_rml(const RowSource &rows, const MenuModel &model, PadFamily fa
         out += rows.row_classes(tab, row);
         out += open ? " open" : "";
         out += "\"><label>";
-        rml_escaped(out, tr(r.label));
+        rml_escaped(out, tr(row_title(r)));
         out += "</label>";
         if (shape.kind == RowKind::binding) {
             slots_rml(out, rows, model, tab, row, focused, family);
@@ -177,7 +182,7 @@ std::string help_rml(const RowSource &rows, const MenuModel &model) {
     }
     const SettingRow &r = rows.row(tab, row);
     std::string out = "<h2>";
-    rml_escaped(out, tr(r.label));
+    rml_escaped(out, tr(row_title(r)));
     out += "</h2>";
     std::string_view help = tr(r.help); // (a help is translated whole, its lines with it)
     while (!help.empty()) {
@@ -186,6 +191,14 @@ std::string help_rml(const RowSource &rows, const MenuModel &model) {
         rml_escaped(out, help.substr(0, end));
         out += "</p>";
         help = end == std::string_view::npos ? std::string_view() : help.substr(end + 1);
+    }
+    // (Lux Antiqua) a binding named after the game's action still says which pad button it is
+    if (r.kind == RowKind::binding && std::string_view(row_title(r)) != r.label) {
+        char line[128];
+        std::snprintf(line, sizeof(line), tr("PS2 button: %s."), tr(r.label));
+        out += "<p class=\"note\">";
+        rml_escaped(out, line);
+        out += "</p>";
     }
     if (r.overridden != nullptr && r.overridden()) {
         out += "<p class=\"note\">";

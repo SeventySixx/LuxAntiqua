@@ -232,11 +232,13 @@ void set_fps(int on) {
 }
 
 // The language of the game and this menu (Lux Antiqua). The languages' names stay as each calls itself
-const Choice languages[] = {{"Auto", PORT_LANGUAGE_SETTING_AUTO},       {"English", PORT_LANGUAGE_SETTING_ENGLISH},
+// (no Auto: settings.c makes a first start's, or an old file's, the system's language, English when the disc has not
+// got it, and the setting keeps it)
+const Choice languages[] = {{"English", PORT_LANGUAGE_SETTING_ENGLISH},
                             {"Français", PORT_LANGUAGE_SETTING_FRENCH}, {"Deutsch", PORT_LANGUAGE_SETTING_GERMAN},
                             {"Italiano", PORT_LANGUAGE_SETTING_ITALIAN}, {"Español", PORT_LANGUAGE_SETTING_SPANISH},
                             {"Ask at Start", PORT_LANGUAGE_SETTING_ASK}};
-static_assert(std::size(languages) == PORT_LANGUAGE_SETTING_COUNT);
+static_assert(std::size(languages) == PORT_LANGUAGE_SETTING_COUNT - 1);
 int get_language() {
     return port_settings.language;
 }
@@ -254,9 +256,13 @@ const char *language_note() {
     if (language_overridden() || !port_region_language_chosen() || next < 0 || next == port_language) {
         return "";
     }
-    std::snprintf(note, sizeof(note), tr("Restart the game to use it. Now: %s."),
-                  languages[PORT_LANGUAGE_SETTING_ENGLISH + port_language].label);
+    std::snprintf(note, sizeof(note), tr("Restart the game to use it. Now: %s."), languages[port_language].label);
     return note;
+}
+// The language the row has chosen (0 English, 1 French, 2 German, 3 Italian, 4 Spanish, as port_language), or -1:
+// Ask at Start. What the rows below show depends on it, not on the one the game is in until it restarts
+int selected_language() {
+    return port_region_language_for(port_settings.language);
 }
 
 // The opening movie's voices and subtitles (Lux Antiqua; the European disc's)
@@ -295,8 +301,13 @@ bool us_text_there() {
     }
     return us_imported > 0;
 }
+// With English chosen: the choice between the two Englishes once the American one is imported, and before that the
+// import (a row that goes when it is done)
 bool english_text_shown() {
-    return european_disc() && us_text_there();
+    return european_disc() && selected_language() == 0 && us_text_there();
+}
+bool import_american_shown() {
+    return european_disc() && selected_language() == 0 && !us_text_there();
 }
 int get_english_text() {
     return port_settings.english_european;
@@ -361,8 +372,14 @@ unsigned translations_imported() {
     }
     return unsigned(translations_there.load());
 }
+// With French, German, Italian or Spanish chosen: the import, and once that language's translation is imported the
+// choice between it and the disc's text
 bool translation_shown() {
-    return european_disc() && (translations_imported() >> port_language & 1u) != 0;
+    const int language = selected_language();
+    return european_disc() && language > 0 && (translations_imported() >> language & 1u) != 0;
+}
+bool import_translation_shown() {
+    return european_disc() && selected_language() > 0;
 }
 int get_translation_off() {
     return port_settings.translation_off;
@@ -413,20 +430,11 @@ const char *translation_note_text() {
     case TRANSLATION_NOTE_NO_CHOOSER: return "The file chooser could not open.";
     default: break;
     }
-    const unsigned there = translations_imported();
-    if (there == 0) {
-        return "No translation imported.";
-    }
-    char names[128] = "";
-    for (int i = 0; i < TRANSLATION_LANGUAGES; i++) {
-        if ((there >> i & 1u) != 0) {
-            const size_t used = std::strlen(names);
-            std::snprintf(names + used, sizeof(names) - used, "%s%s", used != 0 ? ", " : "",
-                          translation_language_name(i));
-        }
-    }
-    std::snprintf(note, sizeof(note), tr("Imported: %s."), names);
-    return note;
+    // whether the language chosen above has its translation (the row shows only with one of those chosen)
+    const int language = selected_language();
+    return language > 0 && (translations_imported() >> language & 1u) != 0
+               ? "A translation is imported for this language."
+               : "No translation is imported for this language.";
 }
 
 void run_setup() {
@@ -761,6 +769,45 @@ const char *scene_depth_note() {
     return note;
 }
 
+// ---- A restart is needed (Lux Antiqua) ---------------------------------------------------------------------------
+// The menu's line "Restart the game to apply the changes", over the window, while one of the settings the game takes
+// at its start only is not what the game started with: the language (and Ask at Start), what its text comes from, and
+// Depth. What the command line chose for this run is not counted: the game does not follow the setting.
+//
+// What the game's text of that language comes from, by the settings and the files in the data folder now: 0 the disc,
+// 1 the USA release's English imported, 2 a translation imported
+int text_source(int language) {
+    if (language == 0) {
+        return us_text_there() && !port_settings.english_european ? 1 : 0;
+    }
+    if (language > 0) {
+        return (translations_imported() >> language & 1u) != 0 && !port_settings.translation_off ? 2 : 0;
+    }
+    return 0;
+}
+
+bool restart_pending() {
+    // the language the settings said and what its text came from as the game started: the first call, which the menu
+    // makes as it starts (restart_needed_begin), before anything can change
+    static bool known = false;
+    static int language_then = -1; // (-1: Ask at Start)
+    static int source_then = 0;
+    if (!known) {
+        known = true;
+        language_then = selected_language();
+        source_then = text_source(language_then);
+    }
+    if (scene_renderer() && !port_scene_depth_locked() && !scene_depth_overridden() &&
+        port_settings.scene_depth != port_options.scene_depth) {
+        return true;
+    }
+    if (!european_disc() || language_overridden()) {
+        return false;
+    }
+    const int next = selected_language();
+    return next != language_then || (next >= 0 && text_source(next) != source_then);
+}
+
 const SettingRow graphics_rows[] = {
     {"Rendering", "", RowKind::heading},
     {"Internal Resolution",
@@ -936,7 +983,7 @@ struct BindingGroup {
     const char *title;
 };
 const BindingGroup binding_groups[] = {
-    {ACTION_UP, "PS2 buttons"},   {ACTION_LEFT_STICK_UP, "Walking and looking"}, {ACTION_RUN, "Play"},
+    {ACTION_UP, "Game controls"},   {ACTION_LEFT_STICK_UP, "Walking and looking"}, {ACTION_RUN, "Play"},
     {ACTION_QUICK_SAVE, "Saves"}, {ACTION_GS_CAPTURE, "Debugging"}, {ACTION_SHOW_FPS, "Display and mods"},
 };
 
@@ -1669,16 +1716,15 @@ const SettingRow general_rows[] = {
     {"Language", "", RowKind::heading},
     {"Language",
      "The language of the game and of this menu. This menu changes at once, the game at its next start.\n"
-     "Auto: your system's, or English when the disc does not have it.\nAsk at Start: the game asks each time, as on "
-     "the PS2.",
+     "Ask at Start: the game asks each time, as on the PS2.",
      RowKind::choice, languages, {}, get_language, set_language},
-    {"English Text",
-     "The English of the USA release, the game's original localization, in place of the European one while the game is in English: its dialogue, names, menu words and signs. Takes effect at the next start.",
+    {"Text Version",
+     "The English of the USA release, the game's original localization, or the European disc's own, while the game is in English: dialogue, names, menu words and signs. Takes effect at the next start.",
      RowKind::choice, english_texts, {}, get_english_text, set_english_text, nullptr, nullptr,
      english_text_shown},
     {"Import American Text",
      "Reads the text from your own disc of the USA release (SLUS-20318, .iso or .chd) and keeps a copy in Lux Antiqua's data folder: the disc is not needed after. Takes effect at the next start.",
-     RowKind::action, {}, {}, nullptr, nullptr, import_us_text, nullptr, european_disc, nullptr, nullptr,
+     RowKind::action, {}, {}, nullptr, nullptr, import_us_text, nullptr, import_american_shown, nullptr, nullptr,
      us_text_note},
     {"Translation",
      "An imported translation of the game's text for the language the game is in, in place of the disc's, in what its file has: dialogue and names, and it may have menu words and signs. Its words on the buttons show only with the sharper font. Not used with the American English text. Takes effect at the next start.",
@@ -1687,8 +1733,8 @@ const SettingRow general_rows[] = {
     {"Import Translation",
      "Takes an optional translation's file (.json) and keeps a copy in Lux Antiqua's data folder, one for each "
      "language. Lux Antiqua does not come with one. Takes effect at the next start.",
-     RowKind::action, {}, {}, nullptr, nullptr, import_translation_file, nullptr, european_disc, nullptr, nullptr,
-     translation_note_text},
+     RowKind::action, {}, {}, nullptr, nullptr, import_translation_file, nullptr, import_translation_shown, nullptr,
+     nullptr, translation_note_text},
     {"Movie Voices",
      "The voices of the opening movie, from the next time it plays. The ending has no voices to change: its sound is "
      "the same in every language, and its words are part of the picture.",
@@ -1872,6 +1918,14 @@ int catalogue_index(int tab, int shown) {
 
 std::span<const SettingTab> setting_tabs() {
     return tabs;
+}
+
+bool restart_needed() {
+    return restart_pending();
+}
+
+void restart_needed_begin() {
+    restart_pending();
 }
 
 const SettingRow *find_setting_row(std::string_view tab_id, std::string_view label) {

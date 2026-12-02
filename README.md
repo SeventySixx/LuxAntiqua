@@ -18,7 +18,7 @@ The game starts, runs and has been played in parts on Windows. The menus and the
 
 **The game**
 - The disc's five languages: game text, menu words, movies and the language screen of the European release
-- One **Language** setting for the game and the port's menu. It starts in your system's language (English if the disc doesn't have it), without asking; *Ask at Start* brings back the original language screen. The menu changes at once, the game at its next start
+- One **Language** setting for the game and the port's menu. The first time it takes your system's language (English if the disc doesn't have it) and keeps it, without asking; *Ask at Start* brings back the original language screen. The menu changes at once, the game at its next start, and a line over the F1 menu says when a restart is needed
 - Movies play at their 25 frames a second, in step with their sound, and the European release's extra logo movie is shown
 - Importing saves from European PS2 memory cards
 - Sharper versions of the European disc's font, accented letters included, and of its menu words and drawn menu buttons; button prompts for keyboard and controller

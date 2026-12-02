@@ -66,6 +66,7 @@
 #include "port/file_replace.h"
 #include "port/hands.h"
 #include "port/controls.h"
+#include "port/region.h" /* (Lux Antiqua: the system's language) */
 #include "port/scene_depth.h"
 #include "port/data_dir.h"
 #include "port/twin_stick.h"
@@ -315,6 +316,7 @@ void port_settings_load(void) {
     const char *aspect;
     int version;
     int migrated = 0;
+    int language_resolved = 0; /* (Lux Antiqua) "auto", or none, became the system's language: written again */
     char *text = NULL;
     long size = 0;
     FILE *file;
@@ -593,6 +595,12 @@ void port_settings_load(void) {
                 s->language = i;
             }
         }
+        /* (Lux Antiqua: the menu has no Auto any more) a first start, or a file that says "auto" or nothing, takes the
+           system's language (English when the disc does not have it) once and keeps it: written out below */
+        if (s->language == PORT_LANGUAGE_SETTING_AUTO) {
+            s->language = PORT_LANGUAGE_SETTING_ENGLISH + port_region_language_for(PORT_LANGUAGE_SETTING_AUTO);
+            language_resolved = 1;
+        }
     }
     s->interact_prompt = read_bool(overlay, "interaction_prompt", s->interact_prompt);
     {
@@ -732,6 +740,9 @@ void port_settings_load(void) {
     if (controls_migrated && active == 1) {
         dirty = 1;
         fprintf(stderr, "[settings] controls: one set of controls now (the layouts are gone); the changed keys kept\n");
+    }
+    if (language_resolved && active == 1) {
+        dirty = 1; /* (a settings file from before has "auto": it says the language now) */
     }
     if (migrated && active == 1) {
         dirty = 1;

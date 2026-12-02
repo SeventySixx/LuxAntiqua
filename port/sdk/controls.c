@@ -173,6 +173,41 @@ const char *port_controls_action_label(int action) {
     return action >= 0 && action < ACTION_COUNT ? actions[action].label : "?";
 }
 
+/* (Lux Antiqua) The game's own controls (decomp input/input.c): the pad mask each of its actions is on */
+extern unsigned short forward_button, back_button, turn_right_button, turn_left_button, step_right_button,
+    step_left_button, look_down_button, look_up_button, attack_button, magic_button, action_button, menu_button,
+    shortcut_button, pause_button;
+
+const char *port_controls_action_title(int action) {
+    static const struct {
+        const unsigned short *button;
+        const char *title;
+    } game[] = {
+        {&forward_button, "Forward / menu up"},          {&back_button, "Back / menu down"},
+        {&turn_left_button, "Turn left / menu left"},    {&turn_right_button, "Turn right / menu right"},
+        {&step_left_button, "Step left / previous page"}, {&step_right_button, "Step right / next page"},
+        {&look_up_button, "Look up"},                    {&look_down_button, "Look down"},
+        {&attack_button, "Attack"},                      {&magic_button, "Magic"},
+        {&action_button, "Action / confirm"},            {&menu_button, "Menu / back"},
+        {&shortcut_button, "Shortcut"},                  {&pause_button, "Pause"},
+    };
+    unsigned int bit = action >= 0 && action < ACTION_COUNT ? actions[action].bit : 0;
+
+    if (bit != 0) {
+        /* with the hands mod the d-pad is the hands' in play: it moves only the menus' cursor */
+        if (port_hands.enabled && action >= ACTION_UP && action <= ACTION_RIGHT) {
+            static const char *const menus[] = {"Menu up", "Menu down", "Menu left", "Menu right"};
+            return menus[action - ACTION_UP];
+        }
+        for (size_t i = 0; i < sizeof(game) / sizeof(game[0]); i++) {
+            if (*game[i].button == bit) {
+                return game[i].title;
+            }
+        }
+    }
+    return port_controls_action_label(action);
+}
+
 const char *port_controls_action_id(int action) {
     return action >= 0 && action < ACTION_COUNT ? actions[action].id : "?";
 }
