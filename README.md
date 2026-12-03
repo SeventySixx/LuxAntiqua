@@ -2,88 +2,91 @@
   <img width="700" alt="Lux Antiqua logo" src="port/ui/art/luxantiqua.png" />
 </p>
 
-Lux Antiqua is a native PC port of the **European (PAL) release** of *King's Field IV* for the PlayStation 2, with all five languages of the disc: English, French, German, Italian and Spanish.
+**Lux Antiqua** is a native PC port of the **European (PAL) release** of *King's Field IV* for the PlayStation 2, with all five languages of the disc: English, French, German, Italian and Spanish.
 
-It is built on [Holyland](https://github.com/Voicedrew11/holyland), the PC port of the North American release (*King's Field: The Ancient City*), which in turn is built from the [kfiv-decomp](https://github.com/Voicedrew11/kfiv-decomp) decompilation. Lux Antiqua is a separate program: it has its own data folder, settings, saves and launcher. For the North American release, use Holyland.
+It is built on [Holyland](https://github.com/Voicedrew11/holyland), the PC port of the North American release (*King's Field: The Ancient City*), which in turn comes from the [kfiv-decomp](https://github.com/Voicedrew11/kfiv-decomp) decompilation. Lux Antiqua is a separate program, with its own data folder, settings, saves and launcher. For the North American release, use Holyland.
 
-Lux Antiqua is an unofficial project made by enthusiasts. It is not affiliated with or endorsed by FromSoftware, Agetec, Metro3D or Sony Interactive Entertainment.
+It is an unofficial project made by enthusiasts.
 
 ## Status
 
-**Work in progress. No release has been published yet.** Windows 64-bit only, for now.
+**Work in progress: no release has been published yet.** Windows 64-bit only, for now.
 
-The game starts, runs and has been played in parts on Windows. The menus and the first-start setup in their translations, the opening movie and its subtitles, the interaction prompt, the import of the North American text and the optional Italian translation have been tried in play, in parts. A full playthrough with the European disc has not been done yet, and these have not been tried in play: the screens that trade for materials, going back to the title menu from the brightness screen, the ending movie and the credits.
+The game runs and has been played in parts on Windows, with the translated menus and setup, the opening movie and its subtitles, the interaction prompt and the optional texts. A full playthrough with the European disc has not been done yet.
 
-## What Lux Antiqua adds for the European release
+## Highlights
 
-**The game**
-- The disc's five languages: game text, menu words, movies and the language screen of the European release
-- One **Language** setting for the game and the port's menu. The first time it takes your system's language (English if the disc doesn't have it) and keeps it, without asking; *Ask at Start* brings back the original language screen. The menu changes at once, the game at its next start, and a line over the F1 menu says when a restart is needed
-- Movies play at their 25 frames a second, in step with their sound, and the European release's extra logo movie is shown
-- Importing saves from European PS2 memory cards
-- Sharper versions of the European disc's font, accented letters included, and of its menu words and drawn menu buttons; button prompts for keyboard and controller
-- On a first start the game is limited to 60 frames a second, with VSync off; both can be changed
+### The European release
+- All five languages of the disc: text, menu words, movies and the original language screen
+- One **Language** setting for the game and the port's menu, taken from your system the first time (English if the disc doesn't have it). *Ask at Start* brings the language screen back. The menu changes at once, the game at its next start
+- Movies at their own 25 frames a second, in step with their sound, and the European release's extra logo movie
+- Saves imported from European PS2 memory cards
+- Sharper versions of the European font, accented letters included, of the menu words and of the drawn menu buttons
+- Clearer button hints where the disc's wording is odd (with the sharp font)
 
-**The original English, optional**
-- The European English is a different translation from the North American one. With your own disc of the North American release, the launcher or the F1 menu imports its dialogue, names, menu words and signs into your data folder; the disc is not needed after. Nothing of that text comes with Lux Antiqua
+### The opening movie
+- **English voices** in any game language
+- **Subtitles** in all five languages; a file of your own in the `subtitles` folder of the data folder replaces the built-in one
+- On a first start: English voices, with subtitles if the game's language isn't English
 
-**New translations, optional**
-- Lux Antiqua can use a translation file in place of the disc's text while the game is in that file's language. New Italian, French, German and Spanish translations have been made from the North American text with an AI model. They are separate files: **the program, its source and its package include none of them**. (For English, use the original text above)
-- Import a file with **Import translation** in the launcher, or in the F1 menu under *General > Import Translation*. Lux Antiqua keeps its own copy in its data folder, one for each language, and uses it from the next start. With **Translation** set to **Disc's** in the F1 menu, the disc's text comes back. A new version of a file has to be imported again
-- A file can replace dialogue and messages, the names of items, spells and trade materials, menu words, the words on the drawn menu buttons (only with the sharp font) and the signs in the world. Whatever it doesn't have stays as on the disc. It isn't used while the North American English is
-- It is not used for the ending movie, the title screen's choices or the other pictures with text
-- The new Italian translation has been tried in parts in play. The French, German and Spanish ones have not, and have not been reviewed by native speakers
+The ending movie sounds the same in every language and has its text in the picture, so it stays as on the disc, mistakes included.
 
-**The opening movie**
-- On a first start it speaks English, with subtitles if the game's language isn't English; both can be changed
-- Optional **English voices** in any game language
-- Optional **subtitles** in English, French, German, Italian and Spanish. A file of your own in the `subtitles` folder of the data folder replaces the built-in one
+### Playing
+- An interaction prompt naming what you face when you are close enough to use it. People are strangers until you have met them. It can be turned off
+- Key bindings listed by what they do in the game, with button prompts for keyboard and controller
+- A first start limited to 60 frames a second, with VSync off; both can be changed
 
-The ending movie needs neither: its sound is the same in every language, and its text is part of the picture. Its captions stay as the disc has them, mistakes included.
-
-**In play**
-- An interaction prompt: the name of what you face, at the bottom of the screen, when you are close enough to use it. A person's name shows once you have met them; until then they are a stranger. It can be turned off
-
-**The port's own interface**
-- The F1 menu and the first-start setup in all five languages
-- The launcher in your system's language, English otherwise. It also imports the North American text and translation files
+### The port's own interface
+- F1 menu, first-start setup, automap and extended stats in all five languages
+- Launcher in your system's language, English otherwise
 - *Quit to Desktop* in the F1 menu
 
-The extended stats and the automap are in the menu's language too. The notices shown over the game and compiler output are in English. The French, German and Spanish texts (menu, launcher, automap, stats and subtitles) have not been reviewed by people who know those languages.
+Notices shown over the game and compiler output are in English. The French, German and Spanish texts have not been reviewed by people who know those languages.
 
-**Game speed.** The game runs at the speed of the North American release, 30 game frames a second. The game's code suggests that the original European release runs at five sixths of that speed; this has not been confirmed by watching it run.
-
-## Features from Holyland
-
-- Widescreen support (16:9, 16:10, 21:9, 32:9, or the shape of your screen)
-- Internal resolution up to 8x
-- Anti-aliasing (FXAA, SMAA, SMAA T2x)
-- Anisotropic filtering
-- 60+ fps, up to unlocked
-- Adjustable field of view and draw distance
-- Sharp font
+### From Holyland
+- Widescreen (16:9, 16:10, 21:9, 32:9 or the shape of your screen) and internal resolution up to 8x
+- Anti-aliasing (FXAA, SMAA, SMAA T2x) and anisotropic filtering
+- 60+ frames a second, up to unlocked
+- Adjustable field of view, draw distance and game speed
 - Quick save and quick load anywhere
-- Automap and minimap
-- Extended stats (durability, ailment timers, hit log, enemy health bars)
+- Automap, minimap and extended stats (durability, ailment timers, hit log, enemy health bars)
 - Hands and hotkeys for weapons, spells and items
-- Keyboard and mouse support
-- Modern twin-stick FPS controls
-- Adjustable game speed
-- Launcher with update notices
-- Dozens of other little features
+- Keyboard, mouse and modern twin-stick controls
+- A launcher with update notices, and many other small things
 
-Holyland has known z-fighting issues, which Lux Antiqua shares.
+Holyland's known z-fighting issues are shared by Lux Antiqua.
+
+## Optional texts
+
+**The North American English.** The European English is a different translation. If you also own the North American disc, the launcher or the F1 menu imports its dialogue, names, menu words and signs into your data folder; the disc is not needed afterwards. None of that text comes with Lux Antiqua.
+
+**Translation files.** Lux Antiqua can use a translation file in place of the disc's text while the game is in that file's language. New Italian, French, German and Spanish translations have been made from the North American text with an AI model. They are separate files: **the program, its source and its package include none of them**. Only the Italian one has been tried in play, in parts.
+
+The translation files can be downloaded from [TranslationsProject](https://github.com/SeventySixx/TranslationsProject).
+
+- Import a file with **Import translation** in the launcher, or under *General > Import Translation* in the F1 menu. It is used from the next start, and a new version has to be imported again
+- Setting **Translation** to **Disc's** brings the disc's text back
+- A file can replace dialogue, messages, names, menu words, button words (sharp font only) and signs. What it lacks stays as on the disc. It doesn't cover the ending movie, the title screen's choices or other pictures with text, and isn't used with the North American English
 
 ## Requirements
 
-- Your own dump of the **European** PlayStation 2 release (`SLES-50920`), as an `.iso` or `.chd` image or a folder with the disc's files. The North American and Japanese releases are not accepted by the launcher
+- Your own dump of the **European** PlayStation 2 release (`SLES-50920`): an `.iso` or `.chd` image, or a folder with the disc's files. The launcher doesn't accept the North American or Japanese releases
 - 64-bit Windows and a graphics card with a Vulkan driver
+- Optional, only to import the North American English: your own dump of the **North American** release (`SLUS-20318`), as an `.iso` or `.chd` image. It is needed for the import only
+- Optional, for the new Italian, French, German or Spanish translation: the file of your language from [TranslationsProject](https://github.com/SeventySixx/TranslationsProject)
 
-Lux Antiqua does not include the game's disc or its files, and does not help obtain them.
+## How it works
 
-## How it is distributed
+The package (a zip, or an installer in the five languages) holds the launcher, the source and the tools to build it. On the first start the launcher checks your disc and builds the game on your computer, and builds it again when the package changes.
 
-A package, a zip or an installer in the five languages, holds the launcher, the source and the tools to build it. On the first start the launcher checks your disc and builds the game on your computer; it builds it again when the package changes. Lux Antiqua's data (settings, saves, imported texts and logs) is in `%APPDATA%\luxantiqua`; the built game is in `%LOCALAPPDATA%\luxantiqua\builds`. Uninstalling removes the built game and leaves your settings and saves.
+| What | Where |
+|---|---|
+| Settings, saves, imported texts, logs | `%APPDATA%\luxantiqua` |
+| The built game | `%LOCALAPPDATA%\luxantiqua\builds` |
+
+Uninstalling removes the built game and keeps your settings and saves.
+
+**Game speed.** The game runs at the speed of the North American release, 30 game frames a second. The code suggests that the original European release runs at five sixths of that; this has not been confirmed by watching it run.
 
 ## Building from source
 
@@ -107,14 +110,28 @@ VERSION=<version> OUT="$PWD/out/dist" bash packaging/windows/build-windows.sh
 
 The launcher is its own CMake project in `launcher/`. The `decomp/` submodule is read-only: changes to the game's code are patches in `patches/` (see [CLAUDE.md](CLAUDE.md)).
 
-## Reporting a problem
-
-Open an [issue](https://github.com/SeventySixx/LuxAntiqua/issues): say what happened, the version of Lux Antiqua and the game's language, and attach `game.log` from the data folder (`%APPDATA%\luxantiqua`; the launcher's *Open the log's folder* button opens it). Issues are public and the log can show folder names, your user name among them: look at it first, and never attach disc images or files taken from the game's disc.
-
 ## Documentation
 
-- [docs-eu/TECHNICAL_SUMMARY.md](docs-eu/TECHNICAL_SUMMARY.md): what was done to make the European port, from the technical side
-- [docs/](docs/): Holyland's documentation of the port. It describes Holyland; where Lux Antiqua differs, the technical summary says so
+- [Technical summary](docs-eu/TECHNICAL_SUMMARY.md): what was done to make the European port
+- [docs/](docs/): Holyland's documentation of the port. Where Lux Antiqua differs, the technical summary says so
+
+## Reporting a problem
+
+Open an [issue](https://github.com/SeventySixx/LuxAntiqua/issues) saying what happened, the version of Lux Antiqua and the game's language, and attach `game.log` from the data folder (the launcher's *Open the log's folder* button opens it). Issues are public and the log can show folder names, your user name among them: look at it first, and never attach disc images or files taken from the game's disc.
+
+## Respect copyright
+
+*King's Field IV* was developed by FromSoftware; the game and every right in it belong to its rights holders. Lux Antiqua is an unofficial fan project. It is not affiliated with, endorsed by or sponsored by FromSoftware, Agetec, Metro3D or Sony Interactive Entertainment. *King's Field*, *PlayStation* and the other names belong to their owners and are used only to say what this software works with.
+
+Lux Antiqua does not include the game's disc, its files, movies or audio. You need your own copy of the European release.
+
+The game built on your computer is for your own use only: don't share it, upload it or ship it.
+
+Issues, pull requests or discussions that contain disc images, files taken from the game or links to pirated copies will be removed.
+
+Follow the copyright laws of your country. Whether you may dump a game you own for personal use varies from country to country; that is your responsibility.
+
+**In no case is piracy of any kind accepted, encouraged or condoned.**
 
 ## Credits and legal
 
@@ -123,4 +140,4 @@ Open an [issue](https://github.com/SeventySixx/LuxAntiqua/issues): say what happ
 
 The source is under the MIT licence ([LICENSE](LICENSE)). Third-party software, fonts and the rest of the credits are in [NOTICES.txt](NOTICES.txt).
 
-The project includes some material that comes from the game, such as reconstructed code, data tables and the opening movie's subtitles; [NOTICES.txt](NOTICES.txt) lists it. The game, and every right in it and in what comes from it, belong to its rights holders; the licences cover only what their authors had the right to license. *King's Field*, *PlayStation* and the other names belong to their owners and are used only to say what this software works with.
+The project includes some material that comes from the game, such as reconstructed code, data tables and the opening movie's subtitles; [NOTICES.txt](NOTICES.txt) lists it. The licences cover only what their authors had the right to license, and give no right over the game.
