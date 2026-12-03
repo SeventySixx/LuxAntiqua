@@ -28,6 +28,7 @@ extern EventRunner view_ray_status;
 extern MapSlot map_slots[];
 extern int current_map_slot;
 extern ItemNode *pickup_item;
+extern s32 pickup_step;
 extern u16 action_button;
 extern PadState pad_state;
 extern u8 recollection_pages[50]; /* per page of the Recollection screen: 0, not met yet */
@@ -197,12 +198,24 @@ static void hide_used(char *name) {
     }
 }
 
+/* the item turning in front of the player, waiting to be taken or put back (MapItem_PickupHold, pickup step 2): named
+   too, though the game has the player's control then */
+#define PICKUP_HOLD_STEP 2
+
+static int holding_item(void) {
+    return pickup_item != NULL && pickup_step == PICKUP_HOLD_STEP && !game_status.paused &&
+           map_slots[current_map_slot & 1].loaded;
+}
+
 void InteractPrompt_Poll(void) {
     char name[PORT_INTERACT_PROMPT_BYTES];
     static int log = -1;
 
     name[0] = 0;
-    if (port_settings.interact_prompt && Quick_WhyNotInPlay() == NULL && pickup_item == NULL &&
+    if (port_settings.interact_prompt && holding_item()) {
+        Automap_ItemName(pickup_item->item, name, sizeof(name));
+        port_game_text_trim(name);
+    } else if (port_settings.interact_prompt && Quick_WhyNotInPlay() == NULL && pickup_item == NULL &&
         game_status.camera_mode == 0 && map_slots[current_map_slot & 1].loaded) {
         target_name(name, sizeof(name));
         port_game_text_trim(name);
