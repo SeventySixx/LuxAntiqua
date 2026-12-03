@@ -1,0 +1,17 @@
+<rml>
+<head>
+	<title>Update available</title>
+	<link type="text/rcss" href="launcher.rcss"/>
+</head>
+<body>
+	<div class="column">
+		<h1>A new version of Lux Antiqua is out</h1>
+		<p class="dim">Download it from the release's page, close Lux Antiqua, then run the new installer, or unpack the new zip into a new folder. Your settings and saves are kept.</p>
+		<div class="buttons">
+			<span class="button main" data-action="download-page">Download page</span>
+			<span class="button" data-action="play">Play this version</span>
+			<span class="button" data-action="close">Close</span>
+		</div>
+	</div>
+</body>
+</rml>

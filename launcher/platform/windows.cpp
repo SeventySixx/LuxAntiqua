@@ -303,6 +303,9 @@ class InstallerInstallation final : public Installation {
 public:
     InstallerInstallation(fs::path dir, fs::path exe) : dir_(std::move(dir)), exe_(std::move(exe)) {}
 
+    // (Lux Antiqua) updated by hand: Avira stopped a launcher that downloaded an installer and ran it, and removed
+    // its program files (2026-12-03)
+    bool replaces_itself() const override { return false; }
     std::string_view asset_suffix() const override { return "-win-x64-setup.exe"; }
     fs::path download_path() const override { return dir_ / "update-setup.exe"; }
 
@@ -344,6 +347,9 @@ class ZipInstallation final : public Installation {
 public:
     ZipInstallation(fs::path dir, fs::path exe) : dir_(std::move(dir)), exe_(std::move(exe)) {}
 
+    // (Lux Antiqua) updated by hand: Avira stopped a launcher that downloaded an installer and ran it, and removed
+    // its program files (2026-12-03)
+    bool replaces_itself() const override { return false; }
     std::string_view asset_suffix() const override { return "-win-x64.zip"; }
     fs::path download_path() const override { return dir_ / "update.zip"; }
 

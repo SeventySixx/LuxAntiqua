@@ -97,17 +97,6 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#Exe}"; Tasks: desktopicon
 [Run]
 ; Lux Antiqua: setup never offers to start the program (Avira quarantined an installer that did, as a dropper; with
 ; the program started from its shortcut it did not); the last page says what to do next ([Messages])
-; The launcher's own update (launcher/platform/windows.cpp, InstallerInstallation) runs this installer silently with
-; /HOLYLANDRELAUNCH: the new launcher starts when it is done
-Filename: "{app}\{#Exe}"; Flags: nowait; Check: UpdateRelaunch
+; Not even at the end of the launcher's own update, which asked for it with /HOLYLANDRELAUNCH (Holyland, and Lux
+; Antiqua up to 0.5.0): the switch is ignored (Avira, 2026-12-03)
 
-[Code]
-function UpdateRelaunch: Boolean;
-var
-  I: Integer;
-begin
-  Result := False;
-  for I := 1 to ParamCount do
-    if CompareText(ParamStr(I), '/HOLYLANDRELAUNCH') = 0 then
-      Result := True;
-end;

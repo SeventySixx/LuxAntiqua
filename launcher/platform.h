@@ -77,6 +77,8 @@ public:
     // the checked download put in place and the new launcher started with `args`; "" once it has started (this
     // one then exits at once), else why not, with the old install left as it was
     virtual std::string replace_and_start(const fs::path &downloaded, const std::vector<std::string> &args) const = 0;
+    // (Lux Antiqua) false: this copy is not replaced by the launcher; the player is sent to the release's page
+    virtual bool replaces_itself() const { return true; }
     // what the last update left behind (the old files, a half download); at every start
     virtual void remove_leftovers() const = 0;
 

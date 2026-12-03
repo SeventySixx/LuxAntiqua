@@ -773,6 +773,8 @@ void Session::start_update(std::string tag) {
         update_why_ = trf("This copy of Lux Antiqua cannot update itself: %s.", no_update_why_.c_str());
         return;
     }
+    if (!installation_->replaces_itself()) // (Lux Antiqua: update_manual.rml)
+        return;
     std::fprintf(stderr, "[%s] updating to %s\n", kProductId, update_tag_.c_str());
     std::string agent = std::string(kProductId) + "-launcher/" + (launcher_version()[0] ? launcher_version() : "dev");
     update_ = std::make_unique<UpdateRun>(platform_, *installation_, update_tag_, launcher_version(), agent);
@@ -842,7 +844,8 @@ Screen Session::draw_update_failed(Window &window) {
     }
     if (window.take_action("close"))
         return Screen::quit;
-    window.show_page("update_failed.rml");
+    // (Lux Antiqua: a copy updated by hand has a page of its own, with the same buttons but "Try again")
+    window.show_page(installation_ && !installation_->replaces_itself() ? "update_manual.rml" : "update_failed.rml");
     window.set_text("message", update_why_);
     return Screen::update_failed;
 }

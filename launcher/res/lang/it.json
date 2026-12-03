@@ -101,5 +101,7 @@
  "That is not the disc of the USA release (SLUS-20318).": "Non è il disco dell'edizione americana (SLUS-20318).",
  "The data folder cannot be written.": "Impossibile scrivere nella cartella dati.",
  "American text: imported, used when the game is in English": "Testo americano: importato, usato quando il gioco è in inglese",
- "American text: not imported (optional, for English)": "Testo americano: non importato (facoltativo, per l'inglese)"
+ "American text: not imported (optional, for English)": "Testo americano: non importato (facoltativo, per l'inglese)",
+  "A new version of Lux Antiqua is out": "È uscita una nuova versione di Lux Antiqua",
+  "Download it from the release's page, close Lux Antiqua, then run the new installer, or unpack the new zip into a new folder. Your settings and saves are kept.": "Scaricala dalla pagina della versione, chiudi Lux Antiqua, poi esegui il nuovo installer, oppure estrai il nuovo zip in una cartella nuova. Impostazioni e salvataggi restano."
 }
