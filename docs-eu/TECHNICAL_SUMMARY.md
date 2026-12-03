@@ -2,7 +2,7 @@
 
 What was done to turn [Holyland](https://github.com/Voicedrew11/holyland), the native PC port of the North American
 release of *King's Field IV* (`SLUS-20318`), into a port of the European release (`SLES-50920`). State as of
-2026-12-03 (package 0.5.0, not published). The port's own architecture is in [docs/](../docs/) and
+2026-12-03 (release 0.5.1). The port's own architecture is in [docs/](../docs/) and
 [CLAUDE.md](../CLAUDE.md) and is not repeated here.
 
 ## Starting point
@@ -76,6 +76,8 @@ emulator.
   repository and signing key.
 - The launcher accepts only the European disc. Windows zip and installer in five languages; the game is built on the
   player's computer. `NOTICES.txt` lists the licences, credits and the material that comes from the game.
+- Windows updates are installed by hand: Avira blocked a launcher that downloaded the installer and ran it, so the
+  launcher now sends the player to the release's page, and the installer never starts the program.
 - Signed releases are made on Windows with `tools-eu/make_release.sh`. Holyland's GitHub workflows are skipped in this
   repository. There is no built-in problem reporting: players open issues.
 
@@ -103,5 +105,5 @@ Windows PC. Not done yet:
 - trade screens, return to the title, the ending movie and the credits in play;
 - Linux (out of scope for now);
 - the cause of a GPU device loss seen with VSync on;
-- package 0.5.0 on a player's computer; no release has been published.
+- a build and play on a second computer.
   
