@@ -11,12 +11,14 @@
 #include "common.h"
 #include "core/game.h"
 #include "entity/entity.h"
+#include "input/pad.h"
 #include "map/map.h"
 #include "map_object/map_object.h"
 #include "model/model.h"
 #include "player/player.h"
 #include "port/game_text.h"
 #include "port/interact_prompt.h"
+#include "port/platform.h"
 #include "port/settings.h"
 #include "port/tr.h"
 #include "ui/message.h"
@@ -26,6 +28,8 @@ extern EventRunner view_ray_status;
 extern MapSlot map_slots[];
 extern int current_map_slot;
 extern ItemNode *pickup_item;
+extern u16 action_button;
+extern PadState pad_state;
 extern u8 recollection_pages[50]; /* per page of the Recollection screen: 0, not met yet */
 
 const char *Quick_WhyNotInPlay(void);                          /* game/quicksave.c */
@@ -168,6 +172,31 @@ static void target_name(char *out, size_t size) {
     }
 }
 
+/* Once the use button is pressed on a named target its name goes for two seconds, so that what the game then says
+   ("Empty") stands alone; another target faced meanwhile is named */
+#define HIDDEN_VBLANKS 120
+
+static void hide_used(char *name) {
+    static const void *used;
+    static uint64_t until;
+    uint64_t now = port_vblank_count();
+    const void *target = view_ray_status.facing_item != NULL     ? (const void *)view_ray_status.facing_item
+                         : view_ray_status.facing_entity != NULL ? (const void *)view_ray_status.facing_entity
+                                                                 : (const void *)view_ray_status.current;
+
+    if (name[0] != 0 && (pad_state.pressed & action_button)) {
+        used = target;
+        until = now + HIDDEN_VBLANKS;
+    }
+    /* (a state loaded sets the vblank count back: nothing stays hidden for longer than the two seconds) */
+    if (now >= until || until - now > HIDDEN_VBLANKS) {
+        used = NULL;
+    }
+    if (used != NULL && target == used) {
+        name[0] = 0;
+    }
+}
+
 void InteractPrompt_Poll(void) {
     char name[PORT_INTERACT_PROMPT_BYTES];
     static int log = -1;
@@ -177,6 +206,7 @@ void InteractPrompt_Poll(void) {
         game_status.camera_mode == 0 && map_slots[current_map_slot & 1].loaded) {
         target_name(name, sizeof(name));
         port_game_text_trim(name);
+        hide_used(name);
     }
     if (log < 0) {
         log = getenv("KF4_PROMPT_LOG") != NULL; /* each change of the prompt on stderr (tests) */

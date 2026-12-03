@@ -42,6 +42,7 @@ struct SettingRow {
     const char *(*note)() = nullptr; // a line under the help, that changes (the cheats' last message); nullptr: none
     int action = -1;                 // binding: its PortAction (port/include/port/controls.h); shown while it is used
     int (*range_max)() = nullptr;    // a number's top, when it is known only in play (the disc's maps); nullptr: range.max
+    const char *help_title = nullptr; // (Lux Antiqua) over the help, when not the label
 };
 
 struct SettingTab {

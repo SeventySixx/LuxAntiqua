@@ -182,7 +182,7 @@ std::string help_rml(const RowSource &rows, const MenuModel &model) {
     }
     const SettingRow &r = rows.row(tab, row);
     std::string out = "<h2>";
-    rml_escaped(out, tr(row_title(r)));
+    rml_escaped(out, tr(r.help_title != nullptr ? r.help_title : row_title(r)));
     out += "</h2>";
     std::string_view help = tr(r.help); // (a help is translated whole, its lines with it)
     while (!help.empty()) {

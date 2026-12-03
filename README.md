@@ -64,8 +64,8 @@ Holyland's known z-fighting issues are shared by Lux Antiqua.
 
 The translation files can be downloaded from [TranslationsProject](https://github.com/SeventySixx/TranslationsProject).
 
-- Import a file with **Import translation** in the launcher, or under *General > Import Translation* in the F1 menu. It is used from the next start, and a new version has to be imported again
-- Setting **Translation** to **Disc's** brings the disc's text back
+- Import a file with **Import translation** in the launcher, or under *General > Alternative Translation* in the F1 menu. It is used from the next start, and a new version has to be imported again
+- Setting **Translation** to **Original** in the F1 menu brings the disc's text back
 - A file can replace dialogue, messages, names, menu words, button words (sharp font only) and signs. What it lacks stays as on the disc. It doesn't cover the ending movie, the title screen's choices or other pictures with text, and isn't used with the North American English
 
 ## Requirements

@@ -357,7 +357,7 @@ const char *us_text_note() {
 
 // An optional translation's file (Lux Antiqua, port/translation_file.h): its import into the data folder, and whether
 // the one imported for the game's language is used
-const Choice translation_texts[] = {{"Imported", 0}, {"Disc's", 1}};
+const Choice translation_texts[] = {{"Alternative", 0}, {"Original", 1}};
 enum TranslationNote {
     TRANSLATION_NOTE_NONE, TRANSLATION_NOTE_CHOOSING, TRANSLATION_NOTE_IMPORTED, TRANSLATION_NOTE_NOT_ONE,
     TRANSLATION_NOTE_CANNOT_WRITE, TRANSLATION_NOTE_NO_CHOOSER
@@ -1730,11 +1730,11 @@ const SettingRow general_rows[] = {
      "An imported translation of the game's text for the language the game is in, in place of the disc's, in what its file has: dialogue and names, and it may have menu words and signs. Its words on the buttons show only with the sharper font. Not used with the American English text. Takes effect at the next start.",
      RowKind::choice, translation_texts, {}, get_translation_off, set_translation_off, nullptr, nullptr,
      translation_shown},
-    {"Import Translation",
+    {"Alternative Translation", // (its help is still headed "Import Translation")
      "Takes an optional translation's file (.json) and keeps a copy in Lux Antiqua's data folder, one for each "
      "language. Lux Antiqua does not come with one. Takes effect at the next start.",
      RowKind::action, {}, {}, nullptr, nullptr, import_translation_file, nullptr, import_translation_shown, nullptr,
-     nullptr, translation_note_text},
+     nullptr, translation_note_text, -1, nullptr, "Import Translation"},
     {"Movie Voices",
      "The voices of the opening movie, from the next time it plays. The ending has no voices to change: its sound is "
      "the same in every language, and its words are part of the picture.",

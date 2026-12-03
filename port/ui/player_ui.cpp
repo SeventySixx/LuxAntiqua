@@ -1239,6 +1239,9 @@ extern "C" int port_player_ui_check_translations(void) {
         for (const ui::SettingRow &row : tab.rows) {
             drawn.push_back(row.label);
             drawn.push_back(row.help);
+            if (row.help_title != nullptr) {
+                drawn.push_back(row.help_title);
+            }
             for (const ui::Choice &choice : row.choices) {
                 drawn.push_back(choice.label);
             }
