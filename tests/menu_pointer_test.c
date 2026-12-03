@@ -49,6 +49,25 @@ static void test_hover_steps_to_line(void) {
     CHECK(cursor == 3);
 }
 
+/* (Lux Antiqua) a screen that gives its cursor before taking the step, as the load screen does: two lines that wrap */
+static void test_late_cursor_not_passed(void) {
+    MenuPointerMove move;
+    int cursor = 0;
+    int drawn = 0;
+    int frames;
+
+    frame(0);
+    frame(0);
+    mouse_at(100, 40 + 24 + 5, 1, 0);
+    for (frames = 0; frames < 10; frames++) {
+        move = frame(drawn);
+        drawn = cursor;
+        cursor = (cursor + move.step + 2) % 2;
+        mouse_at(100, 40 + 24 + 5, 0, 0);
+    }
+    CHECK(cursor == 1);
+}
+
 static void test_still_mouse_leaves_keys_alone(void) {
     MenuPointerMove move;
 
@@ -116,6 +135,7 @@ static void test_active_only_while_stepping(void) {
 
 int main(void) {
     test_hover_steps_to_line();
+    test_late_cursor_not_passed();
     test_still_mouse_leaves_keys_alone();
     test_click_confirms_on_arrival();
     test_click_on_nothing();

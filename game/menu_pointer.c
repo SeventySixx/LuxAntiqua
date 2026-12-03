@@ -38,6 +38,8 @@ static struct {
     int confirm_target;    /* 1: cross is pressed once the cursor is on the target */
     int stuck;             /* frames the cursor stayed where it was, short of the target */
     int last_cursor;
+    int stepped;           /* (Lux Antiqua) a step was pressed and the cursor not yet seen to move */
+    int waited;            /* (Lux Antiqua) ... and one frame has been given to it */
     int vblanks_since_step;
     int log;               /* KF4_MENU_POINTER_LOG */
     int log_checked;
@@ -135,6 +137,9 @@ MenuPointerMove port_menu_pointer_step(int cursor_line) {
         mp.stuck = 0;
     }
     mp.clicks = 0;
+    if (cursor_line != mp.last_cursor) {
+        mp.stepped = 0;
+    }
     if (mp.target >= 0) {
         distance = mp.target - cursor_line;
         if (distance == 0) {
@@ -148,8 +153,19 @@ MenuPointerMove port_menu_pointer_step(int cursor_line) {
             if (cursor_line != mp.last_cursor) {
                 mp.stuck = 0;
             }
-            move.step = distance < 0 ? -1 : 1;
+            /* (Lux Antiqua) the load screen gives its cursor before it takes the step: the cursor seen the frame
+               after is the old one, and a second step would carry it past (with two saves, back where it was) */
+            if (mp.stepped && !mp.waited) {
+                mp.waited = 1;
+            } else {
+                move.step = distance < 0 ? -1 : 1;
+                mp.stepped = 1;
+                mp.waited = 0;
+            }
         }
+    }
+    if (mp.target < 0) {
+        mp.stepped = 0;
     }
     mp.last_cursor = cursor_line;
     if (logging()) {
