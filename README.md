@@ -10,7 +10,7 @@ It is an unofficial project made by enthusiasts.
 
 ## Status
 
-**Work in progress: no release has been published yet.** Windows 64-bit only, for now.
+**Work in progress.** Windows 64-bit only, for now. Download it from the [Releases](https://github.com/SeventySixx/LuxAntiqua/releases) page.
 
 The game runs and has been played in parts on Windows, with the translated menus and setup, the opening movie and its subtitles, the interaction prompt and the optional texts. A full playthrough with the European disc has not been done yet.
 
