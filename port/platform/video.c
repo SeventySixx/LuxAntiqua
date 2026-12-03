@@ -114,7 +114,10 @@ static Picture *queue_add(uint64_t tag) {
     queue_count++;
     p->tag = tag;
     note_ready(tag);
-    if (PORT_PICTURE_VBLANK(tag) + 1 > newest_in) {
+    /* (Lux Antiqua) and back down when a picture is far behind it: a state loaded sets the vblank count back, and
+       with newest_in left ahead the present did not wait for its vblank's picture until the count passed it again (30
+       pictures a second for as long as the play between the save and the load) */
+    if (PORT_PICTURE_VBLANK(tag) + 1 > newest_in || PORT_PICTURE_VBLANK(tag) + 1 + 8 < newest_in) {
         __atomic_store_n(&newest_in, PORT_PICTURE_VBLANK(tag) + 1, __ATOMIC_RELEASE);
     }
     return p;
