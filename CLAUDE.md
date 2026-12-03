@@ -148,6 +148,10 @@ in `tools-eu/`.
 
 ### Documentazione (`docs-eu/`, in italiano)
 
+Dal 2026-12-03 (D077) `docs-eu/` è ignorata da Git e resta solo in locale (se manca, in un clone, si procede
+senza). Fa eccezione `TECHNICAL_SUMMARY.md`, in inglese e pubblico: aggiornarlo quando cambia qualcosa di rilevante,
+senza nomi, percorsi personali o contenuti del gioco.
+
 `PROJECT.md` (obiettivi, perimetro, ambiente di sviluppo), `ARCHITECTURE.md` (architettura e componenti
 legate alla regione), `REGIONAL_DIFFERENCES.md`, `PORTING_STRATEGY.md`, `ROADMAP.md`, `DEVELOPMENT_LOG.md`,
 `DECISIONS.md`, `MY_MEMORIES.md`, `LAUNCHER_LUXANTIQUA.md` (launcher e pacchetti), `PUBBLICAZIONE.md` (procedura

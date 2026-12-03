@@ -113,8 +113,8 @@ Open an [issue](https://github.com/SeventySixx/LuxAntiqua/issues): say what happ
 
 ## Documentation
 
-- [docs-eu/](docs-eu/): Lux Antiqua's own documentation, in Italian: the differences between the releases, architecture, decisions, roadmap and development log
-- [docs/](docs/): Holyland's documentation of the port. It describes Holyland; where Lux Antiqua differs, `docs-eu/` says so
+- [docs-eu/TECHNICAL_SUMMARY.md](docs-eu/TECHNICAL_SUMMARY.md): what was done to make the European port, from the technical side
+- [docs/](docs/): Holyland's documentation of the port. It describes Holyland; where Lux Antiqua differs, the technical summary says so
 
 ## Credits and legal
 

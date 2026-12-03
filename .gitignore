@@ -52,3 +52,7 @@ work/
 dist/
 
 /CMakeUserPresets.json
+
+# Lux Antiqua's working notes stay local; only the technical summary is in the repository
+/docs-eu/*
+!/docs-eu/TECHNICAL_SUMMARY.md
