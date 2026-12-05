@@ -130,8 +130,7 @@ Tutto ciò che precede sono le istruzioni originali di Holyland: restano valide 
 o tradotte. Questa sezione le integra. Dove le due parti riguardano dati e salvataggi dell'utente o operazioni
 Git, vale la regola più prudente di questa sezione.
 
-Lux Antiqua (repository `origin`: `SeventySixx/LuxAntiqua`, per ora privato e destinato a diventare pubblico; `upstream`: `Voicedrew11/holyland`, push
-disabilitato) mira a realizzare la versione europea (PAL) del porting di King's Field IV, con tutte le lingue del
+Lux Antiqua (repository pubblico `SeventySixx/LuxAntiqua`, `origin`) mira a realizzare la versione europea (PAL) del porting di King's Field IV, con tutte le lingue del
 disco (En, Fr, De, Es, It) e, come obiettivo desiderato, l'interfaccia del porting tradotta. Per il pubblico è
 solo PAL (la versione americana resta a Holyland), per ora solo Windows, ed è un programma completamente separato
 da Holyland, anche in dati, salvataggi, impostazioni e aggiornamenti. Le differenze regionali non si presumono
@@ -169,11 +168,12 @@ messaggi di commit.
 
 ### Regole
 
-- Rispettare l'architettura e le procedure di Holyland.
+- Rispettare l'architettura e le procedure ereditate da Holyland.
 - Non modificare `decomp/`: il codice di gioco si cambia con le patch e `tools/patches.py`. Non modificare i
   sorgenti generati in `out/`. Non modificare arbitrariamente i submodule.
 - Le modifiche a Granite fatte da `cmake/granite_edits.cmake` sono previste: non annullarle e non committarle.
-- Facilitare l'integrazione di upstream; niente refactoring, ridenominazioni o modifiche estetiche non
+- Dal 2026-12-05 (D081) il progetto è indipendente da Holyland: da `upstream` non si integra né si controlla nulla,
+  se non su richiesta. Restano crediti e licenze. Niente refactoring, ridenominazioni o modifiche estetiche non
   necessarie.
 - **Mai fare commit: li fa l'utente.** Proporre solo i messaggi (in inglese). Niente push, merge, rebase o
   aggiornamenti dei riferimenti dei submodule senza autorizzazione esplicita.

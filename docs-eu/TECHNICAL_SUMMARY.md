@@ -90,11 +90,10 @@ emulator.
 
 Both come from code shared with Holyland.
 
-## Staying close to Holyland
+## Relation to Holyland
 
-Upstream is merged rather than rebased, without renaming internal names or restyling. Conflicts inside a patch file are
-resolved on the patched sources, then saved with `tools/patches.py`. Merged up to `36403b95`; the later changes up to
-`08191131` (the mods system among them) are deliberately left out.
+Lux Antiqua started from Holyland and merged its changes up to `36403b95`. Since 2026-12-05 it is developed on its
+own: later upstream changes are not brought in. Internal names (`kf4` and others) are kept as they were.
 
 ## Verification and open points
 
