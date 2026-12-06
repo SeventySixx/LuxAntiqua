@@ -6,7 +6,7 @@
 
 It is built on [Holyland](https://github.com/Voicedrew11/holyland), the PC port of the North American release (*King's Field: The Ancient City*), which in turn comes from the [kfiv-decomp](https://github.com/Voicedrew11/kfiv-decomp) decompilation. Lux Antiqua is a separate program, with its own data folder, settings, saves and launcher. For the North American release, use Holyland.
 
-It is an unofficial project made by enthusiasts.
+It is an unofficial project made by enthusiasts. Since 5 December 2026 it is developed on its own: later changes in Holyland are not brought in.
 
 ## Status
 
@@ -17,22 +17,24 @@ The game runs and has been played in parts on Windows, with the translated menus
 ## Highlights
 
 ### The European release
-- All five languages of the disc: text, menu words, movies and the original language screen
+- All five original languages of the disc: text, menu words, movies and the original language screen
 - One **Language** setting for the game and the port's menu, taken from your system the first time (English if the disc doesn't have it). *Ask at Start* brings the language screen back. The menu changes at once, the game at its next start
 - Movies at their own 25 frames a second, in step with their sound, and the European release's extra logo movie
 - Saves imported from European PS2 memory cards
-- Sharper versions of the European font, accented letters included, of the menu words and of the drawn menu buttons
+- Sharper versions of the European font, accented letters included, of the menu text and of the drawn menu buttons
 - Clearer button hints where the disc's wording is odd (with the sharp font)
 
 ### The opening movie
-- **English voices** in any game language
+- original **English voices** in any game language
 - **Subtitles** in all five languages; a file of your own in the `subtitles` folder of the data folder replaces the built-in one
 - On a first start: English voices, with subtitles if the game's language isn't English
 
 The ending movie sounds the same in every language and has its text in the picture, so it stays as on the disc, mistakes included.
 
 ### Playing
-- An interaction prompt naming what you face when you are close enough to use it. People are strangers until you have met them. It can be turned off
+- An interaction prompt naming what you face when you are close enough to use it. People are strangers until you have met them.
+- When you press the use button the prompt hides for two seconds, so the game's own words stand alone. It can be turned off
+- The name of an item is displayed when you pick it up and it rotates in front of you.
 - Key bindings listed by what they do in the game, with button prompts for keyboard and controller
 - A first start limited to 60 frames a second, with VSync off; both can be changed
 
@@ -58,15 +60,15 @@ Holyland's known z-fighting issues are shared by Lux Antiqua.
 
 ## Optional texts
 
-**The North American English.** The European English is a different translation. If you also own the North American disc, the launcher or the F1 menu imports its dialogue, names, menu words and signs into your data folder; the disc is not needed afterwards. None of that text comes with Lux Antiqua.
+Import of **the US English text.** The European English is a different translation. If you also own the North American disc, the launcher or the F1 menu imports its dialogue, names, menu words and signs into your data folder; the disc is not needed afterwards. None of that text comes with Lux Antiqua.
 
-**Translation files.** Lux Antiqua can use a translation file in place of the disc's text while the game is in that file's language. New Italian, French, German and Spanish translations have been made from the North American text with an AI model. They are separate files: **the program, its source and its package include none of them**. Only the Italian one has been tried in play, in parts.
+Import of **alternative translation files.** Because the poor original translation, Lux Antiqua can use a translation file. New Italian, French, German and Spanish translations have been made from the US game version text with an AI model. They are separate files: **the program, its source and its package include none of them**.
 
 The translation files can be downloaded from [TranslationsProject](https://github.com/SeventySixx/TranslationsProject).
 
 - Import a file with **Import translation** in the launcher, or under *General > Alternative Translation* in the F1 menu. It is used from the next start, and a new version has to be imported again
-- Setting **Translation** to **Original** in the F1 menu brings the disc's text back
-- A file can replace dialogue, messages, names, menu words, button words (sharp font only) and signs. What it lacks stays as on the disc. It doesn't cover the ending movie, the title screen's choices or other pictures with text, and isn't used with the North American English
+- Setting **Alternative Translation** to **Original** in the F1 menu brings the original disc's text back
+- A file can replace dialogue, messages, names, menu words, button words (sharp font only) and signs. What it lacks stays as on the disc. It doesn't cover the ending movie, the title screen's choices or other pictures with text, and isn't used with the US game version text.
 
 ## Requirements
 
