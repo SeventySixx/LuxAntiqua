@@ -81,7 +81,6 @@ const char *const kFixed[] = {
     "%d x %d (resized)", "64 (default)", "Auto (%dx)", "Refresh Rate (%d Hz)", "Unlocked (%.0f FPS)", "Off",
     "Auto (%gx)", "Slot %d: level %d, HP %d/%d", "Slot %d: empty", "Restart the game to use it. Now: %s.",
     "The longer distances are not ready yet: this release draws 1x.",
-    "Medium and High are not ready yet: this release draws Low.",
     "asked for: taken once you are in play",
     // over the game while the renderer gets ready (player_ui.cpp)
     "Preparing shaders... %d%%",

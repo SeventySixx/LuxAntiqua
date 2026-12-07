@@ -2920,6 +2920,11 @@ private:
                             v.kicks[i] = v.kicks[i] - native_kick_base + t.kicks;
                         }
                     }
+                    for (int j = 0; j < 2; j++) {
+                        if (v.other_kick[j] != no_kick && v.other_kick[j] >= native_kick_base) {
+                            v.other_kick[j] = v.other_kick[j] - native_kick_base + t.kicks;
+                        }
+                    }
                 }
             }
         }
@@ -5452,7 +5457,6 @@ private:
                f.enabled_features.shaderStorageImageWriteWithoutFormat != VK_FALSE;
     }
     const bool exact_z_ = device_.get_device_features().enabled_features.depthClamp &&
-                          device_.get_device_features().enabled_features.shaderInt64 &&
                           !(getenv("KF4_PC_EXACT_Z") && strcmp(getenv("KF4_PC_EXACT_Z"), "0") == 0) &&
                           depth_asked() != DepthAsked::gpu && depth_asked() != DepthAsked::layers &&
                           depth_asked() != DepthAsked::unorm;

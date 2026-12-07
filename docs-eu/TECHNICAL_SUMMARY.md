@@ -93,7 +93,8 @@ Both come from code shared with Holyland.
 ## Relation to Holyland
 
 Lux Antiqua started from Holyland and merged its changes up to `36403b95`. Since 2026-12-05 it is developed on its
-own: later upstream changes are not brought in. Internal names (`kf4` and others) are kept as they were.
+own: later upstream changes are not brought in, except the depth fixes of December 2026 (Depth High the default,
+for players too). Internal names (`kf4` and others) are kept as they were.
 
 ## Verification and open points
 

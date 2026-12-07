@@ -105,9 +105,9 @@ endif()
 
 # ---- Player builds ----------------------------------------------------------------------------------
 # KF4_PLAYER_BUILD: the build players get (the *-release presets and the launcher's build, launcher/build_local.cpp):
-# choices still being tried are fixed for them (port/include/port/scene_depth.h: the GPU's depth, the player
-# menu's other levels dimmed). Off in the developers' builds, which keep every choice.
-option(KF4_PLAYER_BUILD "The build players get: choices still being tried fixed (the depth)" OFF)
+# choices still being tried are fixed for them (port/include/port/platform.h: the draw distance, the player
+# menu's other distances dimmed). Off in the developers' builds, which keep every choice.
+option(KF4_PLAYER_BUILD "The build players get: choices still being tried fixed (the draw distance)" OFF)
 if(KF4_PLAYER_BUILD)
     add_compile_definitions(KF4_PLAYER_BUILD)
 endif()
@@ -810,6 +810,17 @@ find_package(Threads REQUIRED)
 target_link_libraries(zones_test PRIVATE Threads::Threads)
 if(KF4_TESTS)
     add_test(NAME zones COMMAND zones_test)
+endif()
+
+# Program 0x280's skins and shines grouped in the scene (port/gs/scene/scn_group.h)
+add_executable(scn_group_test tests/scn_group_test.cpp)
+target_include_directories(scn_group_test PRIVATE port/gs/scene)
+set_target_properties(scn_group_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+if(NOT MSVC)
+    target_compile_options(scn_group_test PRIVATE -Wall -Wextra -Wshadow)
+endif()
+if(KF4_TESTS)
+    add_test(NAME scn_group COMMAND scn_group_test)
 endif()
 
 # The function profiler: its counts, the ELF symbols that name them, and a live run on a busy thread
