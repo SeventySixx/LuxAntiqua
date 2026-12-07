@@ -1,7 +1,7 @@
 /* settings.json (port/include/port/settings.h): the player's settings, in the user's data folder.
 
      {
-       "version":  3,
+       "version":  4,
        "display":  {"window_height": 896, "window_width": 0, "fullscreen": false, "aspect": "4:3", "vsync": false, "smooth": true,
                     "deinterlace": true, "progressive": true, "anti_blur": true, "adapt_width": true,
                     "whole_frame": true, "seamless_scroll": true, "flicker_filter": false, "interlaced_menus": false,
@@ -45,8 +45,11 @@
    3 from October 2026, when "native_scale" got "auto" (port_gs_native_scale: the picture drawn about as
    tall as the window shows it) and it and "native_widescreen": true became the defaults. A file from
    before says "native_scale": 1 and "native_widescreen": false whether the player chose them or not:
-   there the two are read as the new defaults. Other scales, and native widescreen on, are kept. */
-#define SETTINGS_VERSION 3
+   there the two are read as the new defaults. Other scales, and native widescreen on, are kept.
+
+   4 from Lux Antiqua's release after 0.5.2, when "scene_depth" High became the default: releases before drew
+   Low only and wrote "low" out, so there it is read as High, once. A "low" chosen from then on is kept. */
+#define SETTINGS_VERSION 4
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -316,6 +319,7 @@ void port_settings_load(void) {
     const char *aspect;
     int version;
     int migrated = 0;
+    int depth_migrated = 0;
     int language_resolved = 0; /* (Lux Antiqua) "auto", or none, became the system's language: written again */
     char *text = NULL;
     long size = 0;
@@ -492,6 +496,10 @@ void port_settings_load(void) {
                 s->scene_depth = PORT_SCENE_DEPTH_EXACT;
             }
         }
+    }
+    if (version < 4 && s->scene_depth == PORT_SCENE_DEPTH_GPU) {
+        s->scene_depth = PORT_SCENE_DEPTH_EXACT; /* (as above) */
+        depth_migrated = 1;
     }
     if (port_draw_distance_locked()) {
         s->draw_distance = PORT_DRAW_DISTANCE_1; /* (a player build: port/include/port/platform.h) */
@@ -740,6 +748,10 @@ void port_settings_load(void) {
     }
     if (language_resolved && active == 1) {
         dirty = 1; /* (a settings file from before has "auto": it says the language now) */
+    }
+    if (depth_migrated && active == 1) {
+        dirty = 1;
+        fprintf(stderr, "[settings] from an older version: Depth \"high\" now (the menu's Graphics goes back)\n");
     }
     if (migrated && active == 1) {
         dirty = 1;
