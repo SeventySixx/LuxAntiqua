@@ -50,6 +50,7 @@ cp "$B/$APP_ID.exe" "$STAGE/"
 cp "$T/SDL3/x86_64-w64-mingw32/bin/SDL3.dll" "$STAGE/"
 cp "$ROOT/LICENSE" "$STAGE/LICENSE.txt"
 cp "$ROOT/NOTICES.txt" "$STAGE/"
+cp "$ROOT/recomplauncher.json" "$STAGE/" # RecompLauncher reads it from the top of the zip (docs/port/LAUNCHER.md)
 "$ROOT/packaging/manifest.sh" "$CONTENT"
 
 # One past date on every file. A zip keeps local times with no time zone and Windows' own "Extract all" reads them
