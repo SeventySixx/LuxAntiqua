@@ -1,43 +1,43 @@
 {
   "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
   "format": 1,
-  "name": "Holyland",
-  "repo": "Voicedrew11/holyland",
+  "name": "Lux Antiqua",
+  "repo": "SeventySixx/LuxAntiqua",
   "inputs": [
     {
       "id": "game",
       "role": "game",
-      "label": "Your King's Field: The Ancient City disc, the USA release (SLUS-20318): an .iso or .chd image, or the disc's files in a folder.",
+      "label": "Your King's Field IV disc, the European release (SLES-50920): an .iso or .chd image, or the disc's files in a folder.",
       "formats": [{ "type": "file", "extensions": ["iso", "chd"] }, { "type": "folder" }],
-      "check": { "ids": ["SLUS-20318"] },
-      "dumps": [{ "name": "USA", "size": 3464921088, "crc32": "879215a7" }]
+      "check": { "ids": ["SLES-50920"] },
+      "dumps": [{ "name": "Europe", "size": 4294508544, "crc32": "6ade8fcd" }]
     }
   ],
   "start": {
-    "program": ["holyland.exe", "Holyland-x86_64.AppImage"],
+    "program": ["luxantiqua.exe"],
     "args": ["--disc", "{input:game}"]
   },
   "prepare": {
-    "program": ["holyland.exe", "Holyland-x86_64.AppImage"],
+    "program": ["luxantiqua.exe"],
     "args": ["--prepare"],
     "label": "Building the game on your PC from this release's source"
   },
   "saves": [
     "{data}/saves", "{data}/quicksaves",
-    "{local}/holyland/saves", "{local}/holyland/quicksaves",
-    "{config}/holyland/saves", "{config}/holyland/quicksaves"
+    "{local}/luxantiqua/saves", "{local}/luxantiqua/quicksaves",
+    "{config}/luxantiqua/saves", "{config}/luxantiqua/quicksaves"
   ],
   "folders": {
     "saves": [
       { "path": "{data}/saves", "if": "{data}/saves" },
-      { "path": "{local}/holyland/saves", "if": "{local}/holyland/saves" },
-      { "path": "{config}/holyland/saves", "if": "{config}/holyland/saves" },
+      { "path": "{local}/luxantiqua/saves", "if": "{local}/luxantiqua/saves" },
+      { "path": "{config}/luxantiqua/saves", "if": "{config}/luxantiqua/saves" },
       { "path": "{data}/saves" }
     ],
     "logs": [
       { "path": "{data}", "if": "{data}/saves" },
-      { "path": "{local}/holyland", "if": "{local}/holyland/saves" },
-      { "path": "{config}/holyland", "if": "{config}/holyland/saves" },
+      { "path": "{local}/luxantiqua", "if": "{local}/luxantiqua/saves" },
+      { "path": "{config}/luxantiqua", "if": "{config}/luxantiqua/saves" },
       { "path": "{data}" }
     ]
   },
@@ -47,13 +47,26 @@
       "format": "json",
       "file": [
         { "path": "{data}/settings.json", "if": "{data}/saves" },
-        { "path": "{local}/holyland/settings.json", "if": "{local}/holyland/saves" },
-        { "path": "{config}/holyland/settings.json", "if": "{config}/holyland/saves" },
+        { "path": "{local}/luxantiqua/settings.json", "if": "{local}/luxantiqua/saves" },
+        { "path": "{config}/luxantiqua/settings.json", "if": "{config}/luxantiqua/saves" },
         { "path": "{data}/settings.json" }
       ]
     }
   ],
   "settings": [
+    {
+      "id": "language", "label": "Language", "group": "Game",
+      "help": "The game's language. Auto takes the system's, or English when the disc does not have it.",
+      "choices": [
+        { "label": "Auto", "set": { "overlay/language": "\"auto\"" } },
+        { "label": "English", "set": { "overlay/language": "\"en\"" } },
+        { "label": "Français", "set": { "overlay/language": "\"fr\"" } },
+        { "label": "Deutsch", "set": { "overlay/language": "\"de\"" } },
+        { "label": "Italiano", "set": { "overlay/language": "\"it\"" } },
+        { "label": "Español", "set": { "overlay/language": "\"es\"" } }
+      ],
+      "defaults": { "overlay/language": "\"auto\"" }
+    },
     {
       "id": "fullscreen", "label": "Fullscreen", "group": "Display",
       "help": "Borderless, at the screen's resolution. F11 also switches it.",
@@ -76,7 +89,7 @@
         { "label": "Refresh Rate", "set": { "display/frame_rate": "\"monitor\"" } },
         { "label": "Unlocked", "set": { "display/frame_rate": "\"unlocked\"" } }
       ],
-      "defaults": { "display/frame_rate": "30" }
+      "defaults": { "display/frame_rate": "60" }
     },
     {
       "id": "sync", "label": "Vertical Sync", "group": "Display",
@@ -117,7 +130,6 @@
     { "id": "saves", "label": "Saves", "help": "Your saves.", "open": "saves" }
   ],
   "system": {
-    "windows": { "version": "10", "graphics": { "vulkan": "1.2" } },
-    "linux": { "glibc": "2.35", "graphics": { "vulkan": "1.2" } }
+    "windows": { "version": "10", "graphics": { "vulkan": "1.2" } }
   }
 }
